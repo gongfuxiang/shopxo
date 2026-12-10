@@ -7,7 +7,7 @@
 	margin-bottom: 0;
 }
 .map-item.am-list > li:hover {
-	background: transparent;
+	background: transparent !important;
 }
 /* 筛选行统一 flex（品牌详情 brand-info 内再套一层 flex） */
 .map-item > .map-brand-container,
@@ -34,6 +34,7 @@
 	width: 10rem;
 	font-weight: bold;
 	line-height: 5rem;
+	background: #fff;
 }
 .map-item > li > a,
 .map-item .map-left {

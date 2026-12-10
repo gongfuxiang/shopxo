@@ -395,8 +395,8 @@ return [
     'design'                => [
         'nav_store_design_name'                 => 'Download more design templates',
         'upload_list_tips'                      => [
-            '1. Select the downloaded page design zip package',
-            '2. Import will automatically add a new piece of data',
+            '1. Select the downloaded page design zip package (batch zip with multiple design packages is supported)',
+            '2. Import will automatically add corresponding records',
         ],
         'operate_sync_tips'                     => 'The data is synchronized to the homepage drag visualization, and the data is not affected after modification, but do not delete the relevant attachments',
         // 动态表格
@@ -411,6 +411,7 @@ return [
             'seo_title'         => 'SEO Title',
             'seo_keywords'      => 'SEO Keywords',
             'seo_desc'          => 'SEO Describe',
+            'share_images'      => 'Share Image',
             'add_time'          => 'Creation Time',
             'upd_time'          => 'Update Time',
         ],
@@ -1316,6 +1317,8 @@ return [
         'no_data_store_to_text'                 => 'Go to the app store to select plug-in rich sites >>',
         'plugins_category_title'                => 'Application Category',
         'plugins_category_admin_title'          => 'Category Management',
+'layout_card_title'                     => 'Card view',
+'layout_list_title'                     => 'List view',
         'plugins_menu_control_title'            => 'LeftMenu',
     ],
 

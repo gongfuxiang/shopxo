@@ -34,8 +34,8 @@ class BrandCategoryService
      */
     public static function BrandCategoryList($params = [])
     {
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'sort asc' : trim($params['order_by']);
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'BrandCategory');
+        $order_by = empty($params['order_by']) ? 'sort asc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'BrandCategory', 'sort asc');
         $data = self::DataHandle(Db::name('BrandCategory')->where(['is_enable'=>1])->field($field)->order($order_by)->select()->toArray());
         return DataReturn(MyLang('handle_success'), 0, $data);
     }

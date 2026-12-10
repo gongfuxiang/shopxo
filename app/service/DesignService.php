@@ -16,6 +16,7 @@ use app\module\LayoutModule;
 use app\service\ResourcesService;
 use app\service\AttachmentService;
 use app\service\StoreService;
+use app\service\AppMiniUserService;
 
 /**
  * 页面设计服务层
@@ -40,8 +41,8 @@ class DesignService
     public static function DesignList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : $params['order_by'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Design');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Design');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -74,6 +75,11 @@ class DesignService
                 {
                     $v['logo'] = ResourcesService::AttachmentPathViewHandle($v['logo']);
                 }
+                // 分享图片
+                if(array_key_exists('share_images', $v))
+                {
+                    $v['share_images'] = ResourcesService::AttachmentPathViewHandle($v['share_images']);
+                }
 
                 // 时间
                 if(array_key_exists('upd_time', $v))
@@ -101,7 +107,9 @@ class DesignService
     public static function DesignSave($params = [])
     {
         // 附件
-        $attachment = ResourcesService::AttachmentParams($params, ['logo']);
+        $attachment = ResourcesService::AttachmentParams($params, ['logo', 'share_images'], [
+            'share_images' => 'cover',
+        ]);
 
         // 配置信息
         $config = empty($params['config']) ? '' : LayoutModule::ConfigSaveHandle($params['config']);
@@ -111,6 +119,7 @@ class DesignService
             'name'          => empty($params['name']) ? MyLang('common_service.design.create_name_default').''.date('mdHi') : $params['name'],
             'logo'          => $attachment['data']['logo'],
             'config'        => $config,
+            'share_images'  => $attachment['data']['share_images'],
             'seo_title'     => empty($params['seo_title']) ? '' : $params['seo_title'],
             'seo_keywords'  => empty($params['seo_keywords']) ? '' : $params['seo_keywords'],
             'seo_desc'      => empty($params['seo_desc']) ? '' : $params['seo_desc'],
@@ -140,6 +149,9 @@ class DesignService
         {
             I18nService::SaveData('design', $data_id, $i18n_data);
         }
+        // 模块文案单独保存，避免和名称/SEO 互相覆盖
+        I18nService::DesignLayoutSave('design_layout', $data_id, $params);
+        LayoutModule::ApiDataCacheClear($data_id);
         return DataReturn(MyLang('operate_success'), 0, $data_id);
     }
 
@@ -180,7 +192,13 @@ class DesignService
         }
 
         // 数据更新
-        if(Db::name('Design')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'Design');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('Design')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
            return DataReturn(MyLang('operate_success'), 0);
         }
@@ -228,6 +246,7 @@ class DesignService
             }
             // 多语言数据删除
             I18nService::DeleteData('design', $params['ids']);
+            I18nService::DeleteData('design_layout', $params['ids']);
 
             return DataReturn(MyLang('delete_success'), 0);
         }
@@ -312,6 +331,111 @@ class DesignService
      */
     public static function DesignDownload($params = [])
     {
+        // 兼容单个 id / 批量 ids
+        $ids = empty($params['ids']) ? (empty($params['id']) ? '' : $params['id']) : $params['ids'];
+        if(empty($ids))
+        {
+            return DataReturn(MyLang('data_id_error_tips'), -1);
+        }
+        if(!is_array($ids))
+        {
+            $ids = explode(',', $ids);
+        }
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if(empty($ids))
+        {
+            return DataReturn(MyLang('data_id_error_tips'), -1);
+        }
+
+        // 单个：保持原逻辑
+        if(count($ids) == 1)
+        {
+            $params['id'] = $ids[0];
+            $package = self::DesignDownloadHandle($params);
+            if($package['code'] != 0)
+            {
+                return $package;
+            }
+            if(\base\FileUtil::DownloadFile($package['data']['file'], $package['data']['data']['name'].'_v'.date('YmdHis').'.zip', true))
+            {
+                return DataReturn(MyLang('download_success'), 0);
+            }
+            return DataReturn(MyLang('download_fail'), -100);
+        }
+
+        // 多个：每个设计单独打包，再打进外层 zip
+        $batch_dir = ROOT.'runtime'.DS.'data'.DS.'design'.DS.'batch_'.GetNumberCode(6).time();
+        \base\FileUtil::CreateDir($batch_dir);
+        $created = [];
+        foreach($ids as $id)
+        {
+            $package = self::DesignDownloadHandle(['id'=>$id]);
+            if($package['code'] != 0)
+            {
+                foreach($created as $f)
+                {
+                    @unlink($f);
+                }
+                \base\FileUtil::UnlinkDir($batch_dir);
+                return $package;
+            }
+            $src = $package['data']['file'];
+            $raw_name = empty($package['data']['data']['name']) ? ('design_'.$id) : $package['data']['data']['name'];
+            $safe = preg_replace('/[\\\\\\/:*?"<>|\\s]+/u', '_', $raw_name);
+            $safe = trim($safe, '._');
+            if($safe === '')
+            {
+                $safe = 'design_'.$id;
+            }
+            $dest = $batch_dir.DS.$safe.'_'.$id.'.zip';
+            if(!@rename($src, $dest))
+            {
+                if(!@copy($src, $dest))
+                {
+                    foreach($created as $f)
+                    {
+                        @unlink($f);
+                    }
+                    @unlink($src);
+                    \base\FileUtil::UnlinkDir($batch_dir);
+                    return DataReturn(MyLang('form_generate_zip_message'), -1);
+                }
+                @unlink($src);
+            }
+            $created[] = $dest;
+        }
+
+        $batch_zip = $batch_dir.'.zip';
+        $zip = new \base\ZipFolder();
+        if(!$zip->zip($batch_zip, $batch_dir))
+        {
+            foreach($created as $f)
+            {
+                @unlink($f);
+            }
+            \base\FileUtil::UnlinkDir($batch_dir);
+            return DataReturn(MyLang('form_generate_zip_message'), -2);
+        }
+        \base\FileUtil::UnlinkDir($batch_dir);
+
+        if(\base\FileUtil::DownloadFile($batch_zip, 'design_'.count($ids).'_v'.date('YmdHis').'.zip', true))
+        {
+            return DataReturn(MyLang('download_success'), 0);
+        }
+        return DataReturn(MyLang('download_fail'), -100);
+    }
+
+    /**
+     * 页面设计导出处理（返回zip路径，供市场导入等程序调用）
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-20
+     * @desc    description
+     * @param   [array]           $params [输入参数]
+     */
+    public static function DesignDownloadHandle($params = [])
+    {
         // 请求参数
         $p = [
             [
@@ -368,13 +492,12 @@ class DesignService
         // 生成成功删除目录
         \base\FileUtil::UnlinkDir($dir);
 
-        // 开始下载
-        if(\base\FileUtil::DownloadFile($dir_zip, $data['name'].'_v'.date('YmdHis').'.zip', true))
-        {
-            return DataReturn(MyLang('download_success'), 0);
-        } else {
-            return DataReturn(MyLang('download_fail'), -100);
-        }
+        // 返回数据
+        return DataReturn('success', 0, [
+            'file'   => $dir_zip,
+            'config' => $base,
+            'data'   => $data,
+        ]);
     }
 
     /**
@@ -617,6 +740,13 @@ class DesignService
             return DataReturn(MyLang('form_open_zip_message').'['.$resource.']', -11);
         }
 
+        // 批量包：外层 zip 内含多个独立设计包（无 config.json）
+        $batch_ret = self::DesignUploadBatchHandle($zip, $package_file, $params);
+        if($batch_ret !== null)
+        {
+            return $batch_ret;
+        }
+
         // 配置信息
         $config = [];
         $data_id = 0;
@@ -690,6 +820,7 @@ class DesignService
         }
         if(empty($config) || empty($data_id))
         {
+            $zip->close();
             return DataReturn(MyLang('common_service.design.upload_config_file_handle_fail_tips'), -1);
         }
 
@@ -767,11 +898,117 @@ class DesignService
         // 附件同步到数据库
         AttachmentService::AttachmentDiskFilesToDb('design'.DS.$data_id, self::AttachmentPathTypeValue($data_id));
 
-        if($success > 0)
+        // 附件已入库即可视为导入成功（无静态资源的纯配置包 success 可能为 0）
+        return DataReturn(MyLang('import_success'), 0, $data_id);
+    }
+
+    /**
+     * 批量导入处理
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-20
+     * @desc    有 config.json 则返回 null 走单包逻辑；无配置且含嵌套 zip 则批量导入
+     * @param   [\ZipArchive]    $zip           [已打开的压缩包]
+     * @param   [string]         $package_file  [原包路径]
+     * @param   [array]          $params        [输入参数]
+     * @return  [array|null]                    [批量结果或 null]
+     */
+    public static function DesignUploadBatchHandle($zip, $package_file, $params = [])
+    {
+        $has_config = false;
+        $nested_zips = [];
+        for($i=0; $i<$zip->numFiles; $i++)
         {
-            return DataReturn(MyLang('import_success'), 0, $data_id);
+            $file = $zip->getNameIndex($i);
+            if($file === false || substr($file, -1) === '/')
+            {
+                continue;
+            }
+            if(stripos($file, 'config.json') !== false)
+            {
+                $has_config = true;
+                break;
+            }
+            if(preg_match('/\.zip$/i', $file) && !ZipArchiveEntryRelativePathUnsafe($file))
+            {
+                $nested_zips[] = $file;
+            }
         }
-        return DataReturn(MyLang('common_service.design.upload_invalid_packet_tips'), -1);
+        // 单包或无可导入子包
+        if($has_config || empty($nested_zips))
+        {
+            return null;
+        }
+
+        // 防止递归批量过深
+        $depth = empty($params['batch_depth']) ? 0 : intval($params['batch_depth']);
+        if($depth >= 2)
+        {
+            $zip->close();
+            return DataReturn(MyLang('common_service.design.upload_config_file_handle_fail_tips'), -1);
+        }
+
+        $temp_dir = ROOT.'runtime'.DS.'data'.DS.'design'.DS.'import_batch_'.GetNumberCode(6).time();
+        \base\FileUtil::CreateDir($temp_dir);
+        $success = 0;
+        $fail = 0;
+        $ids = [];
+        foreach($nested_zips as $entry)
+        {
+            $stream = $zip->getStream($entry);
+            if($stream === false)
+            {
+                $fail++;
+                continue;
+            }
+            $content = stream_get_contents($stream);
+            fclose($stream);
+            if($content === false || $content === '')
+            {
+                $fail++;
+                continue;
+            }
+            $temp_file = $temp_dir.DS.basename(str_replace(['\\', '/'], DS, $entry));
+            if(@file_put_contents($temp_file, $content) === false)
+            {
+                $fail++;
+                continue;
+            }
+            if(!ZipPackageFileIsReadablePkMagic($temp_file))
+            {
+                @unlink($temp_file);
+                $fail++;
+                continue;
+            }
+            $sub_params = $params;
+            $sub_params['batch_depth'] = $depth + 1;
+            $ret = self::DesignUploadHandle($temp_file, $sub_params);
+            @unlink($temp_file);
+            if($ret['code'] == 0)
+            {
+                $success++;
+                if(!empty($ret['data']))
+                {
+                    $ids[] = $ret['data'];
+                }
+            } else {
+                $fail++;
+            }
+        }
+        $zip->close();
+        \base\FileUtil::UnlinkDir($temp_dir);
+
+        if($success <= 0)
+        {
+            return DataReturn(MyLang('common_service.design.upload_config_file_handle_fail_tips'), -1);
+        }
+        $msg = MyLang('import_success');
+        if($fail > 0)
+        {
+            $msg .= '（'.MyLang('success_title').$success.'、'.MyLang('fail_title').$fail.'）';
+        }
+        return DataReturn($msg, 0, ['success'=>$success, 'fail'=>$fail, 'ids'=>$ids]);
     }
 
     /**
@@ -787,6 +1024,190 @@ class DesignService
     {
         $params['type'] = 'design';
         return StoreService::PackageDataList($params);
+    }
+
+    /**
+     * 预览数据
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-20
+     * @desc    description
+     * @param   [array]           $data [设计数据]
+     */
+    public static function DesignPreviewData($data = [])
+    {
+        if(empty($data))
+        {
+            return DataReturn(MyLang('no_data'), -1);
+        }
+
+        // pc 地址
+        $web_url = MyUrl('index/design/index', ['id'=>$data['id']]);
+        // h5 地址
+        $h5_url = MyC('common_app_h5_url');
+
+        $qrcode = [];
+        $platform = MyConst('common_platform_type');
+        if(!empty($platform) && is_array($platform))
+        {
+            $time_dir = date('Y/m/d', is_numeric($data['add_time']) ? $data['add_time'] : strtotime($data['add_time']));
+            $filename = $data['id'].'.png';
+            $page = 'pages/design/design';
+            $query = 'id='.$data['id'];
+            if(!empty($h5_url))
+            {
+                $h5_url .= $page.'?'.$query;
+            }
+            foreach($platform as $v)
+            {
+                $path = 'download'.DS.'design'.DS.'qrcode'.DS.$v['value'].DS.$time_dir.DS;
+                $dir_params = [
+                    'path'      => DS.$path,
+                    'filename'  => $filename,
+                    'dir'       => ROOT.'public'.DS.$path.$filename,
+                ];
+                $status = false;
+                if(!file_exists($dir_params['dir']))
+                {
+                    switch($v['value'])
+                    {
+                        case 'pc' :
+                            $ret = (new \base\Qrcode())->Create(array_merge($dir_params, ['content'=>$web_url]));
+                            if($ret['code'] == 0)
+                            {
+                                $status = true;
+                            }
+                            break;
+
+                        case 'h5' :
+                            if(!empty($h5_url))
+                            {
+                                $ret = (new \base\Qrcode())->Create(array_merge($dir_params, ['content'=>$h5_url]));
+                                if($ret['code'] == 0)
+                                {
+                                    $status = true;
+                                }
+                            }
+                            break;
+
+                        case 'weixin' :
+                            $appid = AppMiniUserService::AppMiniConfig('common_app_mini_weixin_appid');
+                            $appsecret = AppMiniUserService::AppMiniConfig('common_app_mini_weixin_appsecret');
+                            if(!empty($appid) && !empty($appsecret))
+                            {
+                                $ret = (new \base\Wechat($appid, $appsecret))->MiniQrCodeCreate([
+                                    'page'  => $page,
+                                    'scene' => $query,
+                                    'width' => 300,
+                                ]);
+                                if($ret['code'] == 0 && \base\FileUtil::CreateDir(ROOT.'public'.DS.$path))
+                                {
+                                    if(@file_put_contents($dir_params['dir'], $ret['data']) !== false)
+                                    {
+                                        $status = true;
+                                    }
+                                }
+                            }
+                            break;
+
+                        case 'alipay' :
+                            $appid = AppMiniUserService::AppMiniConfig('common_app_mini_alipay_appid');
+                            if(!empty($appid))
+                            {
+                                $ret = (new \base\Alipay())->MiniQrCodeCreate([
+                                    'appid' => $appid,
+                                    'page'  => $page,
+                                    'scene' => $query,
+                                    'width' => 300,
+                                ]);
+                                if($ret['code'] == 0 && \base\FileUtil::CreateDir(ROOT.'public'.DS.$path))
+                                {
+                                    if(@file_put_contents($dir_params['dir'], RequestGet($ret['data'])) !== false)
+                                    {
+                                        $status = true;
+                                    }
+                                }
+                            }
+                            break;
+
+                        case 'toutiao' :
+                            $config = [
+                                'appid'   => AppMiniUserService::AppMiniConfig('common_app_mini_toutiao_appid'),
+                                'secret'  => AppMiniUserService::AppMiniConfig('common_app_mini_toutiao_appsecret'),
+                            ];
+                            if(!empty($config['appid']) && !empty($config['secret']))
+                            {
+                                $ret = (new \base\Toutiao($config))->MiniQrCodeCreate([
+                                    'page'  => $page,
+                                    'scene' => $query,
+                                    'width' => 300,
+                                ]);
+                                if($ret['code'] == 0 && \base\FileUtil::CreateDir(ROOT.'public'.DS.$path))
+                                {
+                                    if(@file_put_contents($dir_params['dir'], $ret['data']) !== false)
+                                    {
+                                        $status = true;
+                                    }
+                                }
+                            }
+                            break;
+
+                        case 'baidu' :
+                            $config = [
+                                'appid'   => AppMiniUserService::AppMiniConfig('common_app_mini_baidu_appid'),
+                                'key'     => AppMiniUserService::AppMiniConfig('common_app_mini_baidu_appkey'),
+                                'secret'  => AppMiniUserService::AppMiniConfig('common_app_mini_baidu_appsecret'),
+                            ];
+                            if(!empty($config['appid']) && !empty($config['key']) && !empty($config['secret']))
+                            {
+                                $ret = (new \base\Baidu($config))->MiniQrCodeCreate([
+                                    'page'  => $page,
+                                    'scene' => $query,
+                                    'width' => 300,
+                                ]);
+                                if($ret['code'] == 0 && \base\FileUtil::CreateDir(ROOT.'public'.DS.$path))
+                                {
+                                    if(@file_put_contents($dir_params['dir'], $ret['data']) !== false)
+                                    {
+                                        $status = true;
+                                    }
+                                }
+                            }
+                            break;
+
+                        case 'kuaishou' :
+                            $appid = AppMiniUserService::AppMiniConfig('common_app_mini_kuaishou_appid');
+                            if(!empty($appid))
+                            {
+                                $url = 'kwai://miniapp?appId='.$appid.'&KSMP_source=011012&KSMP_internal_source=011012&path='.urlencode($page.'?'.$query);
+                                $ret = (new \base\Qrcode())->Create(array_merge($dir_params, ['content'=>$url]));
+                                if($ret['code'] == 0)
+                                {
+                                    $status = true;
+                                }
+                            }
+                            break;
+                    }
+                } else {
+                    $status = true;
+                }
+                if($status && (($v['value'] == 'h5' && !empty($h5_url)) || $v['value'] != 'h5'))
+                {
+                    $qrcode[] = [
+                        'name'    => $v['name'],
+                        'type'    => $v['value'],
+                        'url'     => ($v['value'] == 'h5') ? $h5_url : (($v['value'] == 'pc') ? $web_url : ''),
+                        'qrcode'  => ResourcesService::AttachmentPathViewHandle($dir_params['path'].$dir_params['filename']),
+                    ];
+                }
+            }
+        }
+        return DataReturn('success', 0, [
+            'qrcode'   => $qrcode,
+            'h5_url'   => $h5_url,
+            'web_url'  => $web_url,
+        ]);
     }
 }
 ?>

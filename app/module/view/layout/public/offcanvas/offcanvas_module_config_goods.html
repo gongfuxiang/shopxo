@@ -1,7 +1,11 @@
 <!-- 侧边栏 - 模块配置 - 商品 -->
-<div id="offcanvas-module-config-goods" class="am-offcanvas module-offcanvas-container" data-data-url="{{:MyUrl('index/layout/goodsdata')}}">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-goods" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-data-url="{{:MyUrl('index/layout/goodsdata')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-goods" request-type="sync" request-value="FormBackModuleConfigGoods">
                 <input type="hidden" name="goods_data_type" value="goods" />
                 <div data-am-widget="tabs" class="am-tabs am-tabs-d2 am-radius am-margin-0" data-am-tabs="{noSwipe: 1}">
@@ -14,7 +18,7 @@
                             <input type="hidden" name="goods_ids" value="" />
                             <div class="form-view-choice-container" data-value="goods">
                                 <div class="form-view-choice-container-content">
-                                    <a href="javascript:;" class="form-view-choice-container-submit">{{:MyLang('layout.view_offcanvas_module_goods_not_choice')}}</a>
+                                    <span class="business-operations-submit form-view-choice-container-submit"><i class="iconfont icon-add"></i> {{:MyLang('layout.view_offcanvas_module_goods_not_choice')}}</span>
                                     <span class="am-form-group-label-tips-must">*</span>
                                     <span class="text-tips am-margin-left-sm">{{:MyLang('layout.view_offcanvas_module_goods_choice_tips')}}</span>
                                 </div>
@@ -24,36 +28,42 @@
                         <div data-tab-panel-1 class="am-tab-panel am-padding-0">
                             <div class="am-form-group am-form-group-refreshing">
                                 <label>{{:MyLang('form_goods_category_title')}}<span class="am-form-group-label-tips-must">*</span></label>
-                                <div class="form-view-choice-container am-margin-top-xs offcanvas-config-goods-category-container" data-value="category">
+                                <div class="form-view-choice-container offcanvas-config-goods-category-container" data-value="category">
                                     <input type="hidden" name="goods_category_value" value="" />
                                     <div class="form-view-choice-container-content">
-                                        <a href="javascript:;" class="form-view-choice-container-submit">{{:MyLang('layout.view_offcanvas_module_goods_category_not_choice')}}</a>
+                                        <span class="business-operations-submit form-view-choice-container-submit"><i class="iconfont icon-add"></i> {{:MyLang('layout.view_offcanvas_module_goods_category_not_choice')}}</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="am-form-group am-form-group-refreshing">
-                                <label>{{:MyLang('layout.view_offcanvas_module_goods_sort_type')}}<span class="am-form-group-label-tips">{{:MyLang('layout.view_offcanvas_module_goods_sort_type_tips')}}</span></label>
-                                <select name="goods_order_by_type" class="am-radius chosen-select" data-placeholder="{{:MyLang('please_select_tips')}}" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_sort_type_message')}}">
-                                    {{foreach $common_goods_order_by_type_list as $k=>$v}}
-                                        <option value="{{$k}}" {{if $k eq 0}}selected{{/if}}>{{$v.name}}</option>
-                                    {{/foreach}}
-                                </select>
-                                <div class="am-alert am-alert-warning" data-am-alert>
-                                    <button type="button" class="am-close">&times;</button>
-                                    <p>{{:MyLang('layout.view_offcanvas_module_goods_sort_type_alert')}}</p>
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_sort_type')}}<a href="javascript:;" class="am-icon-question-circle am-margin-left-xs" data-am-popover="{content: '{{:MyLang('layout.view_offcanvas_module_goods_sort_type_tips')}}<br />{{:MyLang('layout.view_offcanvas_module_goods_sort_type_alert')}}', trigger: 'hover focus', theme: 'sm'}"></a></label>
+                                    <div class="layout-sides-radios">
+                                        {{foreach $common_goods_order_by_type_list as $k=>$v}}
+                                            <label class="am-radio-inline">
+                                                <input type="radio" name="goods_order_by_type" value="{{$k}}" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_sort_type_message')}}" data-am-ucheck {{if $k eq 0}}checked{{/if}} /> {{$v.name}}
+                                            </label>
+                                        {{/foreach}}
+                                    </div>
                                 </div>
                             </div>
                             <div class="am-form-group am-form-group-refreshing">
-                                <label>{{:MyLang('layout.view_offcanvas_module_goods_sort_rule')}}<span class="am-form-group-label-tips">{{:MyLang('layout.view_offcanvas_module_goods_sort_rule_tips')}}</span></label>
-                                <select name="goods_order_by_rule" class="am-radius chosen-select" data-placeholder="{{:MyLang('please_select_tips')}}" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_sort_rule_message')}}">
-                                    {{foreach $common_data_order_by_rule_list as $k=>$v}}
-                                        <option value="{{$k}}" {{if $k eq 0}}selected{{/if}}>{{$v.name}}</option>
-                                    {{/foreach}}
-                                </select>
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_sort_rule')}}<a href="javascript:;" class="am-icon-question-circle am-margin-left-xs" data-am-popover="{content: '{{:MyLang('layout.view_offcanvas_module_goods_sort_rule_tips')}}', trigger: 'hover focus', theme: 'sm'}"></a></label>
+                                    <div class="layout-sides-radios">
+                                        {{foreach $common_data_order_by_rule_list as $k=>$v}}
+                                            <label class="am-radio-inline">
+                                                <input type="radio" name="goods_order_by_rule" value="{{$k}}" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_sort_rule_message')}}" data-am-ucheck {{if $k eq 0}}checked{{/if}} /> {{$v.name}}
+                                            </label>
+                                        {{/foreach}}
+                                    </div>
+                                </div>
                             </div>
                             <div class="am-form-group am-form-group-refreshing">
-                                <label>{{:MyLang('layout.view_offcanvas_module_goods_limit_number')}}</label>
-                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_goods_limit_number')}}" name="goods_order_limit_number" min="0" max="50" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_limit_number_message')}}" value="10" class="am-radius am-form-field" />
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_limit_number')}}<a href="javascript:;" class="am-icon-question-circle am-margin-left-xs" data-am-popover="{content: '{{:MyLang('layout.view_offcanvas_module_goods_limit_number_tips')}}', trigger: 'hover focus', theme: 'sm'}"></a></label>
+                                    <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_goods_limit_number_placeholder')}}" name="goods_order_limit_number" min="0" max="50" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_limit_number_message')}}" value="10" class="am-radius am-form-field layout-sides-number-input" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -69,8 +79,11 @@
                         <!-- 行展示数量 -->
                         {{:ModuleInclude('../../../module/view/layout/public/content/view_list_number')}}
 
-                        <!-- 背景色 -->
+                        <!-- 背景色 / 背景图 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/background_color', [
+                            'key'   => '_module',
+                        ])}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images', [
                             'key'   => '_module',
                         ])}}
 
@@ -101,26 +114,7 @@
                     </div>
                 </div>
 
-                <!-- 商品样式 -->
-                <div class="am-panel am-panel-default am-radius">
-                    <div class="am-panel-hd">{{:MyLang('layout.view_offcanvas_module_goods_style')}}</div>
-                    <div class="am-panel-bd">
-                        <!-- 圆角 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
-
-                        <!-- 边线类型 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/border_style')}}
-
-                        <!-- 边线大小 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color')}}
-
-                        <!-- 外边距 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/margin')}}
-
-                        <!-- 内边距 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/padding')}}
-                    </div>
-                </div>
+                {{:ModuleInclude('../../../module/view/layout/public/content/goods_item_style')}}
 
                 <!-- 图片样式 -->
                 <div class="am-panel am-panel-default am-radius">
@@ -130,16 +124,22 @@
                         {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', [
                             'key'   => '_media_fixed',
                         ])}}
-
-                        <!-- 鼠标悬停图片放大 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/mouse_hover')}}
                     </div>
                 </div>
 
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade,up,down,left,right,zoomin,bounce,unfold',
+                    'hover' => 'zoom,float,shake,rotate,shine,underline,color',
+                    'loop'  => 'breath',
+                    'enter_scope' => 'module,item,image,title',
+                    'hover_scope' => 'image,title,item,module',
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>
     </div>
 </div>
+

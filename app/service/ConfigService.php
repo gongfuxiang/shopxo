@@ -216,7 +216,7 @@ class ConfigService
      */
     public static function ConfigList($params = [])
     {
-        $field = isset($params['field']) ? $params['field'] : 'only_tag,name,describe,value,error_tips';
+        $field = (empty($params['field']) ? 'only_tag,name,describe,value,error_tips' : ResourcesService::DbFieldSafeHandle($params['field'], 'Config', 'only_tag,name,describe,value,error_tips'));
         $data = Db::name('Config')->column($field, 'only_tag');
         if(!empty($data))
         {

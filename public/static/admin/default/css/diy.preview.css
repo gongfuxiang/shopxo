@@ -1,23 +1,52 @@
 body {
     background: var(--surface-color, #ffffff);
 }
+/* 手机框与二维码并排居中（独立包裹层，避开 .content-right 纵向 flex） */
+.preview-phone-wrap {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2rem;
+    padding: 2rem;
+    box-sizing: border-box;
+    width: 100%;
+}
 .mobile-iframe {
     width: 40rem;
+    max-width: 100%;
     height: calc(100vh - 4rem);
-    margin: 2rem auto;
-    margin-left: 20%;
+    margin: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background: var(--surface-color, #ffffff);
 }
 .qrcode-content {
-    position: absolute;
-    top: 2rem;
-    left: calc(50% + 20rem);
+    position: static;
+    flex-shrink: 0;
 }
 .mobile-iframe,
 .qrcode-content {
-    border: 0.1rem solid #f5f5f5;
+    border: 0.1rem solid #ededed;
+}
+/* 提示态：整块手机容器统一底色，内容垂直居中，避免上下断层 */
+.mobile-iframe.preview-tips {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-tips-info-bg, #f6f6f6);
+    overflow: auto;
+}
+.mobile-iframe.preview-tips .table-no {
+    min-height: auto;
+    padding: 2rem 1.6rem;
+    background: transparent;
 }
 @media only screen and (max-width: 640px) {
     .qrcode-content {
         display: none;
+    }
+    .mobile-iframe {
+        width: 100%;
     }
 }

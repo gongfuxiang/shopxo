@@ -306,6 +306,8 @@ class DiyApiService
                             ['name'=>'登录页面', 'page'=>'/pages/login/login'],
                             ['name'=>'文章列表', 'page'=>'/pages/article-category/article-category'],
                             ['name'=>'系统扫码', 'page'=>'scan://system'],
+                            ['name'=>'快捷导航', 'page'=>'quick-nav://system'],
+                            ['name'=>'多语言', 'page'=>'lang://system'],
                         ],
                     ],
                     [

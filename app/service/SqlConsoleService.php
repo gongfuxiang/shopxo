@@ -59,21 +59,32 @@ class SqlConsoleService
         // 开始处理
         $success = 0;
         $failure = 0;
+        $errors = [];
         foreach($sql_all as $v)
         {
             if (!empty($v))
             {
-                if(Db::execute($v) !== false)
-                {
-                    $success++;
-                } else {
+                try {
+                    if(Db::execute($v) !== false)
+                    {
+                        $success++;
+                    } else {
+                        $failure++;
+                    }
+                } catch(\Throwable $e) {
                     $failure++;
-                }               
+                    $errors[] = $e->getMessage();
+                }
             }
         }
         if($success == 0 && $failure > 0)
         {
-            return DataReturn(MyLang('common_service.sqlconsole.implement_fail_tips', ['failure'=>$failure]), -1);
+            $msg = MyLang('common_service.sqlconsole.implement_fail_tips', ['failure'=>$failure]);
+            if(!empty($errors))
+            {
+                $msg .= '：'.$errors[0];
+            }
+            return DataReturn($msg, -1);
         }
         return DataReturn(MyLang('operate_success'), 0, MyLang('common_service.sqlconsole.implement_success_tips', ['success'=>$success, 'failure'=>$failure]));
     }

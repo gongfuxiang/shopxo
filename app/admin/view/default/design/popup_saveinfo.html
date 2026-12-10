@@ -51,7 +51,7 @@
                     
                     <!-- SEO -->
                     <div data-key="seo" class="item">
-                        {{:ModuleInclude('lib/seo', ['is_row'=>1])}}
+                        {{:ModuleInclude('lib/seo', empty($data) ? [] : $data, ['is_row'=>1, 'is_share_images'=>1])}}
                     </div>
                 </div>
 

@@ -1,51 +1,115 @@
-<!-- 布局/模块导航-->
-<div class="am-tabs renovation-tabs" data-am-tabs="{noSwipe: 1}" data-am-sticky>
-    <ul class="am-tabs-nav am-nav am-nav-tabs">
-        {{if is_array(MyLang('layout.view_base_tabs_list'))}}
-            {{foreach :MyLang('layout.view_base_tabs_list') as $k=>$v}}
-                <li {{if $k eq 'structure'}}class="am-active"{{/if}} data-value="{{$k}}">
-                    <a href="#renovation-tabs-{{$k}}">{{$v}}</a>
-                </li>
-            {{/foreach}}
-        {{/if}}
-    </ul>
-    <div class="am-tabs-bd am-padding-horizontal-sm am-padding-top-sm">
-        <!-- 布局 -->
-        <div class="renovation-panel am-active" id="renovation-tabs-structure">
-            <div class="structure-drag scrollspy-nav">
-                {{if is_array(MyLang('layout.view_base_structure_list'))}}
-                    {{foreach :MyLang('layout.view_base_structure_list') as $k=>$v}}
-                        <button type="button" draggable="true" class="am-btn am-btn-default am-radius am-btn-xs am-margin-xs" data-value="{{$k}}">{{$v}}</button>
-                    {{/foreach}}
-                {{/if}}
+<!-- 布局/模块导航（含关闭/保存，滚动时一并吸顶）-->
+<div class="layout-sticky-head" data-am-sticky>
+    <div class="layout-sticky-operate"></div>
+    <div class="am-tabs renovation-tabs" data-am-tabs="{noSwipe: 1}">
+        <ul class="am-tabs-nav am-nav am-nav-tabs">
+            {{if is_array(MyLang('layout.view_base_tabs_list'))}}
+                {{foreach :MyLang('layout.view_base_tabs_list') as $k=>$v}}
+                    <li {{if $k eq 'structure'}}class="am-active"{{/if}} data-value="{{$k}}">
+                        <a href="#renovation-tabs-{{$k}}">{{$v}}</a>
+                    </li>
+                {{/foreach}}
+            {{/if}}
+        </ul>
+        <div class="am-tabs-bd am-padding-horizontal-sm am-padding-top-sm">
+            <!-- 布局 -->
+            <div class="renovation-panel am-active" id="renovation-tabs-structure">
+                <div class="renovation-tool-scroll">
+                    <button type="button" class="renovation-tool-arrow renovation-tool-arrow-prev" draggable="false" aria-label="{{:MyLang('layout.view_base_tool_scroll_prev')}}"><i class="iconfont icon-arrow-left"></i></button>
+                <div class="structure-drag scrollspy-nav renovation-tool-list">
+                    {{if is_array(MyLang('layout.view_base_structure_list'))}}
+                        {{foreach :MyLang('layout.view_base_structure_list') as $k=>$v}}
+                            <button type="button" draggable="true" class="am-btn renovation-tool-item" data-value="{{$k}}">
+                                <span class="renovation-tool-icon">
+                                    <span class="structure-cols">
+                                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                                    </span>
+                                </span>
+                                <span class="renovation-tool-name">{{$v}}</span>
+                            </button>
+                        {{/foreach}}
+                    {{/if}}
+                    <div class="structure-custom">
+                        <button type="button" draggable="true" class="am-btn renovation-tool-item structure-custom-btn" data-value="6:6">
+                            <span class="renovation-tool-icon">
+                                <span class="structure-cols structure-cols-live"></span>
+                            </span>
+                            <span class="renovation-tool-name">{{:MyLang('layout.view_base_structure_custom')}}</span>
+                        </button>
+                        <div class="structure-custom-pop">
+                            <div class="structure-custom-pop-inner">
+                                <div class="structure-custom-grid"></div>
+                                <p class="structure-custom-tips">{{:MyLang('layout.view_base_structure_custom_tips')}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <button type="button" class="renovation-tool-arrow renovation-tool-arrow-next" draggable="false" aria-label="{{:MyLang('layout.view_base_tool_scroll_next')}}"><i class="iconfont icon-arrow-right"></i></button>
+                </div>
             </div>
-        </div>
 
-        <!-- 模块 -->
-        <div class="renovation-panel am-hide" id="renovation-tabs-module">
-            <div class="renovation-drag scrollspy-nav">
-                {{if is_array(MyLang('layout.view_base_module_list'))}}
-                    {{foreach :MyLang('layout.view_base_module_list') as $k=>$v}}
-                        <button type="button" draggable="true" class="am-btn am-btn-default am-radius am-btn-xs am-margin-xs" data-value="{{$k}}">{{$v}}</button>
-                    {{/foreach}}
-                {{/if}}
+            <!-- 模块 -->
+            <div class="renovation-panel am-hide" id="renovation-tabs-module">
+                {{php}}$layout_plugin_module_list = \app\module\LayoutModule::PluginModuleList();{{/php}}
+                <div class="renovation-tool-scroll">
+                    <button type="button" class="renovation-tool-arrow renovation-tool-arrow-prev" draggable="false" aria-label="{{:MyLang('layout.view_base_tool_scroll_prev')}}"><i class="iconfont icon-arrow-left"></i></button>
+                <div class="renovation-drag scrollspy-nav renovation-tool-list">
+                    {{if is_array(MyLang('layout.view_base_module_list'))}}
+                        {{foreach :MyLang('layout.view_base_module_list') as $k=>$v}}
+                            <button type="button" draggable="true" class="am-btn renovation-tool-item" data-value="{{$k}}">
+                                <img class="module-tool-icon-img is-gray" src="{{php}}echo \app\module\LayoutModule::ModuleIcon($k);{{/php}}" alt="" />
+                                <img class="module-tool-icon-img is-color" src="{{php}}echo \app\module\LayoutModule::ModuleIcon($k, 1);{{/php}}" alt="" />
+                                <span class="renovation-tool-name">{{$v}}</span>
+                            </button>
+                        {{/foreach}}
+                    {{/if}}
+                    {{if !empty($layout_plugin_module_list)}}
+                        {{foreach $layout_plugin_module_list as $pm}}
+                            <button type="button" draggable="true" class="am-btn renovation-tool-item" data-value="{{$pm.value}}">
+                                {{if !empty($pm.icon) && !empty($pm.icon_active)}}
+                                    <img class="module-tool-icon-img is-gray" src="{{$pm.icon}}" alt="" />
+                                    <img class="module-tool-icon-img is-color" src="{{$pm.icon_active}}" alt="" />
+                                {{elseif !empty($pm.icon)}}
+                                    <img class="module-tool-icon-img" src="{{$pm.icon}}" alt="" />
+                                {{else /}}
+                                    <span class="renovation-tool-icon module-tool-icon"></span>
+                                {{/if}}
+                                <span class="renovation-tool-name">{{$pm.name}}</span>
+                            </button>
+                        {{/foreach}}
+                    {{/if}}
+                </div>
+                    <button type="button" class="renovation-tool-arrow renovation-tool-arrow-next" draggable="false" aria-label="{{:MyLang('layout.view_base_tool_scroll_next')}}"><i class="iconfont icon-arrow-right"></i></button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <!-- 拖拽容器-->
-<div class="layout-container am-padding-sm am-margin-top-sm" 
+<div class="layout-container am-padding-sm am-margin-top-sm" style="--module-closed-text:'{{:MyLang('layout.view_base_module_closed_text')}}';" 
+    data-layout-business="{{if !empty($layout_business)}}{{$layout_business}}{{else /}}system{{/if}}"
+    data-layout-business-id="{{if isset($layout_business_id)}}{{$layout_business_id}}{{else /}}0{{/if}}"
     data-switch-on-text="{{:MyLang('open_title')}}" 
+    data-show-time-invalid="{{:MyLang('layout.view_show_time_invalid')}}" 
+    data-show-time-wait="{{:MyLang('layout.view_show_time_wait')}}" 
+    data-show-time-passed="{{:MyLang('layout.view_show_time_passed')}}" 
     data-switch-off-text="{{:MyLang('close_title')}}" 
     data-edit-name="{{:MyLang('modify_title')}}" 
     data-layout-set-title="{{:MyLang('layout.view_base_layout_set_title')}}" 
     data-layout-del-title="{{:MyLang('layout.view_base_layout_del_title')}}" 
+    data-layout-copy-title="{{:MyLang('layout.view_base_layout_copy_title')}}" 
+    data-layout-drag-tips="{{:MyLang('layout.view_base_layout_drag_tips')}}" 
+    data-drop-here-tips="{{:MyLang('layout.view_base_drop_here_tips')}}" 
+    data-drop-here-above-tips="{{:MyLang('layout.view_base_drop_here_above_tips')}}" 
     data-layout-content-set-tips="{{:MyLang('layout.view_base_layout_content_set_tips')}}" 
     data-layout-content-tips="{{:MyLang('layout.view_module_container_tips')}}" 
     data-module-drag-title="{{:MyLang('layout.view_base_module_drag_title')}}" 
+    data-module-move-up-title="{{:MyLang('layout.view_base_module_move_up_title')}}" 
+    data-module-move-down-title="{{:MyLang('layout.view_base_module_move_down_title')}}" 
     data-module-set-title="{{:MyLang('layout.view_base_module_set_title')}}" 
     data-module-del-title="{{:MyLang('layout.view_base_module_del_title')}}" 
+    data-module-copy-title="{{:MyLang('layout.view_base_module_copy_title')}}" 
     data-module-not-exist-tips="{{:MyLang('layout.view_base_module_not_exist_tips')}}" 
     data-module-assembly-not-exist-tips="{{:MyLang('layout.view_base_module_assembly_not_exist_tips')}}" 
     data-type-event-not-exist-tips="{{:MyLang('layout.view_base_type_event_not_exist_tips')}}" 
@@ -53,6 +117,18 @@
     data-module-tab-tips="{{:MyLang('layout.view_base_module_tab_tips')}}" 
     data-module-attr-tips="{{:MyLang('layout.view_base_module_attr_tips')}}" 
     data-config-first-tips="{{:MyLang('layout.view_base_config_first_tips')}}" 
+    data-default-images="{{:StaticAttachmentUrl('default-images.png')}}" 
+    data-sample-images="{{:StaticAttachmentUrl('default-images.png')}}" 
+    data-sample-title="{{:MyLang('layout.view_base_sample_title')}}" 
+    data-sample-goods-title="{{:MyLang('layout.view_base_sample_goods_title')}}" 
+    data-sample-article-title="{{:MyLang('layout.view_base_sample_article_title')}}" 
+    data-sample-notice-title="{{:MyLang('layout.view_base_sample_notice_title')}}" 
+    data-sample-notice-text="{{:MyLang('layout.view_base_sample_notice_text')}}" 
+    data-sample-desc="{{:MyLang('layout.view_base_sample_desc')}}" 
+    data-sample-rich-text="{{:MyLang('layout.view_base_sample_rich_text')}}"
+    data-sample-custom-text="{{:MyLang('layout.view_base_sample_custom_text')}}" 
+    data-sample-search-placeholder="{{:MyLang('layout.view_base_sample_search_placeholder')}}" 
+    data-sample-search-button="{{:MyLang('layout.view_base_sample_search_button')}}" 
     data-url-not-set-tips="{{:MyLang('layout.view_base_url_not_set_tips')}}" 
     data-goods-category-name="{{:MyLang('goods_category_title')}}" 
     data-brand-name="{{:MyLang('layout.view_popup_goods_search_tabs_brand')}}" 
@@ -66,6 +142,11 @@
     data-choice-goods-tips="{{:MyLang('layout.view_offcanvas_module_goods_not_choice')}}" 
     data-goods-data-empty-tips="{{:MyLang('goods_data_empty_tips')}}" 
     data-choice-goods-category-tips="{{:MyLang('form_goods_category_message')}}" 
+    data-choice-article-tips="{{:MyLang('layout.view_offcanvas_module_article_not_choice')}}"
+    data-article-data-empty-tips="{{:MyLang('layout.base_article_empty_tips')}}"
+    data-choice-article-category-tips="{{:MyLang('layout.view_offcanvas_module_article_category_not_choice')}}"
+    data-search-article-tips="{{:MyLang('layout.view_popup_article_search_choice_init_tips')}}"
+
     data-data-type-tips="{{:MyLang('data_type_error_tips')}}" 
     data-main-title-tips="{{:MyLang('layout.view_offcanvas_module_title_main_title_message')}}" 
     data-border-style-tips="{{:MyLang('layout.view_media_fixed_border_style_message')}}" 
@@ -90,11 +171,13 @@
     data-data-show-modal-error-tips="{{:MyLang('layout.view_base_show_modal_error_tips')}}" 
     data-images-text-font-size="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" 
     data-images-text-title="{{:MyLang('layout.view_offcanvas_module_images_text_title')}}" 
+    data-text-bold="{{:MyLang('layout.view_offcanvas_module_goods_price_bold')}}" 
     data-images-text-margin-top="{{:MyLang('layout.view_offcanvas_module_images_text_margin_top')}}" 
     data-images-text-margin-right="{{:MyLang('layout.view_offcanvas_module_images_text_margin_right')}}" 
     data-images-text-margin-bottom="{{:MyLang('layout.view_offcanvas_module_images_text_margin_bottom')}}" 
     data-images-text-margin-left="{{:MyLang('layout.view_offcanvas_module_images_text_margin_left')}}" 
     data-images-text-margin-title-message="{{:MyLang('layout.view_offcanvas_module_images_text_margin_title_message')}}" 
+    data-images-text-position="{{:MyLang('layout.view_offcanvas_module_images_text_position')}}" 
     data-images-text-position-left="{{:MyLang('layout.view_offcanvas_module_images_text_position_left')}}" 
     data-images-text-position-center="{{:MyLang('layout.view_offcanvas_module_images_text_position_center')}}" 
     data-images-text-position-right="{{:MyLang('layout.view_offcanvas_module_images_text_position_right')}}" 
@@ -107,14 +190,28 @@
     {{if !empty($layout_data) and is_array($layout_data)}}
         {{foreach $layout_data as $k=>$v}}
             {{if !empty($v['value']) and !empty($v['children']) and is_array($v['children']) and !empty($v['value_arr']) and count($v['children']) eq count($v['value_arr'])}}
-                <div class="layout-view {{if $v['status'] eq 0}}layout-view-hidden{{/if}}" data-value="{{$v.value}}">
+                <div class="layout-view {{if $v['status'] eq 0}}layout-view-hidden{{/if}} {{if !empty($v['config']['frontend_config']['outer_ent'])}}{{$v.config.frontend_config.outer_ent}}{{/if}}" data-value="{{$v.value}}" style="{{if !empty($v['config']['frontend_config']['bg_color_style'])}}{{$v.config.frontend_config.bg_color_style}}{{/if}}{{if !empty($v['config']['frontend_config']['outer_style'])}}{{$v.config.frontend_config.outer_style}}{{/if}}">
                     <i class="layout-view-dragenter-icon am-icon-sort-asc am-icon-lg am-hide"></i>
                     <div class="layout-content-submit drag-submit">
                         <input type="checkbox" data-am-switch class="switch-checkbox am-switch-mini" data-size="xs" data-on-color="success" data-off-color="warning" data-off-text="{{:MyLang('close_title')}}" data-on-text="{{:MyLang('open_title')}}" {{if isset($v['status']) and $v['status'] eq 1}}checked="true"{{/if}} />
-                        <button type="button" class="am-btn am-btn-secondary am-radius am-btn-xs am-icon-square-o layout-submit layout-submit-set"> {{:MyLang('layout.view_base_layout_set_title')}}</button>
-                        <button type="button" class="am-btn am-btn-danger am-radius am-btn-xs iconfont icon-delete layout-submit layout-submit-del"> {{:MyLang('layout.view_base_layout_del_title')}}</button>
+                        <button type="button" class="am-btn am-btn-primary am-radius am-btn-xs layout-submit layout-submit-set">
+                            <i class="iconfont icon-setup"></i>
+                        </button>
+                        <button type="button" class="am-btn am-btn-success am-radius am-btn-xs layout-submit layout-submit-up">
+                            <i class="iconfont icon-angle-up"></i>
+                        </button>
+                        <button type="button" class="am-btn am-btn-success am-radius am-btn-xs layout-submit layout-submit-down">
+                            <i class="iconfont icon-angle-down"></i>
+                        </button>
+                        <button type="button" class="am-btn am-btn-warning am-radius am-btn-xs layout-submit layout-submit-copy">
+                            <i class="iconfont icon-copy"></i>
+                        </button>
+                        <button type="button" class="am-btn am-btn-danger am-radius am-btn-xs layout-submit layout-submit-del">
+                            <i class="iconfont icon-delete"></i>
+                        </button>
                     </div>
-                    <div class="layout-content-children {{if !empty($v['config']) and !empty($v['config']['frontend_config'])}}{{$v.config.frontend_config.ent}}{{/if}}" data-json="{{if !empty($v['config'])}}{{:urlencode(base64_encode(json_encode($v['config'])))}}{{/if}}" style="{{if !empty($v['config']) and !empty($v['config']['frontend_config'])}}{{$v.config.frontend_config.style}}{{/if}}{{if !empty($v['config']['style_background_images'])}}background-image:url({{$v.config.style_background_images}});{{/if}}">
+                    <div class="layout-bg-image-layer" style="{{if !empty($v['config']['frontend_config']['bg_image_style'])}}{{$v.config.frontend_config.bg_image_style}}{{/if}}"></div>
+                    <div class="layout-content-children {{if !empty($v['config']['frontend_config']['ent'])}}{{$v.config.frontend_config.ent}}{{/if}}" data-json="{{if !empty($v['config'])}}{{:urlencode(base64_encode(json_encode($v['config'])))}}{{/if}}" style="{{if !empty($v['config']['frontend_config']['style'])}}{{$v.config.frontend_config.style}}{{/if}}">
                         {{foreach $v.children as $ks=>$vs}}
                             {{if count($v['value_arr']) eq 1}}
                                 {{:ModuleInclude('../../../module/view/layout/public/common/module_admin', [
@@ -124,7 +221,7 @@
                                     'vs'  => $vs,
                                 ])}}
                             {{else /}}
-                                <div class="am-u-md-{{$v['value_arr'][$ks]}}">
+                                <div class="am-u-md-{{$v['value_arr'][$ks]}}{{if (isset($v['config']['is_mobile_no_stack']) and $v['config']['is_mobile_no_stack'] eq 1) or (isset($v['config']['is_mobile_stack']) and $v['config']['is_mobile_stack'] eq 0)}} am-u-sm-{{$v['value_arr'][$ks]}}{{/if}}">
                                     {{:ModuleInclude('../../../module/view/layout/public/common/module_admin', [
                                         'k'   => $k,
                                         'v'   => $v,
@@ -157,14 +254,35 @@
 <!-- 侧边栏 - 模块配置 - 图片魔方 -->
 {{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_images_magic_cube')}}
 
+<!-- 侧边栏 - 模块配置 - 数据魔方 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_data_magic_cube')}}
+
 <!-- 侧边栏 - 模块配置 - 视频 -->
 {{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_video')}}
 
 <!-- 侧边栏 - 模块配置 - 商品 -->
 {{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_goods')}}
 
+<!-- 侧边栏 - 模块配置 - 商品选项卡 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_goods_tabs')}}
+
+<!-- 侧边栏 - 模块配置 - 文章选项卡 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_article_tabs')}}
+
+<!-- 侧边栏 - 模块配置 - 文章 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_article')}}
+
 <!-- 侧边栏 - 模块配置 - 标题 -->
 {{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_title')}}
+
+<!-- 侧边栏 - 模块配置 - 热区 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_hot_zone')}}
+
+<!-- 侧边栏 - 模块配置 - 公告 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_notice')}}
+
+<!-- 侧边栏 - 模块配置 - 富文本 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_rich_text')}}
 
 <!-- 侧边栏 - 模块配置 - 自定义html -->
 {{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_custom')}}
@@ -175,6 +293,28 @@
 <!-- 侧边栏 - 模块配置 - 辅助空白 -->
 {{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_height')}}
 
+<!-- 侧边栏 - 模块配置 - 搜索 -->
+{{:ModuleInclude('../../../module/view/layout/public/offcanvas/offcanvas_module_config_search')}}
+
+{{php}}$layout_plugin_module_list = \app\module\LayoutModule::PluginModuleList();{{/php}}
+{{if !empty($layout_plugin_module_list)}}
+    {{foreach $layout_plugin_module_list as $pm}}
+        {{if !empty($pm.offcanvas)}}
+            {{:ModuleInclude($pm.offcanvas)}}
+        {{/if}}
+        {{if !empty($pm.css)}}
+            {{foreach $pm.css as $pm_css}}
+                <link rel="stylesheet" type="text/css" href="{{$pm_css}}" />
+            {{/foreach}}
+        {{/if}}
+        {{if !empty($pm.js)}}
+            {{foreach $pm.js as $pm_js}}
+                <script type="text/javascript" src="{{$pm_js}}"></script>
+            {{/foreach}}
+        {{/if}}
+    {{/foreach}}
+{{/if}}
+
 <!-- 滚动设置 -->
 {{:ModuleInclude('../../../module/view/layout/public/modal/modal_module_rolling_config')}}
 
@@ -183,12 +323,19 @@
 
 <!-- 关键字设置 -->
 {{:ModuleInclude('../../../module/view/layout/public/modal/modal_module_title_keywords')}}
+{{:ModuleInclude('../../../module/view/layout/public/modal/modal_layout_title_keywords')}}
+
+<!-- 图标选择 -->
+{{:ModuleInclude('../../../module/view/layout/public/modal/modal_module_icon_select')}}
 
 <!-- 页面选择 -->
 {{:ModuleInclude('../../../module/view/layout/public/modal/modal_module_pages_select')}}
 
 <!-- 商品选择 -->
 {{:ModuleInclude('../../../module/view/layout/public/popup/popup_module_goods_select')}}
+
+<!-- 文章选择 -->
+{{:ModuleInclude('../../../module/view/layout/public/popup/popup_module_article_select')}}
 
 <!-- 商品搜索 -->
 {{:ModuleInclude('../../../module/view/layout/public/popup/popup_module_goods_search')}}

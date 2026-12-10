@@ -588,6 +588,130 @@ class FormInputModule
     }
 
     /**
+     * 表单显隐规则初始计算（服务端渲染阶段直接输出最终显隐状态，避免 JS 初始化时闪现）
+     * 逻辑与前端 ForminputShowHiddenChange / ForminputIsComponentVisibleByShowHidden 对齐
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-26
+     * @param   [array]          $config [表单配置]
+     * @return  [array]          [字段id => 是否可见(0/1)，无显隐规则时返回空数组(全部可见)]
+     */
+    public static function FormInputDataShowHiddenInit($config)
+    {
+        $result = [];
+        if(empty($config) || empty($config['diy_data']))
+        {
+            return $result;
+        }
+        $diy_data = $config['diy_data'];
+
+        // 取出设置显隐规则的控制器组件
+        $list_map = [];
+        foreach($diy_data as $v)
+        {
+            if(in_array($v['key'], ['single-text', 'select', 'radio-btns']) && isset($v['com_data']['type']) && in_array($v['com_data']['type'], ['select', 'radio-btns']) && !empty($v['com_data']['show_hidden_list']))
+            {
+                $list_map[] = ['id'=>$v['id'], 'list'=>$v['com_data']['show_hidden_list']];
+            }
+        }
+        // 无显隐规则时返回空数组，表示全部可见
+        if(empty($list_map))
+        {
+            return $result;
+        }
+
+        // 受控字段集合
+        $controlled = [];
+        foreach($list_map as $li)
+        {
+            foreach($li['list'] as $hidden_item)
+            {
+                foreach($hidden_item['is_show'] as $sid)
+                {
+                    $controlled[(string)$sid] = true;
+                }
+            }
+        }
+
+        // 各字段当前值
+        $values = [];
+        foreach($diy_data as $v)
+        {
+            $values[(string)$v['id']] = isset($v['com_data']['form_value']) ? $v['com_data']['form_value'] : '';
+        }
+
+        // 值匹配（与前端 ForminputFormValueMatch 一致）
+        $value_match = function($form_value, $rule_value) {
+            if($rule_value === '' || $rule_value === null)
+            {
+                return false;
+            }
+            if(is_array($form_value))
+            {
+                return in_array((string)$rule_value, array_map('strval', $form_value));
+            }
+            return (string)$form_value === (string)$rule_value;
+        };
+
+        // 可见性递归判断（与前端 ForminputIsComponentVisibleByShowHidden 一致）
+        $visiting = [];
+        $is_visible = function($id) use (&$is_visible, &$visiting, $list_map, $controlled, $values, $value_match) {
+            $id = (string)$id;
+            if(!isset($controlled[$id]))
+            {
+                return true;
+            }
+            if(isset($visiting[$id]))
+            {
+                return false;
+            }
+            $visiting[$id] = true;
+            $visible = false;
+            foreach($list_map as $li)
+            {
+                $controller_id = (string)$li['id'];
+                $rules = [];
+                foreach($li['list'] as $hidden_item)
+                {
+                    if(in_array($id, array_map('strval', $hidden_item['is_show'])))
+                    {
+                        $rules[] = $hidden_item;
+                    }
+                }
+                if(empty($rules))
+                {
+                    continue;
+                }
+                foreach($rules as $hidden_item)
+                {
+                    if(isset($controlled[$controller_id]) && !$is_visible($controller_id))
+                    {
+                        continue;
+                    }
+                    if($value_match(isset($values[$controller_id]) ? $values[$controller_id] : '', isset($hidden_item['value']) ? $hidden_item['value'] : ''))
+                    {
+                        $visible = true;
+                        break;
+                    }
+                }
+                if($visible)
+                {
+                    break;
+                }
+            }
+            unset($visiting[$id]);
+            return $visible;
+        };
+
+        foreach($diy_data as $v)
+        {
+            $id = (string)$v['id'];
+            $result[$id] = (empty($v['is_enable']) || $v['is_enable'] != '1') ? 0 : ($is_visible($id) ? 1 : 0);
+        }
+        return $result;
+    }
+
+    /**
      * 表单编辑数据合并
      * @author  Devil
      * @blog    http://gong.gg/

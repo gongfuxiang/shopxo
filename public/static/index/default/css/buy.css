@@ -687,3 +687,14 @@ ul.address-list,
 .link-list .am-badge-default:hover {
     background: #666;
 }
+/**
+ * 失效商品置灰（确认页）
+ */
+tr.buy-goods-invalid > td {
+    opacity: 0.55;
+    filter: grayscale(0.9);
+}
+tr.buy-goods-invalid .goods-title {
+    color: #999;
+    text-decoration: line-through;
+}

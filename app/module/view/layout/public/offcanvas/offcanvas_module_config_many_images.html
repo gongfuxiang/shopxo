@@ -1,8 +1,23 @@
 <!-- 侧边栏 - 模块配置 - 多图 -->
-<div id="offcanvas-module-config-many-images" class="am-offcanvas module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images-mini.png')}}">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-many-images" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images.png')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-many-images" request-type="sync" request-value="FormBackModuleConfigManyImages">
+                <!-- 内容 -->
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}<span class="am-form-group-label-tips-must">*</span></div>
+                    <div class="am-panel-bd">
+                        <div class="config-many-images-container"></div>
+                        <div class="am-text-right">
+                            <span class="business-operations-submit config-many-images-item-add"><i class="iconfont icon-add"></i> {{:MyLang('layout.view_offcanvas_module_many_images_add')}}</span>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 展示模式 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_show_model_title')}}<span class="am-form-group-label-tips-must">*</span></div>
@@ -12,12 +27,217 @@
                     </div>
                 </div>
 
-                <!-- 内容 -->
-                <div class="am-panel am-panel-default am-radius">
-                    <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}<span class="am-form-group-label-tips-must">*</span></div>
+                <div class="am-panel am-panel-default am-radius layout-banner-style">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_module_banner_style_title')}}</div>
                     <div class="am-panel-bd">
-                        <div class="config-many-images-container"></div>
-                        <div class="business-operations-submit am-text-center am-block config-many-images-item-add">+{{:MyLang('layout.view_offcanvas_module_images_add')}}</div>
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_is_auto_play')}}</label>
+                                <input name="carousel_autoplay" value="1" type="checkbox" data-off-text="{{:MyLang('no_title')}}" data-on-text="{{:MyLang('yes_title')}}" data-size="xs" data-on-color="success" data-off-color="default" data-handle-width="50" data-am-switch checked />
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-min="1" data-slider-max="30">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_auto_play_interval')}}</label>
+                                <input type="range" class="layout-slider-range" min="1" max="30" value="3" />
+                                <input type="number" data-is-clearout="0" name="carousel_interval" min="1" max="30" value="3" class="am-form-field am-radius layout-slider-input" />
+                                <span class="am-color-grey">{{:MyLang('layout.view_module_rolling_config_auto_play_interval_unit')}}</span>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-min="200" data-slider-max="6000">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_play_speed')}}</label>
+                                <input type="range" class="layout-slider-range" min="200" max="6000" value="600" />
+                                <input type="number" data-is-clearout="0" name="carousel_speed" min="200" max="6000" value="600" class="am-form-field am-radius layout-slider-input" />
+                                <span class="am-color-grey">{{:MyLang('layout.view_module_rolling_config_play_speed_unit')}}</span>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-banner-motion">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_motion')}}</label>
+                                <div class="layout-sides-radios">
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="slide" data-am-ucheck checked /> {{:MyLang('layout.view_module_rolling_config_motion_slide')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="fade" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_fade')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="flip" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_flip')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="zoom" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_zoom')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="rise" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_rise')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="cover" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_cover')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="cube" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_cube')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion" value="card" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_card')}}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing am-hide" data-banner-motion-for="slide,cover,cube,card">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_motion_dir')}}</label>
+                                <div class="layout-sides-radios">
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion_dir" value="ltr" data-am-ucheck checked /> {{:MyLang('layout.view_module_rolling_config_motion_ltr')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion_dir" value="rtl" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_rtl')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion_dir" value="ttb" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_ttb')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_motion_dir" value="btt" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_motion_btt')}}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing am-hide" data-banner-motion-for="flip">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_flip_dir')}}</label>
+                                <div class="layout-sides-radios">
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_flip_dir" value="x" data-am-ucheck checked /> {{:MyLang('layout.view_module_rolling_config_flip_x')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_flip_dir" value="y" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_flip_y')}}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="am-panel am-panel-default am-radius layout-banner-style">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_module_nav_style_title')}}</div>
+                    <div class="am-panel-bd">
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_style')}}</label>
+                                <div class="layout-sides-radios">
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_nav_style" value="dot" data-am-ucheck checked /> {{:MyLang('layout.view_module_rolling_config_nav_dot')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_nav_style" value="number" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_nav_number')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_nav_style" value="line" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_nav_line')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_nav_style" value="progress" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_nav_progress')}}</label>
+                                    <label class="am-radio-inline"><input type="radio" name="carousel_nav_style" value="none" data-am-ucheck /> {{:MyLang('layout.view_module_rolling_config_nav_none')}}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layout-banner-nav-detail">
+                            <div class="am-form-group am-form-group-refreshing" data-banner-nav-for="dot,number,line,progress">
+                                <div class="layout-sides-unified layout-nav-pos-row">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_position')}}</label>
+                                    <div class="layout-nav-pos-board">
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="tl" data-am-ucheck /></label>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="tc" data-am-ucheck /></label>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="tr" data-am-ucheck /></label>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="ml" data-am-ucheck /></label>
+                                        <span class="layout-nav-pos-screen"><i></i></span>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="mr" data-am-ucheck /></label>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="bl" data-am-ucheck /></label>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="bc" data-am-ucheck checked /></label>
+                                        <label class="layout-nav-pos-cell am-radio"><input type="radio" name="carousel_nav_position" value="br" data-am-ucheck /></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="dot,number,line,progress" data-slider-max="80">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_inset')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="80" value="10" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_inset" min="0" max="80" value="10" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing" data-banner-nav-for="dot,number,line,progress">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_color')}}</label>
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="carousel_nav_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='carousel_nav_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing" data-banner-nav-for="dot,line,progress">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_active_color')}}</label>
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="carousel_nav_active_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='carousel_nav_active_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing" data-banner-nav-for="number">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_text')}}</label>
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="carousel_nav_text_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='carousel_nav_text_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing" data-banner-nav-for="number">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_text_active')}}</label>
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="carousel_nav_text_active_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='carousel_nav_text_active_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="dot" data-slider-max="40">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_size')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="40" value="0" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_size" min="0" max="40" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="line,progress" data-slider-max="600">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_width')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="600" value="0" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_width" min="0" max="600" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="line,progress" data-slider-max="200">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_height')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="200" value="0" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_height" min="0" max="200" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="dot,line" data-slider-max="24">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_gap')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="24" value="0" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_gap" min="0" max="24" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="dot,number,line,progress" data-slider-max="100">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_radius')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_radius" min="0" max="100" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="number" data-slider-max="10">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_border_width')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="10" value="1" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_border_width" min="0" max="10" value="1" class="am-form-field am-radius layout-slider-input" />
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="carousel_nav_border_color" value="#ffffff" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='carousel_nav_border_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="number" data-slider-max="40">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_pad')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="40" value="0" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_pad" min="0" max="40" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="number" data-slider-min="10" data-slider-max="40">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_font')}}</label>
+                                    <input type="range" class="layout-slider-range" min="10" max="40" value="12" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_font_size" min="10" max="40" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style" data-banner-nav-for="number" data-slider-min="10" data-slider-max="40">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_module_rolling_config_nav_font_active')}}</label>
+                                    <input type="range" class="layout-slider-range" min="10" max="40" value="14" />
+                                    <input type="number" data-is-clearout="0" name="carousel_nav_font_active_size" min="10" max="40" value="" class="am-form-field am-radius layout-slider-input" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -27,6 +247,7 @@
                     <div class="am-panel-bd">
                         <!-- 背景色 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
 
                         <!-- 圆角 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
@@ -53,16 +274,22 @@
                         {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', [
                             'key'   => '_media_fixed',
                         ])}}
-
-                        <!-- 鼠标悬停图片放大 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/mouse_hover')}}
                     </div>
                 </div>
 
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade,up,down,left,right,zoomin,flip,bounce',
+                    'hover' => 'zoom,float,shine,shake,rotate,tilt',
+                    'loop'  => 'breath',
+                    'enter_scope' => 'module,item,image',
+                    'hover_scope' => 'image,item,module',
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>
     </div>
 </div>
+

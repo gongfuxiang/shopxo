@@ -999,27 +999,53 @@ class ResourcesService
             return false;
         }
 
-        // 联表 alias.field
+        // 联表 alias.field / alias.*
         if(strpos($field_item, '.') !== false)
         {
             $parts = explode('.', $field_item, 2);
-            if(count($parts) !== 2 || !preg_match('/^[a-zA-Z0-9_]+$/', $parts[0]) || !preg_match('/^[a-zA-Z0-9_]+$/', $parts[1]))
+            if(count($parts) !== 2 || !preg_match('/^[a-zA-Z0-9_]+$/', $parts[0]) || !isset($allow_map[$parts[0]]))
             {
                 return false;
             }
-            if(!isset($allow_map[$parts[0]]) || !in_array($parts[1], $allow_map[$parts[0]], true))
+            // 支持 u.* / g.* 这类整表字段
+            if($parts[1] === '*')
+            {
+                return $parts[0].'.*';
+            }
+            if(!preg_match('/^[a-zA-Z0-9_]+$/', $parts[1]) || !in_array($parts[1], $allow_map[$parts[0]], true))
             {
                 return false;
             }
             return $parts[0].'.'.$parts[1];
         }
 
-        // 单表 field
-        if(!isset($allow_map['']) || !preg_match('/^[a-zA-Z0-9_]+$/', $field_item) || !in_array($field_item, $allow_map[''], true))
+        // 单表 field（无别名时，兼容仅传了联表映射的场景：落到任一别名表字段）
+        if(!preg_match('/^[a-zA-Z0-9_]+$/', $field_item))
         {
             return false;
         }
-        return $field_item;
+        if(isset($allow_map['']) && in_array($field_item, $allow_map[''], true))
+        {
+            return $field_item;
+        }
+        // 仅联表别名映射时，无前缀字段若唯一命中某张表则放行（仍禁止注入字符）
+        $hit_alias = [];
+        foreach($allow_map as $alias => $fields)
+        {
+            if($alias === '' || !is_array($fields))
+            {
+                continue;
+            }
+            if(in_array($field_item, $fields, true))
+            {
+                $hit_alias[] = $alias;
+            }
+        }
+        if(count($hit_alias) === 1)
+        {
+            return $hit_alias[0].'.'.$field_item;
+        }
+        return false;
     }
 
     /**
@@ -1121,6 +1147,43 @@ class ResourcesService
             $safe_items[] = $safe_field.' '.$rule;
         }
         return empty($safe_items) ? $default : implode(',', $safe_items);
+    }
+
+    /**
+     * 更新字段名安全处理（状态开关等单列更新）
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-29
+     * @desc    仅允许单个真实列名，禁止表达式/多字段
+     * @param   [string]          $field [字段名]
+     * @param   [string|array]    $table [表名称或别名映射]
+     * @return  [string|false]           [安全字段名或 false]
+     */
+    public static function DbUpdateFieldSafeHandle($field, $table)
+    {
+        if(empty($field) || !is_string($field))
+        {
+            return false;
+        }
+        $field = trim($field);
+        // 更新列名不允许别名点号与星号
+        if($field === '*' || strpos($field, '.') !== false || strpos($field, ',') !== false)
+        {
+            return false;
+        }
+        $safe = self::DbFieldSafeHandle($field, $table, '');
+        if(empty($safe) || $safe === '*' || strpos($safe, ',') !== false)
+        {
+            return false;
+        }
+        // 联表映射时可能被补成 alias.field，更新语句只需列名
+        if(strpos($safe, '.') !== false)
+        {
+            $parts = explode('.', $safe, 2);
+            $safe = $parts[1];
+        }
+        return $safe;
     }
 
     /**
@@ -1614,6 +1677,66 @@ class ResourcesService
         $use_theme_footer_masking_color = isset($params['use_theme_footer_masking_color']) ? $params['use_theme_footer_masking_color'] : true;
         $style = array_merge($defaults, ThemeAdminService::SensitiveContactMaskingStyleForTheme($defaults['theme'], $use_theme_footer_masking_color));
         return \base\TextCreateImage::ImageUrl($text, $style);
+    }
+
+    /**
+     * 读取并解析 iconfont.json（布局图标选择用，走本地文件避免 CDN/跨域读不到）
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-20
+     * @desc    description
+     * @return  [array]        [prefix + list]
+     */
+    public static function IconfontData()
+    {
+        static $iconfont_data = null;
+        if($iconfont_data !== null)
+        {
+            return $iconfont_data;
+        }
+
+        $result = [
+            'prefix' => 'icon-',
+            'list'   => [],
+        ];
+        $file = ROOT_PATH.'static'.DS.'common'.DS.'iconfont'.DS.'iconfont.json';
+        if(!file_exists($file))
+        {
+            $iconfont_data = $result;
+            return $iconfont_data;
+        }
+
+        $json = json_decode(file_get_contents($file), true);
+        if(empty($json) || !is_array($json))
+        {
+            $iconfont_data = $result;
+            return $iconfont_data;
+        }
+
+        $prefix = empty($json['css_prefix_text']) ? 'icon-' : $json['css_prefix_text'];
+        $list = [];
+        if(!empty($json['glyphs']) && is_array($json['glyphs']))
+        {
+            foreach($json['glyphs'] as $g)
+            {
+                $font_class = empty($g['font_class']) ? '' : trim($g['font_class']);
+                if($font_class === '')
+                {
+                    continue;
+                }
+                $name = empty($g['name']) ? $font_class : strval($g['name']);
+                $list[] = [
+                    'name'       => $name,
+                    'font_class' => $font_class,
+                    'search'     => strtolower($name.' '.$font_class.' '.$prefix.$font_class),
+                ];
+            }
+        }
+        $result['prefix'] = $prefix;
+        $result['list'] = $list;
+        $iconfont_data = $result;
+        return $iconfont_data;
     }
 }
 ?>

@@ -10,7 +10,7 @@
 // +----------------------------------------------------------------------
 namespace app\index\form;
 
-use think\facade\Db;
+use app\service\MessageService;
 
 /**
  * 用户消息动态表格
@@ -83,12 +83,14 @@ class Message
                     'label'         => $lang['business_type'],
                     'view_type'     => 'field',
                     'view_key'      => 'business_type',
+                    'view_data_key' => 'name',
+                    'view_data'     => MessageService::MessageBusinessTypeNameViewData(),
                     'is_sort'       => 1,
                     'search_config' => [
                         'form_type'         => 'select',
                         'where_type'        => 'in',
-                        'data'              => $this->MessageBusinessTypeList(),
-                        'data_key'          => 'name',
+                        'data'              => MessageService::MessageBusinessTypeList(),
+                        'data_key'          => 'id',
                         'data_name'         => 'name',
                         'is_multiple'       => 1,
                     ],
@@ -105,12 +107,13 @@ class Message
                 ],
                 [
                     'label'         => $lang['detail'],
-                    'view_type'     => 'field',
-                    'view_key'      => 'detail',
+                    'view_type'     => 'module',
+                    'view_key'      => 'message/module/detail',
                     'grid_size'     => 'lg',
                     'is_sort'       => 1,
                     'search_config' => [
                         'form_type'         => 'input',
+                        'form_name'         => 'detail',
                         'where_type'        => 'like',
                     ],
                 ],
@@ -159,17 +162,5 @@ class Message
         ];
     }
 
-    /**
-     * 业务类型
-     * @author  Devil
-     * @blog    http://gong.gg/
-     * @version 1.0.0
-     * @date    2020-06-26
-     * @desc    description
-     */
-    public function MessageBusinessTypeList()
-    {
-        return Db::name('Message')->field('business_type as name')->group('business_type')->select()->toArray();
-    }
 }
 ?>

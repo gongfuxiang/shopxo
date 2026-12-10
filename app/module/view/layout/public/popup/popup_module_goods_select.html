@@ -30,6 +30,11 @@
                             {{else /}}
                                 {{foreach $layout_goods_category as $v}}
                                     <option value="{{$v.id}}">{{$v.name}}</option>
+                                    {{if !empty($v['items'])}}
+                                        {{foreach $v.items as $vs}}
+                                            <option style="padding-left: 20px;" value="{{$vs.id}}">├² {{$vs.name}}</option>
+                                        {{/foreach}}
+                                    {{/if}}
                                 {{/foreach}}
                             {{/if}}
                         {{/if}}

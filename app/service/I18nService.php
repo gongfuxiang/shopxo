@@ -111,6 +111,11 @@ class I18nService
 				'seo_keywords'  => 'text',
 				'seo_desc'      => 'text',
 			],
+			// 页面设计模块文案：design_layout_text_{编号} / design_layout_html_{编号}，business_id 归属页面设计 id
+			'design_layout' => [
+				'design_layout_text' => 'dynamic',
+				'design_layout_html' => 'dynamic',
+			],
 			'navigation' => [
 				'name'          => 'text',
 				'value'         => 'text',
@@ -1530,6 +1535,259 @@ class I18nService
 				}
 			}
 		}
+	}
+
+	/**
+	 * 页面设计模块文案替换（ConfigHandle 内、按原文 md5 取翻译）
+	 * @author  Devil
+	 * @blog    http://gong.gg/
+	 * @version 1.0.0
+	 * @date    2026-12-02
+	 * @param   [array]          $config      [布局配置]
+	 * @param   [string]         $table_name  [design_layout / plugins_shop_design_layout]
+	 * @param   [int]            $business_id [页面设计 id]
+	 */
+	public static function DesignLayoutConfigHandle(&$config, $table_name, $business_id)
+	{
+		if(empty($config) || !is_array($config) || !self::IsHandle())
+		{
+			return;
+		}
+		$table_name = trim(strval($table_name));
+		$business_id = intval($business_id);
+		if($table_name === '' || $business_id <= 0 || empty(self::FieldsConfig($table_name)))
+		{
+			return;
+		}
+		$lang = self::CurrentLang();
+		$values = self::ValuesBatch($table_name, [$business_id]);
+		$vals = (isset($values[$business_id]) && is_array($values[$business_id])) ? $values[$business_id] : [];
+		if(empty($vals))
+		{
+			return;
+		}
+		foreach($config as &$row)
+		{
+			if(empty($row['children']) || !is_array($row['children']))
+			{
+				continue;
+			}
+			foreach($row['children'] as &$col)
+			{
+				if(empty($col['children']) || !is_array($col['children']))
+				{
+					continue;
+				}
+				foreach($col['children'] as &$mod)
+				{
+					if(empty($mod['value']) || empty($mod['config']) || !is_array($mod['config']))
+					{
+						continue;
+					}
+					self::DesignLayoutModuleText($mod['value'], $mod['config'], $vals, $lang);
+				}
+				unset($mod);
+			}
+			unset($col);
+		}
+		unset($row);
+	}
+
+	/**
+	 * 按模块替换用户填写的展示文案
+	 * @author  Devil
+	 * @blog    http://gong.gg/
+	 * @version 1.0.0
+	 * @date    2026-12-02
+	 * @param   [string]         $type [模块类型]
+	 * @param   [array]          $cfg  [模块配置]
+	 * @param   [array]          $vals [该页面的翻译]
+	 * @param   [string]         $lang [当前语言]
+	 */
+	private static function DesignLayoutModuleText($type, &$cfg, $vals, $lang)
+	{
+		switch($type)
+		{
+			case 'search' :
+				self::DesignLayoutOwnerText($cfg, 'content_placeholder', 1, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'content_button_text', 2, $vals, $lang);
+				break;
+			case 'coupon' :
+				self::DesignLayoutOwnerText($cfg, 'coupon_btn_text', 1, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'coupon_strip_title', 2, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'coupon_strip_desc', 3, $vals, $lang);
+				break;
+			case 'title' :
+				self::DesignLayoutOwnerText($cfg, 'content_title', 1, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'content_title_vice', 2, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'content_title_more', 3, $vals, $lang);
+				if(!empty($cfg['keywords_list']) && is_array($cfg['keywords_list']))
+				{
+					foreach($cfg['keywords_list'] as &$wd)
+					{
+						if(is_array($wd))
+						{
+							self::DesignLayoutItemText($wd, 'content_keywords', 'keywords_i18n', $vals, $lang);
+						}
+					}
+					unset($wd);
+				}
+				break;
+			case 'notice' :
+				self::DesignLayoutOwnerText($cfg, 'content_title', 1, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'content_text', 2, $vals, $lang);
+				self::DesignLayoutOwnerText($cfg, 'content_title_more', 3, $vals, $lang);
+				if(!empty($cfg['data_list']) && is_array($cfg['data_list']))
+				{
+					foreach($cfg['data_list'] as &$nt)
+					{
+						if(is_array($nt))
+						{
+							self::DesignLayoutItemText($nt, 'title', 'title_i18n', $vals, $lang);
+						}
+					}
+					unset($nt);
+				}
+				break;
+			case 'images-text' :
+				if(!empty($cfg['data_list']) && is_array($cfg['data_list']))
+				{
+					foreach($cfg['data_list'] as &$it)
+					{
+						if(is_array($it))
+						{
+							self::DesignLayoutItemText($it, 'title', 'title_i18n', $vals, $lang);
+							self::DesignLayoutItemText($it, 'desc', 'desc_i18n', $vals, $lang);
+						}
+					}
+					unset($it);
+				}
+				break;
+			case 'goods-tabs' :
+			case 'article-tabs' :
+				if(!empty($cfg['tabs']) && is_array($cfg['tabs']))
+				{
+					foreach($cfg['tabs'] as &$tab)
+					{
+						if(is_array($tab))
+						{
+							self::DesignLayoutItemText($tab, 'name', 'name_i18n', $vals, $lang);
+						}
+					}
+					unset($tab);
+				}
+				break;
+			case 'rich-text' :
+				self::DesignLayoutOwnerText($cfg, 'content_html', 1, $vals, $lang, true);
+				break;
+			case 'custom' :
+				self::DesignLayoutOwnerText($cfg, 'custom', 1, $vals, $lang, true);
+				break;
+			case 'data-magic-cube' :
+				if(!empty($cfg['data_list']) && is_array($cfg['data_list']))
+				{
+					foreach($cfg['data_list'] as &$cell)
+					{
+						if(!is_array($cell))
+						{
+							continue;
+						}
+						$cell_type = empty($cell['data_type']) ? '' : $cell['data_type'];
+						if($cell_type === 'rich-text' || $cell_type === 'custom')
+						{
+							self::DesignLayoutItemText($cell, 'content', 'content_i18n', $vals, $lang, true);
+						}
+					}
+					unset($cell);
+				}
+				break;
+		}
+	}
+
+	/**
+	 * 模块上只有一条的文案，按模块编号 + 栏位取翻译
+	 * @author  Devil
+	 * @blog    http://gong.gg/
+	 * @version 1.0.0
+	 * @date    2026-12-02
+	 * @param   [array]          $cfg      [模块配置]
+	 * @param   [string]         $text_key [字段]
+	 * @param   [int]            $slot     [栏位]
+	 * @param   [array]          $vals     [翻译]
+	 * @param   [string]         $lang     [当前语言]
+	 * @param   [boolean]        $html     [是否富文本]
+	 */
+	private static function DesignLayoutOwnerText(&$cfg, $text_key, $slot, $vals, $lang, $html = false)
+	{
+		$id = (isset($cfg['i18n_id']) && (is_string($cfg['i18n_id']) || is_numeric($cfg['i18n_id']))) ? trim(strval($cfg['i18n_id'])) : '';
+		$base = $html ? 'design_layout_html' : 'design_layout_text';
+		$ck = ($id !== '' && ctype_digit($id)) ? $base.'_'.$id.'_'.intval($slot) : '';
+		if($ck !== '' && isset($vals[$ck]) && is_array($vals[$ck]) && isset($vals[$ck][$lang]) && $vals[$ck][$lang] !== '')
+		{
+			$cfg[$text_key] = $vals[$ck][$lang];
+		}
+	}
+
+	private static function DesignLayoutItemText(&$row, $text_key, $i18n_key, $vals, $lang, $html = false)
+	{
+		$base = $html ? 'design_layout_html' : 'design_layout_text';
+		$id = (isset($row[$i18n_key]) && (is_string($row[$i18n_key]) || is_numeric($row[$i18n_key]))) ? trim(strval($row[$i18n_key])) : '';
+		$ck = $base.'_'.$id;
+		if($id !== '' && isset($vals[$ck]) && is_array($vals[$ck]) && isset($vals[$ck][$lang]) && $vals[$ck][$lang] !== '')
+		{
+			$row[$text_key] = $vals[$ck][$lang];
+		}
+	}
+
+	/**
+	 * 页面设计模块文案保存（与名称/SEO 分表；未出现在本次提交里的键保留）
+	 * @author  Devil
+	 * @blog    http://gong.gg/
+	 * @version 1.0.0
+	 * @date    2026-12-02
+	 * @param   [string]         $table_name  [design_layout / plugins_shop_design_layout]
+	 * @param   [int]            $business_id [页面设计 id]
+	 * @param   [array]          $params      [请求参数，读 layout_i18n_data]
+	 * @param   [string]         $plugins     [插件标识]
+	 */
+	public static function DesignLayoutSave($table_name, $business_id, $params, $plugins = '')
+	{
+		if(!is_array($params) || !array_key_exists('layout_i18n_data', $params))
+		{
+			return;
+		}
+		$data = $params['layout_i18n_data'];
+		if(is_string($data))
+		{
+			if($data === '')
+			{
+				return;
+			}
+			$data = json_decode(htmlspecialchars_decode($data), true);
+		}
+		if(!is_array($data) || empty($data))
+		{
+			return;
+		}
+		$table_name = trim(strval($table_name));
+		$business_id = intval($business_id);
+		$plugins = trim(strval($plugins));
+		if($table_name === '' || $business_id <= 0)
+		{
+			return;
+		}
+		$existing = self::ValueData($table_name, $business_id, $plugins);
+		if(!empty($existing) && is_array($existing))
+		{
+			foreach($existing as $field=>$langs)
+			{
+				if(!array_key_exists($field, $data) && is_array($langs))
+				{
+					$data[$field] = $langs;
+				}
+			}
+		}
+		self::SaveData($table_name, $business_id, $data, $plugins);
 	}
 
 	/**

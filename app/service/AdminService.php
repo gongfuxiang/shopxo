@@ -97,7 +97,7 @@ class AdminService
     public static function RoleList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Role');
         $data = Db::name('Role')->field($field)->where($where)->select()->toArray();
         return DataReturn(MyLang('handle_success'), 0, $data);
     }

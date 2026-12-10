@@ -288,7 +288,7 @@ class AppService
             'data'          => &$data,
         ]);
 
-        // 基础配置里的名称（含 i18n）覆盖插件分组和已写入的文案
+        // 基础配置 i18n 文案替换（分组名沿用插件写入的名称，不随应用导航名改）
         if(!empty($data['plugins']['data']) && is_array($data['plugins']['data']))
         {
             foreach($data['plugins']['data'] as &$plugin)
@@ -342,10 +342,6 @@ class AppService
                 return mb_strlen($b[0]) - mb_strlen($a[0]);
             });
             self::PagesListTextReplace($plugin, $pairs);
-        }
-        if(!empty($config['application_name']) && is_string($config['application_name']))
-        {
-            $plugin['name'] = $config['application_name'];
         }
     }
 

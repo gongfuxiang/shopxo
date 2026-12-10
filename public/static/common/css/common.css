@@ -1255,8 +1255,8 @@ body.iframe-alert-page .am-dimmer {
 .popup-not-title .am-close,
 .modal-dialog-not-title .am-close {
     position: absolute;
-    right: 1rem;
-    top: 1rem;
+    right: 1.2rem;
+    top: 1.2rem;
     -webkit-box-shadow: 0 0 0.6rem rgba(0, 0, 0, 0.4);
     -moz-box-shadow: 0 0 0.6rem rgba(0, 0, 0, 0.4);
     box-shadow: 0 0 0.6rem rgba(0, 0, 0, 0.4);
@@ -1353,6 +1353,27 @@ body.iframe-alert-page .am-dimmer {
 .am-modal-actions-group .am-list > li {
     -webkit-box-shadow: none;
     box-shadow: none;
+}
+.am-modal-actions-group .am-list > li.am-cursor-pointer {
+    position: relative;
+    padding-right: 3.2rem;
+}
+html body .am-modal-actions-group .am-list > li.am-active,
+html body .am-modal-actions-group .am-list > li.am-active:hover {
+    background: transparent !important;
+}
+.am-modal-actions-group .am-list > li.am-active:after {
+    content: "\e70f";
+    font-family: "iconfont";
+    position: absolute;
+    right: 1.2rem;
+    top: 50%;
+    color: var(--color-main, #0e90d2);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 @media only screen and (min-width: 1025px) {
@@ -1531,6 +1552,170 @@ span.business-operations-submit {
 .common-scan-submit,
 .am-cursor-pointer {
     cursor: pointer;
+}
+
+/**
+ * form 多图列表：等高、宽度自适应、间距均匀
+ */
+.form-table-many-images {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    gap: 0.6rem;
+    line-height: 0;
+}
+.form-table-many-images > img {
+    height: var(--form-many-images-height, 3rem);
+    width: auto;
+    max-width: 12rem;
+    object-fit: contain;
+    vertical-align: middle;
+    cursor: pointer;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    background: var(--fill-color, #f5f5f5);
+}
+.form-table-many-images.form-table-many-images-detail > img {
+    height: var(--form-many-images-height, 6rem);
+    max-width: 16rem;
+}
+
+/**
+ * 公共附件预览 - 切换模式全屏层（不走框架弹窗，避免改动系统弹窗圆角）
+ */
+.common-annex-view-fullscreen {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1210;
+    background: rgba(0, 0, 0, 0.88);
+    -webkit-user-select: none;
+    user-select: none;
+}
+.common-annex-view-fullscreen .common-annex-view-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    padding: 5rem 6rem;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+.common-annex-view-fullscreen .common-annex-view-media {
+    pointer-events: auto;
+    max-width: 100%;
+    max-height: 100%;
+    text-align: center;
+    line-height: 0;
+}
+.common-annex-view-fullscreen .common-annex-view-media img,
+.common-annex-view-fullscreen .common-annex-view-media video {
+    display: inline-block;
+    max-width: 100%;
+    max-height: calc(100vh - 10rem);
+    width: auto;
+    height: auto;
+    vertical-align: middle;
+    object-fit: contain;
+    border-radius: var(--border-radius, 0.2rem);
+}
+.common-annex-view-fullscreen .common-annex-view-arrow {
+    position: fixed;
+    top: 50%;
+    -webkit-transform: translateY(-50%);
+    transform: translateY(-50%);
+    z-index: 1220;
+    width: 5.6rem;
+    height: 5.6rem;
+    line-height: 5.6rem;
+    padding: 0;
+    margin: 0;
+    border: 0.1rem solid rgba(255, 255, 255, 0.35);
+    outline: none;
+    text-align: center;
+    border-radius: 50%;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 2.8rem;
+    cursor: pointer;
+    text-decoration: none !important;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+}
+.common-annex-view-fullscreen .common-annex-view-arrow:hover,
+.common-annex-view-fullscreen .common-annex-view-arrow:focus {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+    text-decoration: none !important;
+}
+.common-annex-view-fullscreen .common-annex-view-prev {
+    left: 1.6rem;
+}
+.common-annex-view-fullscreen .common-annex-view-next {
+    right: 1.6rem;
+}
+.common-annex-view-fullscreen .common-annex-view-index {
+    position: fixed;
+    left: 50%;
+    bottom: 2.4rem;
+    -webkit-transform: translateX(-50%);
+    transform: translateX(-50%);
+    z-index: 1220;
+    padding: 0.2rem 0.8rem;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    text-align: center;
+    text-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+}
+.common-annex-view-fullscreen .common-annex-view-close {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.6rem;
+    z-index: 1220;
+    width: 3.6rem;
+    height: 3.6rem;
+    line-height: 3.4rem;
+    text-align: center;
+    border-radius: 50%;
+    border: 0.1rem solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: #fff;
+    font-size: 2.2rem;
+    cursor: pointer;
+    text-decoration: none !important;
+}
+.common-annex-view-fullscreen .common-annex-view-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    text-decoration: none !important;
+}
+.common-annex-view-fullscreen .common-annex-download-event {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 5.2rem !important;
+    margin-left: -2rem;
+    z-index: 1220;
 }
 
 /**
@@ -1923,6 +2108,16 @@ input[type="checkbox"] {
 .am-tabs-d2 .am-tabs-nav > .am-active,
 .am-tabs-d2 .am-tabs-nav > .am-active:after {
     border-bottom-color: var(--color-main);
+}
+
+/* Amaze 写死 #fcfcfc，深色下选中 tab 发白；对齐表面色 */
+html body .am-tabs-d2 .am-tabs-nav > .am-active {
+    background-color: var(--surface-color, #ffffff) !important;
+    border-bottom-color: var(--color-main) !important;
+}
+html body .am-tabs-d2 .am-tabs-nav > .am-active a {
+    background: transparent !important;
+    color: var(--color-main) !important;
 }
 
 .am-accordion-basic .am-active .am-accordion-title {
@@ -2414,7 +2609,7 @@ html body .fcolorpicker .color-slidedown ul {
 .am-table-scrollable-horizontal > .am-table > thead > tr.am-active > th,
 .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > th,
 .am-table-scrollable-horizontal > .am-table > tfoot > tr.am-active > th {
-    background-color: #fffff9;
+    background-color: var(--table-active-bg, #fffff9);
 }
 
 .am-table-scrollable-horizontal > .am-table tr .am-grid-xxxl {
@@ -2462,14 +2657,27 @@ html body .fcolorpicker .color-slidedown ul {
 }
 
 .am-table-scrollable-horizontal > .am-table tr td.am-grid-fixed-left,
-.am-table-scrollable-horizontal > .am-table tr td.am-grid-fixed-right {
+.am-table-scrollable-horizontal > .am-table tr td.am-grid-fixed-right,
+.am-table-scrollable-horizontal > .am-table tr td.am-operate-grid.am-grid-fixed-right,
+.am-table-scrollable-horizontal > .am-table tr td.am-operate-grid.am-grid-fixed-left {
     background: var(--surface-color, #ffffff);
+    background-color: var(--surface-color, #ffffff);
     z-index: 5;
 }
 
 .am-table-scrollable-horizontal > .am-table-striped > tbody > tr:nth-child(odd) > td.am-grid-fixed-left,
-.am-table-scrollable-horizontal > .am-table-striped > tbody > tr:nth-child(odd) > td.am-grid-fixed-right {
+.am-table-scrollable-horizontal > .am-table-striped > tbody > tr:nth-child(odd) > td.am-grid-fixed-right,
+.am-table-scrollable-horizontal > .am-table-striped > tbody > tr:nth-child(odd) > td.am-operate-grid.am-grid-fixed-right,
+.am-table-scrollable-horizontal > .am-table-striped > tbody > tr:nth-child(odd) > td.am-operate-grid.am-grid-fixed-left {
+    background: var(--surface-color, #ffffff);
     background-color: var(--surface-color, #ffffff);
+}
+
+.am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td.am-grid-fixed-left,
+.am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td.am-grid-fixed-right,
+.am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td.am-operate-grid {
+    background: var(--table-active-bg, #fffff9);
+    background-color: var(--table-active-bg, #fffff9);
 }
 
 .am-table-scrollable-horizontal > .am-table > thead > tr th {
@@ -3584,12 +3792,11 @@ a.input-clearout-submit > i {
     display: flex;
     align-items: center;
     justify-content: center;
-    line-height: 1 !important;
     font-style: normal;
     border: 0.1rem solid var(--border-strong-color, #dedede);
     border-radius: 50%;
-    padding: 0 0 0.25rem 0;
-    font-size: 1.2rem;
+    padding: 0;
+    font-size: 1.4rem;
     color: var(--text-weak-color, #cccccc);
 }
 
@@ -5873,10 +6080,20 @@ html body .am-form-input-material .am-input-group-btn button:active {
     justify-content: center;
     align-items: center;
     font-size: 7rem;
-    color: #2A94FF;
-    background: #E1F0FF;
+    /* 需压过 html body .am-btn-default 的 !important（深色模式按钮文字色） */
+    color: var(--color-main, #2A94FF) !important;
+    background: var(--color-main-light, #E1F0FF) !important;
     border-radius: var(--border-radius-sm);
-    border: 0.1rem dashed #2A94FF;
+    border: 0.1rem dashed var(--color-main, #2A94FF) !important;
+}
+.am-upload-file .am-form-file .am-btn:hover,
+.am-upload-file .am-form-file .am-btn:focus {
+    color: var(--color-main, #2A94FF) !important;
+    background: var(--color-main-light, #E1F0FF) !important;
+    border-color: var(--color-main, #2A94FF) !important;
+}
+.am-upload-file .am-form-file .am-btn i {
+    color: inherit !important;
 }
 
 .am-upload-file .am-form-file input[type="file"] {
@@ -6495,12 +6712,19 @@ legend a i:hover {
 }
 
 .right-operate .quick-time .dropdown-more {
+    display: flex;
+    align-items: stretch;
+    height: 2.4rem;
+    padding: 0;
     border-top-right-radius: var(--border-radius);
     border-bottom-right-radius: var(--border-radius);
 }
 
 .right-operate .quick-time .dropdown-more .am-dropdown {
-    height: 100%;
+    display: flex;
+    align-items: stretch;
+    height: auto;
+    flex: 1 1 auto;
 }
 
 .right-operate .quick-time .dropdown-more a {
@@ -6510,6 +6734,16 @@ legend a i:hover {
     display: inline-block;
     height: 2.2rem;
     line-height: 2.2rem;
+}
+
+.right-operate .quick-time .dropdown-more > .am-dropdown > a {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    height: auto;
+    line-height: 1;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .right-operate .quick-time .dropdown-more a > i {
@@ -6753,6 +6987,30 @@ html body .am-table-scrollable-horizontal > .am-table > tbody > tr > td {
     color: var(--text-color, #333) !important;
     border-color: var(--table-row-border-color, var(--border-color, #eee)) !important;
 }
+/* 未启用行高亮：须压过上方 surface/stripe !important；固定列必须用不透明底挡住横向滚动内容 */
+html body .am-table > tbody > tr.am-active > td,
+html body .am-table > tbody > tr.am-active > th,
+html body .am-table-striped > tbody > tr.am-active > td,
+html body .am-table-striped > tbody > tr.am-active > th,
+html body .am-table-striped > tbody > tr.am-active:nth-child(odd) > td,
+html body .am-table-striped > tbody > tr.am-active:nth-child(odd) > th,
+html body .am-table-hover > tbody > tr.am-active:hover > td,
+html body .am-table-hover > tbody > tr.am-active:hover > th,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > th,
+html body .am-table-scrollable-horizontal > .am-table-striped > tbody > tr.am-active:nth-child(odd) > td,
+html body .am-table-scrollable-horizontal > .am-table-striped > tbody > tr.am-active:nth-child(odd) > th,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active:hover > td,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active:hover > th,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td.am-grid-fixed-left,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td.am-grid-fixed-right,
+html body .am-table-scrollable-horizontal > .am-table > tbody > tr.am-active > td.am-operate-grid,
+html body .am-table-scrollable-horizontal > .am-table-striped > tbody > tr.am-active:nth-child(odd) > td.am-grid-fixed-left,
+html body .am-table-scrollable-horizontal > .am-table-striped > tbody > tr.am-active:nth-child(odd) > td.am-grid-fixed-right,
+html body .am-table-scrollable-horizontal > .am-table-striped > tbody > tr.am-active:nth-child(odd) > td.am-operate-grid {
+    background: var(--table-active-bg, #fffff9) !important;
+    background-color: var(--table-active-bg, #fffff9) !important;
+}
 
 /* 表单控件 */
 html body .am-form select,
@@ -6899,6 +7157,21 @@ html body .am-form input[disabled] {
     border-color: var(--border-color, #eee) !important;
     cursor: not-allowed !important;
     opacity: 1 !important;
+}
+/* uCheck 用图标展示勾选态，禁用时不要把原生方框重新画出来 */
+html body input.am-ucheck-checkbox:disabled,
+html body input.am-ucheck-checkbox[disabled],
+html body input.am-ucheck-radio:disabled,
+html body input.am-ucheck-radio[disabled] {
+    opacity: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    width: 2rem;
+    height: 2rem;
+    left: 0;
+    top: 0;
+    margin: 0 !important;
 }
 html body input::placeholder,
 html body textarea::placeholder,
@@ -7191,12 +7464,16 @@ html body .am-tabs.am-tabs-default > .am-tabs-bd {
 }
 html body .am-tabs:not(.am-tabs-default),
 html body .am-tabs-bd,
-html body .am-nav-tabs,
-html body .am-tabs-d2 .am-tabs-nav {
+html body .am-nav-tabs {
     background: transparent !important;
     border-color: var(--border-color, #eee) !important;
 }
 html body .am-tabs-nav {
+    background: var(--fill-color, #eeeeee) !important;
+    border-color: var(--border-color, #eee) !important;
+}
+/* d2 导航条给底色，选中项用表面色抬起，才像 tabs */
+html body .am-tabs-d2 .am-tabs-nav {
     background: var(--fill-color, #eeeeee) !important;
     border-color: var(--border-color, #eee) !important;
 }
@@ -7212,6 +7489,12 @@ html body .am-tabs-default .am-tabs-nav > .am-active a {
     background: var(--color-main-light, #ebf5ff) !important;
     color: var(--color-main) !important;
     border-color: transparent !important;
+}
+/* d2 选中项：底用表面色，勿再叠 main-light（深色会发白） */
+html body .am-tabs-d2 .am-tabs-nav > .am-active a,
+html body .am-tabs-d2 .am-nav-tabs > li.am-active > a {
+    background: transparent !important;
+    color: var(--color-main) !important;
 }
 
 /* am-tabs-border 导航和内容保持透明，避免吃到 default tabs 的实心底 */

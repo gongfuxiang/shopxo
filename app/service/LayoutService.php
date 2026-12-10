@@ -93,6 +93,7 @@ class LayoutService
                 return DataReturn(MyLang('update_fail'), -1);
             }
         }
+        LayoutModule::ApiDataCacheClear();
         return DataReturn(MyLang('operate_success'), 0);
     }
 

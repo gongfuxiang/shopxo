@@ -1,0 +1,342 @@
+{{php}}
+    // 数据魔方：格子布局与图片魔方相同，每块按 data_type 输出内容
+    $__dm_cfg = empty($module_data['config']) ? [] : $module_data['config'];
+    $__dm_link_mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $__dm_fc = empty($__dm_cfg['frontend_config']) ? [] : $__dm_cfg['frontend_config'];
+    $__dm_density = empty($__dm_cfg['magic_cube_density']) ? (empty($__dm_fc['magic_cube_density']) ? 4 : intval($__dm_fc['magic_cube_density'])) : intval($__dm_cfg['magic_cube_density']);
+    if(!in_array($__dm_density, [4, 6, 8], true)) { $__dm_density = 4; }
+    $__dm_gap = isset($__dm_cfg['magic_cube_gap']) && $__dm_cfg['magic_cube_gap'] !== '' ? intval($__dm_cfg['magic_cube_gap']) : 0;
+    $__dm_list = empty($__dm_cfg['data_list']) ? [] : $__dm_cfg['data_list'];
+    $__dm_mf = empty($__dm_fc['media_fixed']) ? [] : $__dm_fc['media_fixed'];
+    $__dm_media_ent = isset($__dm_mf['media_ent']) ? trim($__dm_mf['media_ent']) : '';
+    $__dm_media_container_ent = empty($__dm_mf['media_container_ent']) ? '' : $__dm_mf['media_container_ent'];
+    $__dm_media_container_style = empty($__dm_mf['media_container_style']) ? '' : $__dm_mf['media_container_style'];
+    $__dm_style = empty($__dm_cfg['view_list_show_style']) ? '' : $__dm_cfg['view_list_show_style'];
+    $__dm_symbol = empty($module_data['currency_symbol']) ? '' : $module_data['currency_symbol'];
+
+    echo '<div class="layout-module-images-magic-cube layout-module-data-magic-cube layout-module-images-magic-cube-grid layout-module-images-magic-cube-'.htmlspecialchars($__dm_style).'" style="display:grid;grid-template-columns:repeat('.$__dm_density.',minmax(0,1fr));grid-template-rows:repeat('.$__dm_density.',minmax(0,1fr));gap:'.$__dm_gap.'px;">';
+    foreach($__dm_list as $i) {
+        if(empty($i['start']) || empty($i['end'])) { continue; }
+        $type = empty($i['data_type']) ? 'images' : $i['data_type'];
+        $sx = intval($i['start']['x']); $sy = intval($i['start']['y']);
+        $ex = intval($i['end']['x']) + 1; $ey = intval($i['end']['y']) + 1;
+        $__dm_cv = (!empty($i['cell_view']) && is_array($i['cell_view'])) ? $i['cell_view'] : [];
+        $__dm_cvm = (!empty($__dm_cv['media']) && is_array($__dm_cv['media'])) ? $__dm_cv['media'] : [];
+        $__dm_cell_ent = (isset($__dm_cvm['media_ent']) && $__dm_cvm['media_ent'] !== '') ? $__dm_cvm['media_ent'] : $__dm_media_ent;
+        $__dm_cell_cent = (isset($__dm_cvm['media_container_ent']) && $__dm_cvm['media_container_ent'] !== '') ? $__dm_cvm['media_container_ent'] : $__dm_media_container_ent;
+        $__dm_cell_cstyle = (isset($__dm_cvm['media_container_style']) && $__dm_cvm['media_container_style'] !== '') ? $__dm_cvm['media_container_style'] : $__dm_media_container_style;
+        if($type === 'images' || $type === 'video') {
+            $__dm_prefix = $type === 'video' ? 'style_dmc_video_' : 'style_dmc_img_';
+            $__dm_cell_style = (!empty($i['cell_style'][$type]) && is_array($i['cell_style'][$type])) ? $i['cell_style'][$type] : [];
+            $__dm_media_explicit = false;
+            foreach(['width', 'height', 'auto', 'cover'] as $__dm_flag) {
+                if(array_key_exists($__dm_prefix.'is_'.$__dm_flag, $__dm_cell_style)) { $__dm_media_explicit = true; break; }
+            }
+            if(!$__dm_media_explicit) {
+                $__dm_cell_ent = 'module-fixed-doc-ent-width module-fixed-doc-ent-height module-fixed-doc-ent-auto module-fixed-doc-ent-cover';
+                $__dm_cell_cent = trim($__dm_cell_cent.' module-fixed-doc module-fixed-doc-ent-auto');
+            }
+        }
+        $__dm_mod_style = empty($__dm_cv['module_style']) ? '' : $__dm_cv['module_style'];
+        $__dm_item_style = array_key_exists('item_style', $__dm_cv) ? (empty($__dm_cv['item_style']) ? '' : $__dm_cv['item_style']) : 'margin:8px 0 0 8px;';
+        $__dm_right_style = empty($__dm_cv['item_right_style']) ? '' : $__dm_cv['item_right_style'];
+        $__dm_list_ent = empty($__dm_cv['list_ent']) ? 'module-list-sm-2 module-list-md-2 module-list-lg-2' : trim($__dm_cv['list_ent']);
+        $__dm_title_style = empty($__dm_cv['title_style']) ? '' : $__dm_cv['title_style'];
+        $__dm_price_style = empty($__dm_cv['price_style']) ? '' : $__dm_cv['price_style'];
+        $__dm_roll = (!empty($__dm_cv['config']['view_list_show_style_value_arr']) && is_array($__dm_cv['config']['view_list_show_style_value_arr'])) ? $__dm_cv['config']['view_list_show_style_value_arr'] : [];
+        $__dm_roll_w = isset($__dm_roll['item_width']) ? intval($__dm_roll['item_width']) : 200;
+        $__dm_roll_m = isset($__dm_roll['item_margin']) ? intval($__dm_roll['item_margin']) : 20;
+        if($__dm_roll_w <= 0) { $__dm_roll_w = 200; }
+        if($__dm_roll_m < 0) { $__dm_roll_m = 0; }
+        $__dm_pack = \app\module\LayoutModule::CarouselNavPack($__dm_roll);
+        $__dm_roll_nav = $__dm_pack['class'];
+        $__dm_roll_css = $__dm_pack['css'];
+        $__dm_roll_show = empty($__dm_roll['is_auto_play']) ? 'false' : 'true';
+        $__dm_roll_speed = empty($__dm_roll['auto_play_interval']) ? 3000 : intval($__dm_roll['auto_play_interval']) * 1000;
+        $__dm_roll_dot = $__dm_pack['control'] ? 'true' : 'false';
+        $__dm_flex = '{itemWidth: '.$__dm_roll_w.', itemMargin: '.$__dm_roll_m.', slideshow: '.$__dm_roll_show.', slideshowSpeed: '.$__dm_roll_speed.', controlNav: '.$__dm_roll_dot.'}';
+        $__dm_gcfg = (!empty($__dm_cv['config']) && is_array($__dm_cv['config'])) ? $__dm_cv['config'] : [];
+        $__dm_gline = (isset($__dm_gcfg['goods_title_line']) && intval($__dm_gcfg['goods_title_line']) === 1) ? 1 : 2;
+        $__dm_gsize = empty($__dm_gcfg['goods_title_font_size']) ? 0 : intval($__dm_gcfg['goods_title_font_size']);
+        $__dm_gtitle_class = 'module-title module-title-line-'.$__dm_gline.($__dm_gsize > 0 ? ' module-title-custom-size' : '');
+        $__dm_aline = (isset($__dm_gcfg['article_title_line']) && intval($__dm_gcfg['article_title_line']) === 1) ? 1 : 2;
+        $__dm_asize = empty($__dm_gcfg['article_title_font_size']) ? 0 : intval($__dm_gcfg['article_title_font_size']);
+        $__dm_atitle_class = 'module-article-title'.($__dm_aline === 2 ? ' module-article-title-line-2' : ' am-text-truncate').($__dm_asize > 0 ? ' module-article-title-custom-size' : '');
+        $__dm_anim_show = ($type === 'goods') ? (empty($i['goods_show_style']) ? '' : $i['goods_show_style']) : (($type === 'article') ? (empty($i['article_show_style']) ? '' : $i['article_show_style']) : '');
+        $__dm_anim_src = (!empty($i['cell_style'][$type]) && is_array($i['cell_style'][$type])) ? $i['cell_style'][$type] : [];
+        $__dm_anim = \app\module\LayoutModule::DataMagicCellAnim($__dm_anim_src, $__dm_anim_show, ($type === 'goods' || $type === 'article') ? $__dm_item_style : '');
+        $__dm_anim_on_cell = !in_array($type, ['goods', 'article'], true);
+        echo '<div class="item-module-magic-cube item-data-magic item-data-magic-'.htmlspecialchars($type).($__dm_anim_on_cell && $__dm_anim['class'] !== '' ? ' '.htmlspecialchars($__dm_anim['class']) : '').'" style="grid-column:'.$sx.' / '.$ex.';grid-row:'.$sy.' / '.$ey.';'.($__dm_anim_on_cell ? htmlspecialchars($__dm_anim['style']) : '').'">';
+        if($type === 'video') {
+            $poster = empty($i['images']) ? '' : $i['images'];
+            $src = empty($i['video']) ? '' : $i['video'];
+            if($src === '') {
+                if($poster !== '') {
+                    echo '<img src="'.htmlspecialchars($poster).'" class="'.htmlspecialchars($__dm_cell_ent).'" style="'.htmlspecialchars($__dm_cell_cstyle).'" />';
+                }
+            } else {
+                echo '<video src="'.htmlspecialchars($src).'" poster="'.htmlspecialchars($poster).'" controls class="'.htmlspecialchars($__dm_cell_ent).'" style="'.htmlspecialchars($__dm_cell_cstyle).'"></video>';
+            }
+        } elseif($type === 'goods') {
+            $goods = !empty($i['goods_list']) && is_array($i['goods_list']) ? $i['goods_list'] : (!empty($i['goods_items']) && is_array($i['goods_items']) ? $i['goods_items'] : []);
+            $gshow = empty($i['goods_show_style']) ? 'routine' : $i['goods_show_style'];
+            $glist = $__dm_list_ent;
+            echo '<div class="data-magic-module'.($__dm_anim['class'] !== '' ? ' '.htmlspecialchars($__dm_anim['class']) : '').'" style="'.htmlspecialchars($__dm_mod_style.$__dm_anim['style']).'">';
+            if($gshow === 'rolling') {
+                echo '<div class="am-slider am-slider-default am-slider-carousel module-goods-content '.htmlspecialchars($__dm_roll_nav).'" style="--dmc-roll-img:'.$__dm_roll_w.'px;'.$__dm_roll_css.'" data-am-flexslider="'.htmlspecialchars($__dm_flex).'"><ul class="am-slides module-list-content">';
+            } else {
+                echo '<ul class="module-goods-content module-list-content'.($gshow === 'leftright' ? ' is-leftright' : '').' '.htmlspecialchars($glist).'">';
+            }
+            foreach($goods as $g) {
+                $gurl = empty($g['goods_url']) ? (empty($g['url']) ? '' : $g['url']) : $g['goods_url'];
+                $gtitle = empty($g['title']) ? '' : $g['title'];
+                $gimg = empty($g['images']) ? '' : $g['images'];
+                $gprice = (isset($g['min_price']) && $g['min_price'] !== '' && $g['min_price'] !== null) ? $g['min_price'] : (isset($g['price']) ? $g['price'] : '');
+                if($__dm_link_mode === 'admin' || $gurl === '') { $ghref = 'javascript:;'; $gextra = ''; }
+                elseif(function_exists('IsUrl') && IsUrl($gurl)) { $ghref = htmlspecialchars($gurl); $gextra = ' target="_blank" rel="noopener noreferrer"'; }
+                else { $ghref = 'javascript:CustomUrlOpenHandle(\''.htmlspecialchars($gurl, ENT_QUOTES).'\');'; $gextra = ''; }
+                $gimg_style = $__dm_cell_cstyle;
+                $gimg_box = ($gshow === 'leftright' ? 'am-fl ' : '').$__dm_cell_cent;
+                $gimg_cls = $__dm_cell_ent;
+                if($gshow === 'leftright') {
+                    if(!preg_match('/(^|;)\s*width\s*:/i', $gimg_style)) { $gimg_style .= 'width:72px;'; }
+                    if(!preg_match('/(^|;)\s*height\s*:/i', $gimg_style)) { $gimg_style .= 'height:72px;'; }
+                } else {
+                    $gimg_style = preg_replace('/(^|;)\s*(max-)?(width|height)\s*:[^;]*/i', '', $gimg_style);
+                    $gimg_style .= 'position:relative;display:block;width:100%;height:0;padding-bottom:100%;overflow:hidden;box-sizing:content-box;';
+                    $gimg_box = 'dmc-photo-box';
+                    $gimg_cls = 'dmc-photo';
+                }
+                $gimg_img_style = ($gshow === 'leftright') ? $gimg_style : 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center center;';
+                $gimg_html = ($gimg === '') ? '' : '<a href="'.$ghref.'"'.$gextra.' class="'.htmlspecialchars(trim($gimg_box)).'" style="'.htmlspecialchars($gimg_style).'"><img src="'.htmlspecialchars($gimg).'" alt="'.htmlspecialchars($gtitle).'" class="'.htmlspecialchars(trim($gimg_cls)).'" style="'.htmlspecialchars($gimg_img_style).'" /></a>';
+                if($gurl === '') {
+                    $gtitle_attr = 'href="javascript:;"';
+                } elseif($__dm_link_mode === 'admin' || (function_exists('IsUrl') && IsUrl($gurl))) {
+                    $gtitle_attr = 'href="'.htmlspecialchars($gurl).'" target="_blank" rel="noopener noreferrer"';
+                } else {
+                    $gtitle_attr = 'href="javascript:CustomUrlOpenHandle(\''.htmlspecialchars($gurl, ENT_QUOTES).'\');"';
+                }
+                $__dm_goods_title_style = $__dm_title_style.((!empty($__dm_gcfg['goods_title_bold']) && strpos($__dm_title_style, 'font-weight') === false) ? 'font-weight:700;' : '');
+                $gtext = '<p class="'.htmlspecialchars($__dm_gtitle_class).'" style="'.htmlspecialchars($__dm_goods_title_style).'"><a '.$gtitle_attr.'>'.htmlspecialchars($gtitle).'</a></p>';
+                $__dm_price_default = [
+                    'goods_price_font_size' => 14, 'goods_price_color' => '#E22C08',
+                    'goods_price_symbol_font_size' => 14, 'goods_price_symbol_color' => '#E22C08',
+                    'goods_original_price_font_size' => 12, 'goods_original_price_color' => '#999999',
+                    'goods_original_price_symbol_font_size' => 12, 'goods_original_price_symbol_color' => '#999999',
+                ];
+                $__dm_one_style = function($size_key, $color_key, $strike) use ($__dm_gcfg, $__dm_price_default) {
+                    $size = isset($__dm_gcfg[$size_key]) ? intval($__dm_gcfg[$size_key]) : 0;
+                    if($size <= 0 && isset($__dm_price_default[$size_key])) { $size = intval($__dm_price_default[$size_key]); }
+                    if($size > 100) { $size = 100; }
+                    $color = isset($__dm_gcfg[$color_key]) ? trim(strval($__dm_gcfg[$color_key])) : '';
+                    if(!preg_match('/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/', $color) && isset($__dm_price_default[$color_key])) { $color = $__dm_price_default[$color_key]; }
+                    $style = ($size > 0 ? 'font-size:'.$size.'px;' : '');
+                    if(preg_match('/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/', $color)) { $style .= 'color:'.htmlspecialchars($color, ENT_QUOTES).';'; }
+                    if($size_key === 'goods_price_font_size' && !empty($__dm_gcfg['goods_price_bold'])) { $style .= 'font-weight:700;'; }
+                    if($strike) { $style .= 'text-decoration:line-through;'; }
+                    return $style;
+                };
+                $gorig = isset($g['original_price']) ? $g['original_price'] : '';
+                $gshow_orig = (!empty($__dm_cv['show_original']) || !empty($__dm_gcfg['goods_is_show_original_price'])) && $gorig !== '' && $gorig !== null && floatval($gorig) > 0;
+                $galign = isset($__dm_gcfg['goods_price_align']) ? $__dm_gcfg['goods_price_align'] : 'left';
+                if(!in_array($galign, ['left', 'center', 'right'], true)) { $galign = 'left'; }
+                if($gprice !== '') {
+                    $gtext .= '<div class="module-price-box" style="text-align:'.htmlspecialchars($galign).';">';
+                    $gtext .= '<span class="module-price"><span class="module-price-symbol" style="'.$__dm_one_style('goods_price_symbol_font_size', 'goods_price_symbol_color', false).'">'.htmlspecialchars($__dm_symbol).'</span><span class="module-price-num" style="'.$__dm_one_style('goods_price_font_size', 'goods_price_color', false).'">'.htmlspecialchars($gprice).'</span></span>';
+                    if($gshow_orig) {
+                        $__dm_orig_margin = isset($__dm_gcfg['goods_original_price_margin']) && $__dm_gcfg['goods_original_price_margin'] !== '' ? intval($__dm_gcfg['goods_original_price_margin']) : 8;
+                        if($__dm_orig_margin < 0) { $__dm_orig_margin = 0; }
+                        if($__dm_orig_margin > 100) { $__dm_orig_margin = 100; }
+                        $gtext .= '<span class="module-price-original" style="margin-left:'.$__dm_orig_margin.'px;"><span class="module-price-symbol" style="'.$__dm_one_style('goods_original_price_symbol_font_size', 'goods_original_price_symbol_color', true).'">'.htmlspecialchars($__dm_symbol).'</span><span class="module-price-num" style="'.$__dm_one_style('goods_original_price_font_size', 'goods_original_price_color', true).'">'.htmlspecialchars($gorig).'</span></span>';
+                    }
+                    $gtext .= '</div>';
+                }
+                echo '<li><div class="module-item" style="'.htmlspecialchars($__dm_item_style).'">';
+                if($gshow === 'leftright') {
+                    $gright = $__dm_right_style !== '' ? $__dm_right_style : 'margin-left:10px;width:calc(100% - 82px);';
+                    echo $gimg_html.'<div class="am-fl" style="'.htmlspecialchars($gright).'">'.$gtext.'</div>';
+                } else {
+                    echo $gimg_html.'<div class="item-bottom">'.$gtext.'</div>';
+                }
+                echo '</div></li>';
+            }
+            echo ($gshow === 'rolling') ? '</ul></div>' : '</ul>';
+            echo '</div>';
+        } elseif($type === 'article') {
+            $articles = !empty($i['article_list']) && is_array($i['article_list']) ? $i['article_list'] : (!empty($i['article_items']) && is_array($i['article_items']) ? $i['article_items'] : []);
+            $ashow = empty($i['article_show_style']) ? 'routine' : $i['article_show_style'];
+            $alist = $__dm_list_ent;
+            $show_cover = !array_key_exists('show_cover', $__dm_cv) || intval($__dm_cv['show_cover']) === 1;
+            echo '<div class="data-magic-module'.($__dm_anim['class'] !== '' ? ' '.htmlspecialchars($__dm_anim['class']) : '').'" style="'.htmlspecialchars($__dm_mod_style.$__dm_anim['style']).'">';
+            if($ashow === 'rolling') {
+                echo '<div class="am-slider am-slider-default am-slider-carousel module-article-content '.htmlspecialchars($__dm_roll_nav).'" style="--dmc-roll-img:'.$__dm_roll_w.'px;'.$__dm_roll_css.'" data-am-flexslider="'.htmlspecialchars($__dm_flex).'"><ul class="am-slides module-list-content">';
+            } else {
+                echo '<ul class="module-article-content module-list-content'.($ashow === 'leftright' ? ' is-leftright' : '').' '.htmlspecialchars($alist).'">';
+            }
+            foreach($articles as $a) {
+                $atitle = empty($a['title']) ? '' : $a['title'];
+                $aimg = empty($a['cover']) ? (empty($a['images']) ? '' : $a['images']) : $a['cover'];
+                $aurl = empty($a['article_url']) ? (empty($a['url']) ? '' : $a['url']) : $a['article_url'];
+                if($__dm_link_mode === 'admin' || $aurl === '') { $ahref = 'javascript:;'; $aextra = ''; }
+                elseif(function_exists('IsUrl') && IsUrl($aurl)) { $ahref = htmlspecialchars($aurl); $aextra = ' target="_blank" rel="noopener noreferrer"'; }
+                else { $ahref = 'javascript:CustomUrlOpenHandle(\''.htmlspecialchars($aurl, ENT_QUOTES).'\');'; $aextra = ''; }
+                if(!$show_cover) { $aimg = ''; }
+                $aimg_style = $__dm_cell_cstyle;
+                $aimg_box = ($ashow === 'leftright' ? 'am-fl ' : '').$__dm_cell_cent;
+                $aimg_cls = $__dm_cell_ent;
+                if($ashow === 'leftright') {
+                    if(!preg_match('/(^|;)\s*width\s*:/i', $aimg_style)) { $aimg_style .= 'width:72px;'; }
+                    if(!preg_match('/(^|;)\s*height\s*:/i', $aimg_style)) { $aimg_style .= 'height:72px;'; }
+                } else {
+                    $aimg_style = preg_replace('/(^|;)\s*(max-)?(width|height)\s*:[^;]*/i', '', $aimg_style);
+                    $aimg_style .= 'position:relative;display:block;width:100%;height:0;padding-bottom:100%;overflow:hidden;box-sizing:content-box;';
+                    $aimg_box = 'dmc-photo-box';
+                    $aimg_cls = 'dmc-photo';
+                }
+                $aimg_img_style = ($ashow === 'leftright') ? $aimg_style : 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center center;';
+                $aimg_html = ($aimg === '') ? '' : '<a href="'.$ahref.'"'.$aextra.' class="'.htmlspecialchars(trim($aimg_box)).'" style="'.htmlspecialchars($aimg_style).'"><img src="'.htmlspecialchars($aimg).'" alt="'.htmlspecialchars($atitle).'" class="'.htmlspecialchars(trim($aimg_cls)).'" style="'.htmlspecialchars($aimg_img_style).'" /></a>';
+                if($aurl === '') {
+                    $atitle_attr = 'href="javascript:;"';
+                } elseif($__dm_link_mode === 'admin' || (function_exists('IsUrl') && IsUrl($aurl))) {
+                    $atitle_attr = 'href="'.htmlspecialchars($aurl).'" target="_blank" rel="noopener noreferrer"';
+                } else {
+                    $atitle_attr = 'href="javascript:CustomUrlOpenHandle(\''.htmlspecialchars($aurl, ENT_QUOTES).'\');"';
+                }
+                $__dm_article_title_style = $__dm_title_style.((!empty($__dm_gcfg['article_title_bold']) && strpos($__dm_title_style, 'font-weight') === false) ? 'font-weight:700;' : '');
+                $atext = '<p class="'.htmlspecialchars($__dm_atitle_class).'" style="'.htmlspecialchars($__dm_article_title_style).'"><a '.$atitle_attr.'>'.htmlspecialchars($atitle).'</a></p>';
+                echo '<li><div class="module-item" style="'.htmlspecialchars($__dm_item_style).'">';
+                if($ashow === 'leftright') {
+                    $aright = $__dm_right_style !== '' ? $__dm_right_style : 'margin-left:10px;width:calc(100% - 82px);';
+                    echo $aimg_html.'<div class="am-fl" style="'.htmlspecialchars($aright).'">'.$atext.'</div>';
+                } else {
+                    echo $aimg_html.'<div class="item-bottom">'.$atext.'</div>';
+                }
+                echo '</div></li>';
+            }
+            echo ($ashow === 'rolling') ? '</ul></div>' : '</ul>';
+            echo '</div>';
+        } elseif($type === 'rich-text' || $type === 'custom') {
+            echo '<div class="data-magic-html">'.(empty($i['content']) ? '' : $i['content']).'</div>';
+        } else {
+            $img = empty($i['images']) ? '' : $i['images'];
+            if($img !== '') {
+                if($__dm_link_mode === 'admin') {
+                    $href = 'javascript:ModuleToPrompt(\''.htmlspecialchars(empty($i['name']) ? '' : $i['name'], ENT_QUOTES).'\');';
+                    $extra = '';
+                } else {
+                    $url = empty($i['url']) ? '' : $i['url'];
+                    if($url === '') { $href = 'javascript:;'; $extra = ''; }
+                    elseif(function_exists('IsUrl') && IsUrl($url)) { $href = htmlspecialchars($url); $extra = ' target="_blank" rel="noopener noreferrer"'; }
+                    else { $href = 'javascript:CustomUrlOpenHandle(\''.htmlspecialchars($url, ENT_QUOTES).'\');'; $extra = ''; }
+                }
+                echo '<a href="'.$href.'"'.$extra.' class="'.htmlspecialchars($__dm_cell_cent).'" style="'.htmlspecialchars($__dm_cell_cstyle).'">';
+                echo '<img src="'.htmlspecialchars($img).'" class="'.htmlspecialchars($__dm_cell_ent).'" style="'.htmlspecialchars($__dm_cell_cstyle).'" />';
+                echo '</a>';
+            }
+        }
+        echo '</div>';
+    }
+    echo '</div>';
+{{/php}}
+<script>
+(function () {
+    function dmcPhotoSide(item) {
+        var anchor = item.querySelector('a');
+        var img = anchor ? anchor.querySelector('img') : null;
+        if (!anchor || !img) {
+            return null;
+        }
+        if (item.closest && item.closest('.is-leftright')) {
+            return null;
+        }
+        var col = item.parentNode;
+        var width = anchor.clientWidth || item.clientWidth || (col ? col.clientWidth : 0);
+        if (!(width > 8)) {
+            return null;
+        }
+        var side = Math.floor(width);
+        var cell = item.closest ? item.closest('.item-data-magic') : null;
+        var text = 0;
+        var bottom = item.querySelector('.item-bottom');
+        if (bottom) {
+            text = bottom.offsetHeight || 0;
+        }
+        if (cell && cell.clientHeight > text + 48) {
+            var room = Math.floor(cell.clientHeight - text - 8);
+            if (room > 48 && room < side) {
+                side = room;
+            }
+        }
+        anchor.style.setProperty('position', 'relative', 'important');
+        anchor.style.setProperty('display', 'block', 'important');
+        anchor.style.setProperty('float', 'none', 'important');
+        anchor.style.setProperty('width', '100%', 'important');
+        anchor.style.setProperty('height', side + 'px', 'important');
+        anchor.style.setProperty('max-height', side + 'px', 'important');
+        anchor.style.setProperty('padding', '0', 'important');
+        anchor.style.setProperty('margin', '0', 'important');
+        anchor.style.setProperty('overflow', 'hidden', 'important');
+        anchor.style.setProperty('box-sizing', 'border-box', 'important');
+        img.style.setProperty('position', 'absolute', 'important');
+        img.style.setProperty('left', '0', 'important');
+        img.style.setProperty('top', '0', 'important');
+        img.style.setProperty('width', '100%', 'important');
+        img.style.setProperty('height', '100%', 'important');
+        img.style.setProperty('max-width', 'none', 'important');
+        img.style.setProperty('max-height', 'none', 'important');
+        img.style.setProperty('object-fit', 'cover', 'important');
+        img.style.setProperty('object-position', 'center center', 'important');
+        return true;
+    }
+    function dmcFitPhotos(root) {
+        var scope = (root && root.querySelectorAll) ? root : document;
+        var items = scope.querySelectorAll('.item-data-magic .data-magic-module .module-item');
+        for (var i = 0; i < items.length; i++) {
+            dmcPhotoSide(items[i]);
+        }
+        var sliders = scope.querySelectorAll('.item-data-magic .am-slider');
+        for (var j = 0; j < sliders.length; j++) {
+            var fs = window.jQuery ? window.jQuery(sliders[j]).data('flexslider') : null;
+            if (fs && typeof fs.resize === 'function') {
+                fs.resize();
+            }
+            var slide = sliders[j].querySelector('.am-slides > li');
+            var viewport = sliders[j].querySelector('.am-viewport');
+            if (slide && viewport && slide.offsetHeight > 0) {
+                viewport.style.setProperty('height', slide.offsetHeight + 'px', 'important');
+            }
+        }
+    }
+    function dmcFitPass() {
+        dmcFitPhotos(document);
+        dmcFitPhotos(document);
+    }
+    if (window.__dmcPhotoWatch) {
+        dmcFitPass();
+        return;
+    }
+    window.__dmcPhotoWatch = true;
+    window.LayoutDataMagicFitPhotos = function (root) {
+        var node = root && root.jquery ? root[0] : root;
+        dmcFitPhotos(node || document);
+        dmcFitPhotos(node || document);
+    };
+    var timer = null;
+    function later() {
+        clearTimeout(timer);
+        timer = setTimeout(dmcFitPass, 60);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', later);
+    } else {
+        later();
+    }
+    setTimeout(dmcFitPass, 400);
+    setTimeout(dmcFitPass, 900);
+    window.addEventListener('resize', later);
+    if (window.MutationObserver && document.body) {
+        var obs = new MutationObserver(later);
+        obs.observe(document.body, { childList: true, subtree: true });
+    }
+})();
+</script>

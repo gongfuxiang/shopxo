@@ -42,7 +42,7 @@
                                                 {{/if}}
                                                 <ul>
                                                     {{foreach $spec.value as $keys=>$specs}}
-                                                        <li class="sku-line {{if !empty($specs['images'])}} sku-line-images{{/if}} {{if $key gt 0}} sku-dont-choose{{/if}} {{if isset($specs['is_only_level_one']) and isset($specs['inventory']) and $specs['inventory'] elt 0}} sku-items-disabled{{/if}}" data-key="{{$specs.key}}" {{if isset($specs['is_only_level_one'])}} data-only-level-one="1"{{/if}} {{if !empty($specs['images'])}} data-type-images="{{$specs.images}}"{{/if}}>
+                                                        <li class="sku-line {{if !empty($specs['images'])}} sku-line-images{{/if}} {{if $key gt 0}} sku-dont-choose{{/if}} {{if isset($specs['is_only_level_one']) and isset($specs['inventory']) and $specs['inventory'] elt 0}} sku-items-disabled{{/if}}" data-key="{{$specs.key}}" data-value="{{$specs.name}}" {{if isset($specs['is_only_level_one'])}} data-only-level-one="1"{{/if}} {{if !empty($specs['images'])}} data-type-images="{{$specs.images}}"{{/if}}>
                                                             <div class="sku-card-main">
                                                                 {{if !empty($specs['images'])}}
                                                                     <img src="{{$specs.images}}" />

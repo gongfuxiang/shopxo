@@ -279,7 +279,6 @@ class Csgjs
                 return DataReturn('http错误('.$httpStatusCode.')', -1);
             }
         }
-        curl_close($ch);
         $res = json_decode($reponse, true);
         if(empty($res) || !isset($res['ret']))
         {

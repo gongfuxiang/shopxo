@@ -388,7 +388,6 @@ class Kuaishou
         //返回结果
         if($result)
         {
-            curl_close($ch);
             $res = json_decode($result, true);
             if(empty($res) || !isset($res['result']))
             {
@@ -401,7 +400,6 @@ class Kuaishou
             return DataReturn('success', 0, $res);
         } else { 
             $error = curl_errno($ch);
-            curl_close($ch);
             return DataReturn('curl出错，错误码['.$error.']', -1);
         }
     }

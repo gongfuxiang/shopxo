@@ -69,7 +69,7 @@ class Design extends Common
                 $assign = [
                     'data'              => $data,
                     // 配置处理
-                    'layout_data'       => LayoutModule::ConfigHandle($data['config']),
+                    'layout_data'       => LayoutModule::ConfigHandle($data['config'], ['i18n_table'=>'design_layout', 'i18n_id'=>$data['id']]),
                     // 加载布局样式
                     'is_load_layout'    => 1,
                     // 头尾

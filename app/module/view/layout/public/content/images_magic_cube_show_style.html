@@ -1,9 +1,21 @@
+{{php}}
+    $magic_cube_icons = \app\module\LayoutModule::ConstData('images_magic_cube_view_list_show_style_icon');
+    $__mc_style_name = empty($module_data['style_name']) ? 'view_list_show_style' : $module_data['style_name'];
+    $__mc_density_ui = empty($module_data['density_ui_name']) ? 'magic_cube_density_ui' : $module_data['density_ui_name'];
+{{/php}}
 <div class="config-view-show-style config-view-show-style-images-magic-cube">
     {{foreach $images_magic_cube_view_list_show_style as $k=>$v}}
-        <label class="am-checkbox-inline">
-            <input type="radio" name="view_list_show_style" value="{{$k}}" data-am-ucheck />
-            <img src="{{:StaticAttachmentUrl('layout/'.$k.'.png')}}" width="17" height="17" />
+        <label class="layout-magic-cube-style-item">
+            <input type="radio" name="{{$__mc_style_name}}" value="{{$k}}" />
+            <i class="iconfont {{if !empty($magic_cube_icons[$k])}}{{$magic_cube_icons[$k]}}{{else /}}icon-magic-1{{/if}}"></i>
         </label>
     {{/foreach}}
     <input type="hidden" name="view_list_show_style_value" value="" />
+    <input type="hidden" name="magic_cube_density" value="4" />
+</div>
+<div class="layout-magic-cube-density-row am-hide">
+    <span class="am-color-grey am-margin-right-xs">{{:MyLang('layout.view_offcanvas_module_images_magic_cube_density')}}</span>
+    <label class="am-radio-inline"><input type="radio" name="{{$__mc_density_ui}}" value="4" data-am-ucheck checked /> {{:MyLang('layout.view_offcanvas_module_images_magic_cube_density_4')}}</label>
+    <label class="am-radio-inline"><input type="radio" name="{{$__mc_density_ui}}" value="6" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_images_magic_cube_density_6')}}</label>
+    <label class="am-radio-inline"><input type="radio" name="{{$__mc_density_ui}}" value="8" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_images_magic_cube_density_8')}}</label>
 </div>

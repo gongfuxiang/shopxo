@@ -404,7 +404,7 @@
                                                     }
                                                 {{/php}}
                                                 <!-- 分组商品顶部钩子-结束 -->
-                                                <tr id="data-list-{{$goods.id}}" data-id="{{$goods.id}}" data-goods-id="{{$goods.goods_id}}">
+                                                <tr id="data-list-{{$goods.id}}" data-id="{{$goods.id}}" data-goods-id="{{$goods.goods_id}}" {{if !empty($goods['is_invalid'])}}class="buy-goods-invalid"{{/if}}>
                                                     <td class="base">
                                                         <!-- 分组商品详情基础顶部钩子-开始 -->
                                                         {{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
@@ -454,6 +454,9 @@
                                                                 {{/if}}
                                                             </div>
                                                         </div>
+                                                        {{if !empty($goods['is_invalid'])}}
+                                                            <div class="buy-goods-invalid-tips am-text-xs am-margin-top-xs am-color-red"><i class="am-icon-warning am-margin-right-xs"></i>{{$goods.invalid_reason}}</div>
+                                                        {{/if}}
                                                         <div class="wap-base am-show-sm-only">
                                                             {{if isset($goods['show_field_original_price_status']) and $goods['show_field_original_price_status'] eq 1}}
                                                                 {{if $goods['original_price'] gt 0}}
@@ -903,7 +906,7 @@
                             </div>
                         {{/if}}
                     </div>
-                    <form class="am-form form-validation nav-buy" action="{{:MyUrl('index/buy/add')}}" method="post" request-type="ajax-fun" request-value="BuySubmitBack" data-site-type="{{$common_site_type}}" data-base-actual-price="{{$base.actual_price}}" data-is-booking="{{$common_order_is_booking}}">
+                    <form class="am-form form-validation nav-buy" action="{{:MyUrl('index/buy/add')}}" method="post" request-type="ajax-fun" request-value="BuySubmitBack" data-site-type="{{$common_site_type}}" data-base-actual-price="{{$base.actual_price}}" data-is-booking="{{$common_order_is_booking}}" data-exist-invalid-goods="{{isset($base['exist_invalid_goods']) ? $base['exist_invalid_goods'] : 0}}">
                         <input type="hidden" name="buy_type" value="{{if isset($buy_data['buy_type'])}}{{$buy_data.buy_type}}{{else /}}goods{{/if}}" />
                         <input type="hidden" name="goods_data" value="{{if isset($buy_data['goods_data'])}}{{$buy_data.goods_data}}{{/if}}" />
                         <input type="hidden" name="ids" value="{{if isset($params['ids'])}}{{$params.ids}}{{/if}}" />

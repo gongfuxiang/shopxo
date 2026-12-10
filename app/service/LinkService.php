@@ -65,9 +65,9 @@ class LinkService
      */
     public static function LinkList($params = [])
     {
-        $field = empty($params['field']) ? '*' : $params['field'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Link');
         $where = empty($params['where']) ? [] : $params['where'];
-        $order_by = empty($params['order_by']) ? 'sort asc,id desc' : trim($params['order_by']);
+        $order_by = empty($params['order_by']) ? 'sort asc,id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Link', 'sort asc,id desc');
         $data = Db::name('Link')->field($field)->where($where)->order($order_by)->select()->toArray();
         return DataReturn(MyLang('handle_success'), 0, self::LinkListHandle($data, $params));
     }
@@ -267,7 +267,13 @@ class LinkService
         }
 
         // 数据更新
-        if(Db::name('Link')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'Link');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('Link')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
             return DataReturn(MyLang('edit_success'), 0);
         }

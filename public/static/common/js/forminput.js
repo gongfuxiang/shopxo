@@ -13,21 +13,53 @@ var $forminput_data_address_url = '';
 var $forminput_data_address_code_url = '';
 var $forminput_data_item_event = '';
 var $forminput_data_data_event = '';
+// 当前操作的表单容器（同页多个表单时用于定位事件来源）
+var $forminput_current_content = null;
+/**
+ * 切换当前表单实例的数据到全局引用，兼容原有单实例逻辑
+ */
+function ForminputActivate($content) {
+    if(!$content || !$content.length) {
+        return;
+    }
+    const content_list = $content.data('forminput-list');
+    if(content_list) {
+        $forminput_data_list = content_list;
+    }
+    const content_config = $content.data('forminput-config');
+    if(content_config) {
+        $forminput_data_config = content_config;
+    }
+    $forminput_id = $content.attr('data-id') || $forminput_id;
+    $forminput_data_item_event = $content.attr('data-item-event') || $forminput_data_item_event;
+    $forminput_data_data_event = $content.attr('data-data-event') || $forminput_data_data_event;
+}
 $(function () { 
+    // 缓存每个表单实例的数据，支持同页多个表单互不干扰
+    $('.forminput-data-content').each(function() {
+        const $content = $(this);
+        const content_data = $content.attr('data-list') || null;
+        const content_list = (content_data == null) ? null : (JSON.parse(CryptoJS.enc.Base64.parse(decodeURIComponent(content_data)).toString(CryptoJS.enc.Utf8)) || null);
+        $content.data('forminput-list', ForminputDataHandle(content_list));
+        const content_config = $content.attr('data-config') || null;
+        $content.data('forminput-config', (content_config == null) ? null : (JSON.parse(CryptoJS.enc.Base64.parse(decodeURIComponent(content_config)).toString(CryptoJS.enc.Utf8)) || null));
+    });
+    // 记录当前操作的表单容器，事件回调可据此区分同页的多个表单
+    $(document).on('input change click', '.forminput-data-content', function() {
+        $forminput_current_content = $(this);
+        ForminputActivate($forminput_current_content);
+    });
+    const $forminput_first_content = $('.forminput-data-content').first();
     // 拿到单个操作的方法名称
-    $forminput_data_item_event = $('.forminput-data-content').attr('data-item-event') || null;
+    $forminput_data_item_event = $forminput_first_content.attr('data-item-event') || null;
     // 拿到返回所有数据的方法名称
-    $forminput_data_data_event = $('.forminput-data-content').attr('data-data-event') || null;
-    // 拿到所有的列表数据信息
-    const data = $('.forminput-data-content').attr('data-list') || null;
-    const data_list = (data == null) ? null : (JSON.parse(CryptoJS.enc.Base64.parse(decodeURIComponent(data)).toString(CryptoJS.enc.Utf8)) || null);
+    $forminput_data_data_event = $forminput_first_content.attr('data-data-event') || null;
     // 规整初始数据
-    $forminput_data_list = ForminputDataHandle(data_list);
+    $forminput_data_list = $forminput_first_content.data('forminput-list') || [];
     // 拿到所有的配置信息
-    const config = $('.forminput-data-content').attr('data-config') || null;
-    $forminput_data_config = (config == null) ? null : (JSON.parse(CryptoJS.enc.Base64.parse(decodeURIComponent(config)).toString(CryptoJS.enc.Utf8)) || null);
+    $forminput_data_config = $forminput_first_content.data('forminput-config') || null;
     // 获取表单id
-    $forminput_id = $('.forminput-data-content').attr('data-id') || null;
+    $forminput_id = $forminput_first_content.attr('data-id') || null;
     if($forminput_data_config === null) {
         return false;
     }
@@ -39,12 +71,16 @@ $(function () {
         $('.forminput .forminput-popup-content').attr('style', 'width: '+ $forminput_data_config.custom_width +'px;' + 'height: '+ $forminput_data_config.custom_height +'px;' + 'padding:0;position: relative;');
     }
     const filed_title_size_type = $forminput_data_config.style_settings.computer.filed_title_size_type;
-    // 默认显隐规则逻辑触发
-    ForminputShowHiddenChange();
+    // 默认显隐规则逻辑触发（同页多个表单时逐个容器独立处理）
+    $('.forminput-data-content').each(function() {
+        ForminputShowHiddenChange('show-hidden', $(this));
+    });
     // iframe / 预览场景下资源晚于 DOM 就绪时，load 再跑一次显隐
     $(window).on('load', function () {
         if ($forminput_data_config !== null && typeof ForminputShowHiddenChange === 'function') {
-            ForminputShowHiddenChange();
+            $('.forminput-data-content').each(function() {
+                ForminputShowHiddenChange('show-hidden', $(this));
+            });
         }
     });
     // 输入框获取焦点时触发
@@ -1881,7 +1917,8 @@ function OnItemEvent(e, type = '') {
 
     // 判断方法是否存在， 方法执行的是获取所有数据更新
     if (IsExitsFunction($forminput_data_data_event)) {
-        window[$forminput_data_data_event](ForminputSubmitDataParameterHandle())
+        var $current_content = ($forminput_current_content && $forminput_current_content.length && $.contains(document, $forminput_current_content[0])) ? $forminput_current_content : $('.forminput-data-content').first();
+        window[$forminput_data_data_event](ForminputSubmitDataParameterHandle(), $current_content)
     }
 }
 // 处理手机号验证逻辑
@@ -1942,13 +1979,17 @@ function ForminputIsComponentVisibleByShowHidden(itemId, list_map, isRuleMatched
     return isVisible(itemId);
 }
 // 显隐规则逻辑处理
-function ForminputShowHiddenChange(type = 'show-hidden') {
-    const componentMap = new Map($forminput_data_list.map((item) => [ForminputNormalizeShowHiddenId(item.id), item]));
+// $content 为指定表单容器（同页多个表单逐个处理），type='data' 仍用全局当前表单数据
+function ForminputShowHiddenChange(type = 'show-hidden', $content = null) {
+    // 提交数据过滤用全局当前表单；显隐处理优先用传入容器，其次当前操作容器，避免同页多表单串数据
+    const $target = ($content && $content.length) ? $content : (($forminput_current_content && $forminput_current_content.length && $.contains(document, $forminput_current_content[0])) ? $forminput_current_content : $('.forminput-data-content').first());
+    const target_data_list = (type !== 'data' && $target.length && $target.data('forminput-list')) ? $target.data('forminput-list') : $forminput_data_list;
+    const componentMap = new Map(target_data_list.map((item) => [ForminputNormalizeShowHiddenId(item.id), item]));
 
     // 取出所有设置显隐规则的组件
-    const list = $forminput_data_list.filter((item) => ['single-text', 'select', 'radio-btns'].includes(item.key) && ['select', 'radio-btns'].includes(item.com_data.type) && item.com_data.show_hidden_list.length > 0);
+    const list = target_data_list.filter((item) => ['single-text', 'select', 'radio-btns'].includes(item.key) && ['select', 'radio-btns'].includes(item.com_data.type) && item.com_data.show_hidden_list.length > 0);
     const list_map = list.map((item) => ({ id: item.id, list: item.com_data.show_hidden_list }));
-    const show_data = $forminput_data_list.filter((item) => {
+    const show_data = target_data_list.filter((item) => {
         // 优先判断是否启用
         if (item.is_enable !== '1') return false;
         if (list_map.length === 0) return true;
@@ -1959,16 +2000,24 @@ function ForminputShowHiddenChange(type = 'show-hidden') {
         });
     });
     if (type == 'show-hidden') {
-        // 先隐藏所有组件
-        $(document).find('.forminput-data-content .forminput-data-item').addClass('forminput-hidden');
-        // 所有应显示的组件取消隐藏（兼容 id 在内外层不同挂载方式）
-        show_data.forEach((item) => {
-            const el = document.getElementById(item.id);
-            if (el) {
-                const row = el.classList.contains('forminput-data-item') ? el : el.closest('.forminput-data-item');
-                if (row) {
-                    row.classList.remove('forminput-hidden');
-                }
+        // 只处理当前容器内的组件，避免隐藏同页其它商品表单的字段
+        if (!$target.length) {
+            return;
+        }
+        // 差异同步：服务端渲染时已按初始值输出最终显隐状态，这里只调整有变化的字段，
+        // 不再先全部隐藏再逐个显示，避免页面加载数据闪现
+        const show_ids = new Set(show_data.map((item) => ForminputNormalizeShowHiddenId(item.id)));
+        const known_ids = new Set(target_data_list.map((item) => ForminputNormalizeShowHiddenId(item.id)));
+        $target.find('.forminput-data-item').each(function() {
+            const nid = ForminputNormalizeShowHiddenId(this.id);
+            // 子表单内部等非顶层字段不参与顶层显隐处理
+            if (IsEmpty(nid) || !known_ids.has(nid)) {
+                return;
+            }
+            if (show_ids.has(nid)) {
+                this.classList.remove('forminput-hidden');
+            } else {
+                this.classList.add('forminput-hidden');
             }
         });
     } else {

@@ -36,8 +36,8 @@ class ShortcutMenuService
     public static function ShortcutMenuList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'sort asc,id asc' : trim($params['order_by']);
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'ShortcutMenu');
+        $order_by = empty($params['order_by']) ? 'sort asc,id asc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'ShortcutMenu', 'sort asc,id asc');
 
         // 常用功能列表读取前钩子
         $hook_name = 'plugins_service_shortcut_menu_list_begin';
@@ -245,7 +245,7 @@ class ShortcutMenuService
 
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -288,7 +288,7 @@ class ShortcutMenuService
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 

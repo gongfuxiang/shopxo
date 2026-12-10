@@ -1,0 +1,70 @@
+{{php}}
+    // 图片魔方统一渲染（设计页 / 预览页共用，仅链接行为不同）
+    // $module_data['config'] = 模块配置
+    // $module_data['link_mode'] = admin|view（默认 view）
+    $__mc_cfg = empty($module_data['config']) ? [] : $module_data['config'];
+    $__mc_link_mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $__mc_fc = empty($__mc_cfg['frontend_config']) ? [] : $__mc_cfg['frontend_config'];
+
+    $__mc_density = empty($__mc_cfg['magic_cube_density']) ? (empty($__mc_fc['magic_cube_density']) ? 4 : intval($__mc_fc['magic_cube_density'])) : intval($__mc_cfg['magic_cube_density']);
+    if(!in_array($__mc_density, [4,6,8], true)) { $__mc_density = 4; }
+
+    $__mc_gap = 0;
+    if(isset($__mc_cfg['magic_cube_gap']) && $__mc_cfg['magic_cube_gap'] !== '') {
+        $__mc_gap = intval($__mc_cfg['magic_cube_gap']);
+    } elseif(isset($__mc_cfg['style_margin']) && $__mc_cfg['style_margin'] !== '' && !isset($__mc_cfg['style_margin_top'])) {
+        // 兼容旧版把间距写在 style_margin
+        $__mc_gap = intval($__mc_cfg['style_margin']);
+    } elseif(!empty($__mc_fc['list_ent']) && preg_match('/module-list-content-avg-(\d+)/', $__mc_fc['list_ent'], $m)) {
+        $__mc_gap = intval($m[1]);
+    }
+
+    $__mc_list = empty($__mc_cfg['data_list']) ? [] : $__mc_cfg['data_list'];
+
+    // 优先用保存时写入的 media_fixed，保证与设计页 FormBack 一致
+    $__mc_mf = empty($__mc_fc['media_fixed']) ? [] : $__mc_fc['media_fixed'];
+    $__mc_media_ent = isset($__mc_mf['media_ent']) ? trim($__mc_mf['media_ent']) : '';
+    $__mc_media_container_ent = empty($__mc_mf['media_container_ent']) ? '' : $__mc_mf['media_container_ent'];
+    $__mc_media_container_style = empty($__mc_mf['media_container_style']) ? '' : $__mc_mf['media_container_style'];
+    if($__mc_media_ent === '') {
+        if(!empty($__mc_cfg['style_media_fixed_is_width'])) { $__mc_media_ent .= 'module-fixed-doc-ent-width '; }
+        if(!empty($__mc_cfg['style_media_fixed_is_height'])) { $__mc_media_ent .= 'module-fixed-doc-ent-height '; }
+        if(!empty($__mc_cfg['style_media_fixed_is_auto'])) { $__mc_media_ent .= 'module-fixed-doc-ent-auto '; }
+        if(!empty($__mc_cfg['style_media_fixed_is_cover'])) { $__mc_media_ent .= 'module-fixed-doc-ent-cover '; }
+    }
+
+    $__mc_style = empty($__mc_cfg['view_list_show_style']) ? '' : $__mc_cfg['view_list_show_style'];
+
+    // 边线/边距/背景由外层 module-*-container 承担（module_admin/view 已输出），这里只输出 grid
+    // 不输出 list_ent/module-list-content-avg-*：该类负 margin 会把网格往左上拉，导致内边距左右不均
+    echo '<div class="layout-module-images-magic-cube layout-module-images-magic-cube-grid layout-module-images-magic-cube-'.htmlspecialchars($__mc_style).'" style="display:grid;grid-template-columns:repeat('.$__mc_density.',minmax(0,1fr));grid-template-rows:repeat('.$__mc_density.',minmax(0,1fr));gap:'.$__mc_gap.'px;">';
+    foreach($__mc_list as $i) {
+        if(empty($i['start']) || empty($i['end']) || empty($i['images'])) { continue; }
+        $sx = intval($i['start']['x']); $sy = intval($i['start']['y']);
+        $ex = intval($i['end']['x'])+1; $ey = intval($i['end']['y'])+1;
+
+        if($__mc_link_mode === 'admin') {
+            $to_name = empty($i['name']) ? '' : $i['name'];
+            $href = 'javascript:ModuleToPrompt(\''.htmlspecialchars($to_name, ENT_QUOTES).'\');';
+            $extra = '';
+        } else {
+            $url = empty($i['url']) ? '' : $i['url'];
+            if(empty($url)) {
+                $href = 'javascript:;';
+                $extra = '';
+            } elseif(function_exists('IsUrl') && IsUrl($url)) {
+                $href = htmlspecialchars($url);
+                $extra = ' target="_blank" rel="noopener noreferrer"';
+            } else {
+                $href = 'javascript:CustomUrlOpenHandle(\''.htmlspecialchars($url, ENT_QUOTES).'\');';
+                $extra = '';
+            }
+        }
+
+        echo '<div class="item-module-magic-cube" style="grid-column:'.$sx.' / '.$ex.';grid-row:'.$sy.' / '.$ey.';">';
+        echo '<a href="'.$href.'"'.$extra.' class="'.htmlspecialchars($__mc_media_container_ent).'" style="'.htmlspecialchars($__mc_media_container_style).'">';
+        echo '<img src="'.htmlspecialchars($i['images']).'" class="'.htmlspecialchars($__mc_media_ent).'" style="'.htmlspecialchars($__mc_media_container_style).'" />';
+        echo '</a></div>';
+    }
+    echo '</div>';
+{{/php}}

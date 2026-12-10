@@ -21,6 +21,14 @@ namespace app\module;
 class LabelPrintHandleModule
 {
     /**
+     * 自动换行后每行之间额外留出的行距（毫米），1mm = 8 点
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-02
+     */
+    const LINE_GAP_MM = 1;
+
+    /**
      * 组件类型（业务字段由调用方传入）
      * @author  Devil
      * @blog    http://gong.gg/
@@ -509,18 +517,30 @@ class LabelPrintHandleModule
         $r = self::Rotate(isset($el['r']) ? $el['r'] : 0);
         $gap = self::AlignGap($el);
         $safe = self::AlignSafe($align);
-        $wrap = ($align !== '') ? max(1, $max_x - (($align === 'center') ? 0 : $gap) - $safe) : ($max_x - $x);
-        $lines = self::WrapLines($text, $font, $scale_w, $wrap);
+        // 单元素是否自动换行：设计器显式写入 wrap（1 换行 / 0 不换行），老模板无该字段时按 1 处理，保持原有自动折行
+        $wrap_on = !array_key_exists('wrap', $el) || intval($el['wrap']) == 1;
+        // 可用折行宽度（点）：对齐元素按整行可用宽度，自由拖动按「纸宽 - 左边距」的剩余宽度
+        $avail = ($align !== '') ? max(1, $max_x - (($align === 'center') ? 0 : $gap) - $safe) : max(1, $max_x - $x);
+        // 设计器指定的折行宽度（点）优先，但不允许超过可用宽度，避免超出纸边
+        $maxw = isset($el['maxw']) ? intval($el['maxw']) : 0;
+        if($maxw > 0 && $maxw < $avail)
+        {
+            $avail = $maxw;
+        }
+        // 关闭自动换行时整段按单行输出
+        $lines = $wrap_on ? self::WrapLines($text, $font, $scale_w, $avail) : [$text];
         $metric = self::FontMetric($font);
         $line_h = intval($metric[1] * $scale_h);
         if($line_h < 12)
         {
             $line_h = 12;
         }
+        // 自动换行后每行之间的额外行距（点）：1mm = 8 点，仅多行时生效，与前端 lineGapMm 保持一致
+        $line_gap = intval(self::LINE_GAP_MM * 8);
         $html = '';
         foreach($lines as $i=>$line)
         {
-            $yy = $y + ($i * $line_h);
+            $yy = $y + ($i * ($line_h + $line_gap));
             if($yy > $max_y)
             {
                 break;

@@ -132,8 +132,11 @@ class GoodsBrowseService
     public static function GoodsBrowseList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? 'b.*, g.title, g.original_price, g.price, g.min_price, g.images, g.inventory_unit, g.is_delete_time, g.is_shelves, g.inventory, g.site_type' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'b.id desc' : $params['order_by'];
+        $table_map = ['b' => 'GoodsBrowse', 'g' => 'Goods'];
+        $default_field = 'b.*, g.title, g.original_price, g.price, g.min_price, g.images, g.inventory_unit, g.is_delete_time, g.is_shelves, g.inventory, g.site_type';
+        $default_order_by = 'b.id desc';
+        $field = empty($params['field']) ? $default_field : ResourcesService::DbFieldSafeHandle($params['field'], $table_map, $default_field);
+        $order_by = empty($params['order_by']) ? $default_order_by : ResourcesService::DbOrderBySafeHandle($params['order_by'], $table_map, $default_order_by);
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 

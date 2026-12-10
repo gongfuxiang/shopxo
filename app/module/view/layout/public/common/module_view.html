@@ -1,11 +1,15 @@
-<div class="layout-content-container {{if !empty($module_data['vs']['config']) and !empty($module_data['vs']['config']['frontend_config'])}}{{$module_data.vs.config.frontend_config.ent}}{{/if}}" style="{{if !empty($module_data['vs']['config']) and !empty($module_data['vs']['config']['frontend_config'])}}{{$module_data.vs.config.frontend_config.style}}{{/if}}{{if !empty($module_data['vs']['config']['style_background_images'])}}background-image:url({{$module_data.vs.config.style_background_images}});{{/if}}">
+<div class="layout-content-container {{if !empty($module_data['vs']['config']['frontend_config']['ent'])}}{{$module_data.vs.config.frontend_config.ent}}{{/if}}" style="{{if !empty($module_data['vs']['config']['frontend_config']['style'])}}{{$module_data.vs.config.frontend_config.style}}{{/if}}{{if !empty($module_data['vs']['config']['frontend_config']['bg_color_style'])}}{{$module_data.vs.config.frontend_config.bg_color_style}}{{/if}}">
+    <div class="layout-bg-image-layer" style="{{if !empty($module_data['vs']['config']['frontend_config']['bg_image_style'])}}{{$module_data.vs.config.frontend_config.bg_image_style}}{{/if}}"></div>
     <div class="layout-content">
         {{if !empty($module_data['vs']['children']) and is_array($module_data['vs']['children'])}}
             {{foreach $module_data.vs.children as $kss=>$vss}}
+                {{if !isset($vss['status']) or $vss['status'] eq 1}}
                 <div class="module-view">
                     <div class="module-content">
                         {{if !empty($vss['config'])}}
-                            <div class="module-{{$vss.value}}-container" style="{{if isset($vss['config']['frontend_config']['style'])}}{{$vss.config.frontend_config.style}}{{/if}}">
+                            {{php}}$__layout_anim_class = \app\module\LayoutModule::AnimClass($vss['config']);$__layout_anim_style = \app\module\LayoutModule::AnimStyle($vss['config']);$__layout_anim_btn_fill = \app\module\LayoutModule::AnimButtonFill($vss['config']);{{/php}}
+                            <div class="module-{{$vss.value}}-container{{if !empty($vss['config']['frontend_config']['style']) and strpos($vss['config']['frontend_config']['style'], '--mf-h-') !== false}} has-screen-h{{/if}} {{$__layout_anim_class}}" style="{{if !empty($vss['config']['frontend_config']['style'])}}{{$vss.config.frontend_config.style}}{{/if}}{{if !empty($vss['config']['frontend_config']['bg_color_style'])}}{{$vss.config.frontend_config.bg_color_style}}{{/if}}{{$__layout_anim_style}}">
+                                <div class="layout-bg-image-layer" style="{{if !empty($vss['config']['frontend_config']['bg_image_style'])}}{{$vss.config.frontend_config.bg_image_style}}{{/if}}"></div>
                                 {{switch vss.value}}
                                     {{case images}}
                                         <a {{if empty($vss['config']['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['url'])}}href="{{$vss.config.url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss.config.url}}');"{{/if}}{{/if}} class="module-images-content {{$vss.config.frontend_config.media_fixed.media_container_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}">
@@ -15,7 +19,7 @@
                                     {{case many-images}}
                                         {{switch vss.config.view_list_show_style}}
                                             {{case rolling}}
-                                                <div class="am-slider am-slider-default am-slider-carousel module-list-content {{$vss.config.frontend_config.nav_dot_ent}}" data-am-flexslider="{itemWidth: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_width'])}}200{{else /}}{{$vss.config.view_list_show_style_value_arr.item_width}}{{/if}}, itemMargin: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_margin'])}}0{{else /}}{{$vss.config.view_list_show_style_value_arr.item_margin}}{{/if}}, slideshow: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_auto_play']) or $vss['config']['view_list_show_style_value_arr']['is_auto_play'] eq 0}}false{{else /}}true{{/if}}, controlNav: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_nav_dot']) or $vss['config']['view_list_show_style_value_arr']['is_nav_dot'] eq 0}}false{{else /}}true{{/if}}}">
+                                                <div class="am-slider am-slider-default am-slider-carousel module-list-content {{$vss.config.frontend_config.nav_dot_ent}} {{:LayoutCarouselNavClass(empty($vss['config']['view_list_show_style_value_arr']) ? [] : $vss['config']['view_list_show_style_value_arr'])}}" style="{{:LayoutCarouselNavCss(empty($vss['config']['view_list_show_style_value_arr']) ? [] : $vss['config']['view_list_show_style_value_arr'])}}" data-am-flexslider="{itemWidth: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_width'])}}200{{else /}}{{$vss.config.view_list_show_style_value_arr.item_width}}{{/if}}, itemMargin: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_margin'])}}0{{else /}}{{$vss.config.view_list_show_style_value_arr.item_margin}}{{/if}}, slideshow: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_auto_play']) or $vss['config']['view_list_show_style_value_arr']['is_auto_play'] eq 0}}false{{else /}}true{{/if}}, slideshowSpeed: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['auto_play_interval'])}}3000{{else /}}{{:intval($vss['config']['view_list_show_style_value_arr']['auto_play_interval'])*1000}}{{/if}}, controlNav: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_nav_dot']) or $vss['config']['view_list_show_style_value_arr']['is_nav_dot'] eq 0}}false{{else /}}true{{/if}}}">
                                                     <ul class="am-slides">
                                                         {{foreach $vss.config.data_list as $i}}
                                                             <li>
@@ -41,7 +45,7 @@
                                                 </ul>
                                             {{/case}}
                                             {{default /}}
-                                                <div data-am-widget="slider" class="am-slider am-slider-a1" data-am-slider='{"directionNav":false}'>
+                                                <div data-am-widget="slider" class="am-slider am-slider-a1 {{:LayoutCarouselBannerClass($vss['config'])}}" style="{{:LayoutCarouselBannerCss($vss['config'])}}" data-am-slider='{{:LayoutCarouselBannerOption($vss['config'])}}'>
                                                     <ul class="am-slides">
                                                         {{foreach $vss.config.data_list as $i}}
                                                             <li>
@@ -57,7 +61,7 @@
                                     {{case images-text}}
                                         {{switch vss.config.view_list_show_style}}
                                             {{case rolling}}
-                                                <div class="am-slider am-slider-default am-slider-carousel {{$vss.config.frontend_config.nav_dot_ent}}" data-am-flexslider="{itemWidth: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_width'])}}200{{else /}}{{$vss.config.view_list_show_style_value_arr.item_width}}{{/if}}, itemMargin: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_margin'])}}0{{else /}}{{$vss.config.view_list_show_style_value_arr.item_margin}}{{/if}}, slideshow: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_auto_play']) or $vss['config']['view_list_show_style_value_arr']['is_auto_play'] eq 0}}false{{else /}}true{{/if}}, controlNav: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_nav_dot']) or $vss['config']['view_list_show_style_value_arr']['is_nav_dot'] eq 0}}false{{else /}}true{{/if}}}">
+                                                <div class="am-slider am-slider-default am-slider-carousel {{$vss.config.frontend_config.nav_dot_ent}} {{:LayoutCarouselNavClass(empty($vss['config']['view_list_show_style_value_arr']) ? [] : $vss['config']['view_list_show_style_value_arr'])}}" style="{{:LayoutCarouselNavCss(empty($vss['config']['view_list_show_style_value_arr']) ? [] : $vss['config']['view_list_show_style_value_arr'])}}" data-am-flexslider="{itemWidth: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_width'])}}200{{else /}}{{$vss.config.view_list_show_style_value_arr.item_width}}{{/if}}, itemMargin: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_margin'])}}0{{else /}}{{$vss.config.view_list_show_style_value_arr.item_margin}}{{/if}}, slideshow: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_auto_play']) or $vss['config']['view_list_show_style_value_arr']['is_auto_play'] eq 0}}false{{else /}}true{{/if}}, slideshowSpeed: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['auto_play_interval'])}}3000{{else /}}{{:intval($vss['config']['view_list_show_style_value_arr']['auto_play_interval'])*1000}}{{/if}}, controlNav: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_nav_dot']) or $vss['config']['view_list_show_style_value_arr']['is_nav_dot'] eq 0}}false{{else /}}true{{/if}}}">
                                                     <ul class="am-slides">
                                                         {{foreach $vss.config.data_list as $ik=>$i}}
                                                             <li>
@@ -131,337 +135,17 @@
                                         {{/switch}}
                                     {{/case}}
                                     {{case images-magic-cube}}
-                                        <div class="am-nbfc layout-module-images-magic-cube layout-module-images-magic-cube-{{$vss.config.view_list_show_style}} {{$vss.config.frontend_config.list_ent}}">
-                                            {{switch vss.config.view_list_show_style}}
-                                                {{case g1}}
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case v2}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case v3}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case v3}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][3])}}{{$vss.config.frontend_config.item_style[3]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case h2}}
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case h3}}
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case h4}}
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][3])}}{{$vss.config.frontend_config.item_style[3]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case lr12}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case lr13}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case lr21}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case lr31}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case tb12}}
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-nbfc">
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                {{/case}}
-                                                {{case tb13}}
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-nbfc">
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][3])}}{{$vss.config.frontend_config.item_style[3]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                {{/case}}
-                                                {{case tb21}}
-                                                    <div class="am-nbfc">
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case tb31}}
-                                                    <div class="am-nbfc">
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                    <div class="item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][3])}}{{$vss.config.frontend_config.item_style[3]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case lrv2h2}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case lrh2v2}}
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                        <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                    <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                        <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                            <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                        </a>
-                                                    </div>
-                                                {{/case}}
-                                                {{case g4}}
-                                                    <div class="am-nbfc">
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][0])}}{{$vss.config.frontend_config.item_style[0]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][0]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][0]['url'])}}href="{{$vss['config']['data_list'][0]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][0]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][0]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][1])}}{{$vss.config.frontend_config.item_style[1]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][1]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][1]['url'])}}href="{{$vss['config']['data_list'][1]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][1]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][1]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                    <div class="am-nbfc">
-                                                        <div class="am-fl item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][2])}}{{$vss.config.frontend_config.item_style[2]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][2]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][2]['url'])}}href="{{$vss['config']['data_list'][2]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][2]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][2]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                        <div class="am-fr item-module-magic-cube" style="{{if !empty($vss['config']['frontend_config']['item_style']) and !empty($vss['config']['frontend_config']['item_style'][3])}}{{$vss.config.frontend_config.item_style[3]}}{{/if}}">
-                                                            <a {{if empty($vss['config']['data_list'][3]['url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['data_list'][3]['url'])}}href="{{$vss['config']['data_list'][3]['url']}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss['config']['data_list'][3]['url']}}');"{{/if}}{{/if}} class="am-block am-nbfc" style="{{if !empty($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}">
-                                                                <img src="{{$vss['config']['data_list'][3]['images']}}" class="am-block {{if !empty($vss['config']['frontend_config']['media_fixed'])}}{{$vss.config.frontend_config.media_fixed.media_ent}}{{/if}}" />
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                {{/case}}
-                                            {{/switch}}
-                                        </div>
+                                        {{:ModuleInclude('../../../module/view/layout/public/common/images_magic_cube_render', [
+                                            'config'    => $vss['config'],
+                                            'link_mode' => 'view',
+                                        ])}}
+                                    {{/case}}
+                                    {{case data-magic-cube}}
+                                        {{:ModuleInclude('../../../module/view/layout/public/common/data_magic_cube_render', [
+                                            'config'    => $vss['config'],
+                                            'link_mode' => 'view',
+                                            'currency_symbol' => $currency_symbol,
+                                        ])}}
                                     {{/case}}
                                     {{case video}}
                                         <div class="module-video-content {{$vss.config.frontend_config.media_fixed.media_container_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}">
@@ -469,22 +153,38 @@
                                         </div>
                                     {{/case}}
                                     {{case goods}}
+                                        {{:ModuleInclude('../../../module/view/layout/public/common/goods_list_render', [
+                                            'config' => $vss['config'],
+                                            'link_mode' => 'view',
+                                            'currency_symbol' => $currency_symbol,
+                                        ])}}
+                                    {{/case}}
+                                    {{case goods-tabs}}
+                                        {{:ModuleInclude('../../../module/view/layout/public/common/goods_tabs_render', [
+                                            'config' => $vss['config'],
+                                            'link_mode' => 'view',
+                                            'currency_symbol' => $currency_symbol,
+                                        ])}}
+                                    {{/case}}
+                                    {{case article-tabs}}
+                                        {{:ModuleInclude('../../../module/view/layout/public/common/article_tabs_render', [
+                                            'config' => $vss['config'],
+                                            'link_mode' => 'view',
+                                        ])}}
+                                    {{/case}}
+                                    {{case article}}
                                         {{if !empty($vss['config']['data_list']) and is_array($vss['config']['data_list'])}}
                                             {{switch vss.config.view_list_show_style}}
                                                 {{case rolling}}
-                                                    <div class="am-slider am-slider-default am-slider-carousel module-goods-content {{$vss.config.frontend_config.nav_dot_ent}}" data-am-flexslider="{itemWidth: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_width'])}}200{{else /}}{{$vss.config.view_list_show_style_value_arr.item_width}}{{/if}}, itemMargin: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_margin'])}}0{{else /}}{{$vss.config.view_list_show_style_value_arr.item_margin}}{{/if}}, slideshow: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_auto_play']) or $vss['config']['view_list_show_style_value_arr']['is_auto_play'] eq 0}}false{{else /}}true{{/if}}, controlNav: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_nav_dot']) or $vss['config']['view_list_show_style_value_arr']['is_nav_dot'] eq 0}}false{{else /}}true{{/if}}}">
+                                                    <div class="am-slider am-slider-default am-slider-carousel module-article-content {{$vss.config.frontend_config.nav_dot_ent}} {{:LayoutCarouselNavClass(empty($vss['config']['view_list_show_style_value_arr']) ? [] : $vss['config']['view_list_show_style_value_arr'])}}" style="{{:LayoutCarouselNavCss(empty($vss['config']['view_list_show_style_value_arr']) ? [] : $vss['config']['view_list_show_style_value_arr'])}}" data-am-flexslider="{itemWidth: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_width'])}}200{{else /}}{{$vss.config.view_list_show_style_value_arr.item_width}}{{/if}}, itemMargin: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['item_margin'])}}0{{else /}}{{$vss.config.view_list_show_style_value_arr.item_margin}}{{/if}}, slideshow: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_auto_play']) or $vss['config']['view_list_show_style_value_arr']['is_auto_play'] eq 0}}false{{else /}}true{{/if}}, slideshowSpeed: {{if empty($vss['config']['view_list_show_style_value_arr']) or empty($vss['config']['view_list_show_style_value_arr']['auto_play_interval'])}}3000{{else /}}{{:intval($vss['config']['view_list_show_style_value_arr']['auto_play_interval'])*1000}}{{/if}}, controlNav: {{if empty($vss['config']['view_list_show_style_value_arr']) or !isset($vss['config']['view_list_show_style_value_arr']['is_nav_dot']) or $vss['config']['view_list_show_style_value_arr']['is_nav_dot'] eq 0}}false{{else /}}true{{/if}}}">
                                                         <div class="am-viewport">
                                                             <ul class="am-slides module-list-content">
-                                                                {{foreach $vss.config.data_list as $g}}
+                                                                {{foreach $vss.config.data_list as $a}}
                                                                     <li>
                                                                         <div class="module-item" style="{{$vss.config.frontend_config.item_style}}">
-                                                                            <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}} class="{{$vss.config.frontend_config.media_fixed.media_container_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}">
-                                                                                <img src="{{$g.images}}" alt="{{$g.title}}" class="{{$vss.config.frontend_config.media_fixed.media_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}" />
-                                                                            </a>
+                                                                            {{:ModuleInclude('../../../module/view/layout/public/common/article_item_cover', ['a' => $a, 'config' => $vss['config'], 'frontend_config' => $vss['config']['frontend_config']])}}
                                                                             <div class="item-bottom">
-                                                                                <div class="module-title">
-                                                                                    <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}}>{{$g.title}}</a></div>
-                                                                                <p class="module-price">{{$currency_symbol}}{{$g.price}}</p>
+                                                                                {{:ModuleInclude('../../../module/view/layout/public/common/article_item_title', ['a' => $a, 'config' => $vss['config']])}}
                                                                             </div>
                                                                         </div>
                                                                     </li>
@@ -494,18 +194,13 @@
                                                     </div>
                                                 {{/case}}
                                                 {{case leftright}}
-                                                    <ul class="module-goods-content module-list-content {{$vss.config.frontend_config.list_ent}}">
-                                                        {{foreach $vss.config.data_list as $g}}
+                                                    <ul class="module-article-content module-list-content is-leftright {{$vss.config.frontend_config.list_ent}}">
+                                                        {{foreach $vss.config.data_list as $a}}
                                                             <li>
                                                                 <div class="module-item" style="{{$vss.config.frontend_config.item_style}}">
-                                                                    <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}} class="am-fl {{$vss.config.frontend_config.media_fixed.media_container_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}">
-                                                                        <img src="{{$g.images}}" class="{{$vss.config.frontend_config.media_fixed.media_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}" />
-                                                                    </a>
+                                                                    {{:ModuleInclude('../../../module/view/layout/public/common/article_item_cover', ['a' => $a, 'config' => $vss['config'], 'frontend_config' => $vss['config']['frontend_config'], 'extra_class' => 'am-fl'])}}
                                                                     <div class="am-fl" style="{{$vss.config.frontend_config.item_right_style}}">
-                                                                        <div class="module-title">
-                                                                            <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}}>{{$g.title}}</a>
-                                                                        </div>
-                                                                        <p class="module-price">{{$currency_symbol}}{{$g.price}}</p>
+                                                                        {{:ModuleInclude('../../../module/view/layout/public/common/article_item_title', ['a' => $a, 'config' => $vss['config']])}}
                                                                     </div>
                                                                 </div>
                                                             </li>
@@ -513,17 +208,13 @@
                                                     </ul>
                                                 {{/case}}
                                                 {{default /}}
-                                                    <ul class="module-goods-content module-list-content {{$vss.config.frontend_config.list_ent}}">
-                                                        {{foreach $vss.config.data_list as $g}}
+                                                    <ul class="module-article-content module-list-content {{$vss.config.frontend_config.list_ent}}">
+                                                        {{foreach $vss.config.data_list as $a}}
                                                             <li>
                                                                 <div class="module-item" style="{{$vss.config.frontend_config.item_style}}">
-                                                                    <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}} class="{{$vss.config.frontend_config.media_fixed.media_container_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}">
-                                                                        <img src="{{$g.images}}" alt="{{$g.title}}" class="{{$vss.config.frontend_config.media_fixed.media_ent}}" style="{{$vss.config.frontend_config.media_fixed.media_container_style}}" />
-                                                                    </a>
+                                                                    {{:ModuleInclude('../../../module/view/layout/public/common/article_item_cover', ['a' => $a, 'config' => $vss['config'], 'frontend_config' => $vss['config']['frontend_config']])}}
                                                                     <div class="item-bottom">
-                                                                        <div class="module-title">
-                                                                            <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}}>{{$g.title}}</a></div>
-                                                                        <p class="module-price">{{$currency_symbol}}{{$g.price}}</p>
+                                                                        {{:ModuleInclude('../../../module/view/layout/public/common/article_item_title', ['a' => $a, 'config' => $vss['config']])}}
                                                                     </div>
                                                                 </div>
                                                             </li>
@@ -533,38 +224,144 @@
                                         {{/if}}
                                     {{/case}}
                                     {{case title}}
-                                        <div class="module-title-content">
-                                            <span class="title-main" style="{{$vss.config.frontend_config.style_title_main}}">{{$vss.config.title}}</span>
+                                        <div class="module-title-content{{if isset($vss['config']['title_align']) and $vss.config.title_align eq 'center'}} title-align-center{{elseif isset($vss['config']['title_align']) and $vss.config.title_align eq 'right' /}} title-align-right{{else /}} title-align-left{{/if}}">
+                                            {{if isset($vss['config']['title_type']) and $vss.config.title_type eq 'image'}}
+                                                {{if !empty($vss['config']['title_images'])}}
+                                                    <span class="title-main title-main-image" style="{{$vss.config.frontend_config.style_title_main}}"><img src="{{$vss.config.title_images}}" alt="" style="width:auto;max-width:100%;display:inline-block;vertical-align:middle;{{if !empty($vss['config']['title_image_height'])}}height:{{$vss.config.title_image_height}};{{/if}}" /></span>
+                                                {{/if}}
+                                            {{elseif isset($vss['config']['title_type']) and $vss.config.title_type eq 'icon'}}
+                                                {{if !empty($vss['config']['title_icon'])}}
+                                                    <span class="title-main title-main-icon" style="{{$vss.config.frontend_config.style_title_main}}"><i class="iconfont icon-{{$vss.config.title_icon}}"></i></span>
+                                                {{/if}}
+                                            {{else /}}
+                                                <span class="title-main" style="{{$vss.config.frontend_config.style_title_main}}">{{$vss.config.title}}</span>
+                                            {{/if}}
                                             {{if !empty($vss['config']['title_vice'])}}
                                                 <span class="title-vice" style="{{$vss.config.frontend_config.style_title_vice}}">{{$vss.config.title_vice}}</span>
                                             {{/if}}
-                                            {{if !empty($vss['config']['keywords_list'])}}
-                                                <div class="keywords-content">
-                                                    {{foreach $vss.config.keywords_list as $wd}}
-                                                        <a {{if empty($wd['url'])}}href="javascript:;"{{else /}}{{if IsUrl($wd['url'])}}href="{{$wd.url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$wd.url}}');"{{/if}}{{/if}} {{if !empty($wd['color'])}}style="color:{{$wd.color}};"{{/if}}>{{$wd.keywords}}</a>
-                                                    {{/foreach}}
-                                                </div>
-                                            {{/if}}
-                                            {{if !empty($vss['config']['title_more'])}}
-                                                <div class="more-content">
-                                                    <a {{if empty($vss['config']['title_more_url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['title_more_url'])}}href="{{$vss.config.title_more_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss.config.title_more_url}}');"{{/if}}{{/if}} style="{{$vss.config.frontend_config.style_title_more}}">
-                                                        <span>{{$vss.config.title_more}}</span>
-                                                        <i class="iconfont icon-angle-right"></i>
-                                                    </a>
+                                            {{if !empty($vss['config']['keywords_list']) or !empty($vss['config']['title_more'])}}
+                                                <div class="title-side">
+                                                    {{if !empty($vss['config']['keywords_list'])}}
+                                                        <div class="keywords-drop{{if !empty($vss['config']['keywords_drop']) and $vss.config.keywords_drop eq 1}} keywords-mobile-drop{{/if}}">
+                                                            <div class="keywords-inline">
+                                                                {{foreach $vss.config.keywords_list as $wd}}
+                                                                    <a {{if empty($wd['url'])}}href="javascript:;"{{else /}}{{if IsUrl($wd['url'])}}href="{{$wd.url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$wd.url}}');"{{/if}}{{/if}} style="{{if !empty($vss['config']['frontend_config']['style_keywords'])}}{{$vss.config.frontend_config.style_keywords}}{{/if}}{{if !empty($wd['color'])}}color:{{$wd.color}};{{/if}}">{{$wd.keywords}}</a>
+                                                                {{/foreach}}
+                                                            </div>
+                                                            <a href="javascript:;" class="layout-title-keywords-open"><i class="iconfont icon-{{if !empty($vss['config']['keywords_icon'])}}{{$vss.config.keywords_icon}}{{else /}}more-o{{/if}}" style="{{if !empty($vss['config']['frontend_config']['style_keywords_icon'])}}{{$vss.config.frontend_config.style_keywords_icon}}{{/if}}"></i></a>
+                                                            <div class="am-hide layout-title-keywords-source">
+                                                                {{foreach $vss.config.keywords_list as $wd}}
+                                                                    <a {{if empty($wd['url'])}}href="javascript:;"{{else /}}{{if IsUrl($wd['url'])}}href="{{$wd.url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$wd.url}}');"{{/if}}{{/if}} style="{{if !empty($vss['config']['frontend_config']['style_keywords'])}}{{$vss.config.frontend_config.style_keywords}}{{/if}}{{if !empty($wd['color'])}}color:{{$wd.color}};{{/if}}">{{$wd.keywords}}</a>
+                                                                {{/foreach}}
+                                                            </div>
+                                                        </div>
+                                                    {{/if}}
+                                                    {{if !empty($vss['config']['title_more'])}}
+                                                        <div class="more-content">
+                                                            <a {{if empty($vss['config']['title_more_url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['title_more_url'])}}href="{{$vss.config.title_more_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss.config.title_more_url}}');"{{/if}}{{/if}} style="{{$vss.config.frontend_config.style_title_more}}">
+                                                                <span>{{$vss.config.title_more}}</span>
+                                                                <i class="iconfont icon-angle-right"></i>
+                                                            </a>
+                                                        </div>
+                                                    {{/if}}
                                                 </div>
                                             {{/if}}
                                         </div>
+                                    {{/case}}
+                                    {{case hot-zone}}
+                                        {{if !empty($vss['config']['images'])}}
+                                            <div class="module-hot-zone-media">
+                                                <img src="{{$vss.config.images}}" style="{{if isset($vss['config']['frontend_config']['images_style'])}}{{$vss.config.frontend_config.images_style}}{{/if}}" />
+                                                {{if !empty($vss['config']['data_list']) and is_array($vss['config']['data_list'])}}
+                                                    {{foreach $vss.config.data_list as $hz}}
+                                                        <a {{if empty($hz['url'])}}href="javascript:;"{{else /}}{{if IsUrl($hz['url'])}}href="{{$hz.url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$hz.url}}');"{{/if}}{{/if}} class="module-hot-zone-item" style="left:{{if isset($hz['left'])}}{{$hz.left}}{{else /}}0{{/if}}%;top:{{if isset($hz['top'])}}{{$hz.top}}{{else /}}0{{/if}}%;width:{{if isset($hz['width'])}}{{$hz.width}}{{else /}}0{{/if}}%;height:{{if isset($hz['height'])}}{{$hz.height}}{{else /}}0{{/if}}%;"></a>
+                                                    {{/foreach}}
+                                                {{/if}}
+                                            </div>
+                                        {{/if}}
+                                    {{/case}}
+                                    {{case notice}}
+                                        <div class="module-notice-content {{if isset($vss['config']['style_type']) and $vss.config.style_type eq 'text' and (!isset($vss['config']['text_is_scroll']) or $vss.config.text_is_scroll neq 1)}}notice-style-text{{/if}}">
+                                            {{if isset($vss['config']['title_type']) and $vss.config.title_type eq 'image'}}
+                                                {{if !empty($vss['config']['title_images'])}}
+                                                    <span class="notice-title notice-title-image" style="{{if isset($vss['config']['frontend_config']['style_title'])}}{{$vss.config.frontend_config.style_title}}{{/if}}"><img src="{{$vss.config.title_images}}" alt="" style="width:auto;max-width:100%;display:inline-block;vertical-align:middle;{{if !empty($vss['config']['title_image_height'])}}height:{{$vss.config.title_image_height}};{{/if}}" /></span>
+                                                {{/if}}
+                                            {{elseif isset($vss['config']['title_type']) and $vss.config.title_type eq 'icon'}}
+                                                {{if !empty($vss['config']['title_icon'])}}
+                                                    <span class="notice-title notice-title-icon" style="{{if isset($vss['config']['frontend_config']['style_title'])}}{{$vss.config.frontend_config.style_title}}{{/if}}"><i class="iconfont icon-{{$vss.config.title_icon}}"></i></span>
+                                                {{/if}}
+                                            {{else /}}
+                                                {{if !empty($vss['config']['title'])}}
+                                                    <span class="notice-title" style="{{if isset($vss['config']['frontend_config']['style_title'])}}{{$vss.config.frontend_config.style_title}}{{/if}}">{{$vss.config.title}}</span>
+                                                {{/if}}
+                                            {{/if}}
+                                            {{if isset($vss['config']['style_type']) and $vss.config.style_type eq 'text'}}
+                                                {{if isset($vss['config']['text_is_scroll']) and $vss.config.text_is_scroll eq 1}}
+                                                    <div class="notice-marquee" data-speed="{{if !empty($vss['config']['scroll_speed'])}}{{$vss.config.scroll_speed}}{{else /}}3{{/if}}" data-px-per-sec="{{if !empty($vss['config']['frontend_config']['marquee_px_per_sec'])}}{{$vss.config.frontend_config.marquee_px_per_sec}}{{else /}}40{{/if}}" style="{{if isset($vss['config']['frontend_config']['style_news'])}}{{$vss.config.frontend_config.style_news}}{{/if}}">
+                                                        <div class="notice-marquee-track">
+                                                            <span class="notice-marquee-text">{{if !empty($vss['config']['content_text'])}}{{:htmlentities(preg_replace('/\s+/', ' ', $vss.config.content_text))}}{{/if}}</span>
+                                                            <span class="notice-marquee-text">{{if !empty($vss['config']['content_text'])}}{{:htmlentities(preg_replace('/\s+/', ' ', $vss.config.content_text))}}{{/if}}</span>
+                                                        </div>
+                                                    </div>
+                                                {{else /}}
+                                                    <div class="notice-text" style="{{if isset($vss['config']['frontend_config']['style_news'])}}{{$vss.config.frontend_config.style_news}}{{/if}}">{{if !empty($vss['config']['content_text'])}}{{:nl2br(htmlentities($vss.config.content_text))}}{{/if}}</div>
+                                                {{/if}}
+                                            {{else /}}
+                                                <div class="notice-swiper notice-dir-{{if isset($vss['config']['direction']) and $vss.config.direction eq 'horizontal'}}horizontal{{else /}}vertical{{/if}}" data-interval="{{if !empty($vss['config']['interval'])}}{{$vss.config.interval}}{{else /}}3{{/if}}" data-direction="{{if isset($vss['config']['direction']) and $vss.config.direction eq 'horizontal'}}horizontal{{else /}}vertical{{/if}}" style="{{if isset($vss['config']['frontend_config']['style_notice_list'])}}{{$vss.config.frontend_config.style_notice_list}}{{elseif isset($vss['config']['frontend_config']['style_news']) /}}{{$vss.config.frontend_config.style_news}}{{/if}}">
+                                                    {{if !empty($vss['config']['data_list']) and is_array($vss['config']['data_list'])}}
+                                                        {{foreach $vss.config.data_list as $nk=>$nv}}
+                                                            <div class="notice-item {{if $nk eq 0}}is-active{{/if}}">
+                                                                <a {{if empty($nv['url'])}}href="javascript:;"{{else /}}{{if IsUrl($nv['url'])}}href="{{$nv.url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$nv.url}}');"{{/if}}{{/if}} style="{{if isset($vss['config']['frontend_config']['style_notice_list'])}}{{$vss.config.frontend_config.style_notice_list}}{{elseif isset($vss['config']['frontend_config']['style_news']) /}}{{$vss.config.frontend_config.style_news}}{{/if}}">{{$nv.title}}</a>
+                                                            </div>
+                                                        {{/foreach}}
+                                                    {{/if}}
+                                                </div>
+                                            {{/if}}
+                                            {{if !empty($vss['config']['more'])}}
+                                                <a {{if empty($vss['config']['more_url'])}}href="javascript:;"{{else /}}{{if IsUrl($vss['config']['more_url'])}}href="{{$vss.config.more_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$vss.config.more_url}}');"{{/if}}{{/if}} class="notice-more" style="{{if isset($vss['config']['frontend_config']['style_more'])}}{{$vss.config.frontend_config.style_more}}{{/if}}">
+                                                    <span>{{$vss.config.more}}</span>
+                                                    <i class="iconfont icon-angle-right"></i>
+                                                </a>
+                                            {{/if}}
+                                        </div>
+                                    {{/case}}
+                                    {{case rich-text}}
+                                        {{if !empty($vss['config']['html'])}}
+                                            {{$vss.config.html|raw}}
+                                        {{/if}}
                                     {{/case}}
                                     {{case custom}}
                                         {{if !empty($vss['config']['custom'])}}
                                             {{$vss.config.custom|raw}}
                                         {{/if}}
                                     {{/case}}
+                                    {{case search}}
+                                        <form class="module-search-form" action="{{if !empty($vss['config']['content_search_action'])}}{{$vss.config.content_search_action}}{{else /}}{{:MyUrl('index/search/index')}}{{/if}}" method="post">
+                                            <div class="module-search-bar" style="{{if !empty($vss['config']['frontend_config']['search_bar_style'])}}{{$vss.config.frontend_config.search_bar_style}}{{/if}}">
+                                                {{if !isset($vss['config']['content_icon']) or $vss['config']['content_icon'] neq ''}}
+                                                    <i class="iconfont icon-{{if !empty($vss['config']['content_icon'])}}{{$vss.config.content_icon}}{{else /}}search{{/if}} module-search-icon" style="{{if !empty($vss['config']['frontend_config']['icon_style'])}}{{$vss.config.frontend_config.icon_style}}{{/if}}"></i>
+                                                {{/if}}
+                                                <input type="text" name="wd" autocomplete="off" placeholder="{{if isset($vss['config']['content_placeholder'])}}{{$vss.config.content_placeholder}}{{else /}}{{:MyLang('layout.view_base_sample_search_placeholder')}}{{/if}}" />
+                                                {{if isset($vss['config']['content_button_type']) and $vss.config.content_button_type eq 'image' and !empty($vss['config']['content_button_images'])}}
+                                                    <button type="submit" class="module-search-btn" style="{{if !empty($vss['config']['frontend_config']['search_btn_style'])}}{{$vss.config.frontend_config.search_btn_style}}{{/if}}">{{if $__layout_anim_btn_fill neq ''}}<i class="module-search-btn-fill" style="{{$__layout_anim_btn_fill}}"></i>{{/if}}<img src="{{$vss.config.content_button_images}}" alt="" /></button>
+                                                {{elseif isset($vss['config']['content_button_type']) and $vss.config.content_button_type eq 'icon' and !empty($vss['config']['content_button_icon'])}}
+                                                    <button type="submit" class="module-search-btn" style="{{if !empty($vss['config']['frontend_config']['search_btn_style'])}}{{$vss.config.frontend_config.search_btn_style}}{{/if}}">{{if $__layout_anim_btn_fill neq ''}}<i class="module-search-btn-fill" style="{{$__layout_anim_btn_fill}}"></i>{{/if}}<i class="iconfont icon-{{$vss.config.content_button_icon}}"></i></button>
+                                                {{elseif !isset($vss['config']['content_button_type']) or $vss.config.content_button_type eq 'text'}}
+                                                    {{if !isset($vss['config']['content_button_text']) or $vss.config.content_button_text neq ''}}
+                                                        <button type="submit" class="module-search-btn" style="{{if !empty($vss['config']['frontend_config']['search_btn_style'])}}{{$vss.config.frontend_config.search_btn_style}}{{/if}}">{{if $__layout_anim_btn_fill neq ''}}<i class="module-search-btn-fill" style="{{$__layout_anim_btn_fill}}"></i>{{/if}}<span>{{if isset($vss['config']['content_button_text']) and $vss.config.content_button_text neq ''}}{{$vss.config.content_button_text}}{{else /}}{{:MyLang('layout.view_base_sample_search_button')}}{{/if}}</span></button>
+                                                    {{/if}}
+                                                {{/if}}
+                                            </div>
+                                        </form>
+                                    {{/case}}
+                                    {{default /}}
+                                        {{php}}echo \app\module\LayoutModule::PluginModuleView($vss, 0);{{/php}}
                                 {{/switch}}
                             </div>
                         {{/if}}
                     </div>
                 </div>
+                {{/if}}
             {{/foreach}}
         {{/if}}
     </div>

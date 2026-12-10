@@ -11,13 +11,16 @@
 namespace app;
 
 use think\db\exception\DataNotFoundException;
+use think\db\exception\DbException;
 use think\db\exception\ModelNotFoundException;
+use think\db\exception\PDOException as ThinkPDOException;
 use think\exception\Handle;
 use think\exception\HttpException;
 use think\exception\HttpResponseException;
 use think\exception\ValidateException;
 use think\Response;
 use Throwable;
+use PDOException;
 use app\service\ErrorLogService;
 
 /**
@@ -46,39 +49,8 @@ class ExceptionHandle extends Handle
      */
     public function report(Throwable $exception): void
     {
-        // 请求对象
-        $request = request();
-        // 请求参数
-        $params = $request->param();
-        //运行时长（单位 秒）
-        $runtime = round(microtime(true) - app()->getBeginTime(), 10);
-        // 内存占用
-        $memory_use = (memory_get_usage() -  app()->getBeginMem()) / 1024;
-        if($memory_use > 1024)
-        {
-            $memory_use = $memory_use / 1024;
-            if($memory_use > 1024)
-            {
-                $memory_use = number_format($memory_use / 1024, 2).'GB';
-            } else {
-                $memory_use = number_format($memory_use, 2).'MB';
-            }
-        } else {
-            $memory_use = number_format($memory_use, 2).'KB';
-        }
-        $data = [
-            'message'         => $this->getMessage($exception),
-            'file'            => $exception->getFile(),
-            'line'            => $exception->getLine(),
-            'code'            => $this->getCode($exception),
-            'ip'              => $request->ip(),
-            'uri'             => $request->url(),
-            'request_params'  => empty($params) ? '' : (is_array($params) ? json_encode($params, JSON_UNESCAPED_UNICODE) : $params),
-            'tsc'             => number_format($runtime, 6),
-            'memory_use'      => $memory_use,
-            'add_time'        => time(),
-        ];
-        ErrorLogService::ErrorLogAdd($data);
+        // 写入后台错误日志（含 SQL、业务侧文件行号/调用栈）
+        ErrorLogService::ErrorLogException($exception);
 
         // 使用内置的方式记录异常日志
         parent::report($exception);
@@ -125,6 +97,17 @@ class ExceptionHandle extends Handle
                 } else {
                     $msg = '服务器错误';
                 }
+            }
+
+            // 数据库类异常不回显原始 SQL/PDO 信息，切断 error-based 注入回显
+            if(
+                $e instanceof PDOException ||
+                $e instanceof ThinkPDOException ||
+                $e instanceof DbException ||
+                (is_string($msg) && preg_match('/XPATH syntax error|SQLSTATE|SQL syntax|Integrity constraint/i', $msg))
+            )
+            {
+                $msg = '服务器错误';
             }
 
             // 结束并设置响应头

@@ -38,8 +38,8 @@ class WarehouseService
     public static function WarehouseList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'level desc, id desc' : trim($params['order_by']);
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Warehouse');
+        $order_by = empty($params['order_by']) ? 'level desc, id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Warehouse', 'level desc, id desc');
         $data = Db::name('Warehouse')->field($field)->where($where)->order($order_by)->select()->toArray();
         return DataReturn(MyLang('handle_success'), 0, self::WarehouseListHandle($data, $params));
     }
@@ -279,7 +279,7 @@ class WarehouseService
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -333,7 +333,7 @@ class WarehouseService
             return DataReturn(MyLang('delete_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -373,18 +373,25 @@ class WarehouseService
             return DataReturn($ret, -1);
         }
 
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'Warehouse');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+
         // 启动事务
         Db::startTrans();
         // 捕获异常
         try {
             // 数据更新
-            if(!Db::name('Warehouse')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+            if(!Db::name('Warehouse')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
             {
                 throw new \Exception(MyLang('edit_fail'));
             }
 
             // 状态更新
-            if($params['field'] == 'is_enable')
+            if($safe_field == 'is_enable')
             {
                 // 同步库存
                 $ret = self::WarehouseGoodsInventorySync(intval($params['id']));
@@ -399,7 +406,7 @@ class WarehouseService
             return DataReturn(MyLang('edit_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 

@@ -367,7 +367,6 @@ class UniPayment
         $result = curl_exec($ch);
         if($result)
         {
-            curl_close($ch);
             $result = json_decode($result, true);
             if(empty($result))
             {
@@ -382,7 +381,6 @@ class UniPayment
             return DataReturn('success', 0, $result);
         }
         $error = curl_errno($ch);
-        curl_close($ch);
         return DataReturn('curl出错，错误码:'.$error, -1);
     }
 

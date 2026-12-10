@@ -395,8 +395,8 @@ return [
     'design'                => [
         'nav_store_design_name'                 => 'Descarga de más plantillas de diseño',
         'upload_list_tips'                      => [
-            '1. seleccione la página descargada para diseñar el paquete ZIP',
-            '2. la importación agregará automáticamente un nuevo dato',
+            '1. seleccione el paquete ZIP de diseño de página (se admite ZIP por lotes con varios paquetes)',
+            '2. la importación añadirá automáticamente los registros correspondientes',
         ],
         'operate_sync_tips'                     => 'Los datos se sincronizan a la página de inicio y se arrastran a la visualización, y luego se modifican los datos sin verse afectados, pero no se eliminan los archivos adjuntos relacionados.',
         // 动态表格
@@ -411,6 +411,7 @@ return [
             'seo_title'         => 'Título seo',
             'seo_keywords'      => 'Palabras clave seo',
             'seo_desc'          => 'Descripción seo',
+            'share_images'      => 'Imagen para compartir',
             'add_time'          => 'Tiempo de creación',
             'upd_time'          => 'Tiempo de actualización',
         ],
@@ -1316,6 +1317,8 @@ return [
         'no_data_store_to_text'                 => 'Ir a la tienda de aplicaciones para seleccionar los sitios ricos en plug - ins > >',
         'plugins_category_title'                => 'Clasificación de aplicaciones',
         'plugins_category_admin_title'          => 'Gestión clasificada',
+'layout_card_title'                     => 'Vista de tarjeta',
+'layout_list_title'                     => 'Vista de lista',
         'plugins_menu_control_title'            => 'Menú izquierdo',
     ],
 

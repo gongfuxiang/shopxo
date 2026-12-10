@@ -510,7 +510,6 @@ class Images
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
         $file = curl_exec($ch);
-        curl_close($ch);
 
         // 安全验证
         $ret = \base\FileUtil::FileContentSecurityCheck($file, false);

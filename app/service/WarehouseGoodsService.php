@@ -189,7 +189,7 @@ class WarehouseGoodsService
             return DataReturn(MyLang('delete_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -237,17 +237,24 @@ class WarehouseGoodsService
             return DataReturn(MyLang('data_no_exist_error_tips'), -1);
         }
 
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'WarehouseGoods');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+
         // 启动事务
         Db::startTrans();
         // 捕获异常
         try {
             // 数据更新
-            if(!Db::name('WarehouseGoods')->where($where)->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+            if(!Db::name('WarehouseGoods')->where($where)->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
             {
                 throw new \Exception(MyLang('edit_fail'));
             }
             // 状态更新
-            if($params['field'] == 'is_enable')
+            if($safe_field == 'is_enable')
             {
                 // 同步商品库存
                 $ret = self::GoodsSpecInventorySync($warehouse_goods['goods_id']);
@@ -262,7 +269,7 @@ class WarehouseGoodsService
             return DataReturn(MyLang('edit_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -480,7 +487,7 @@ class WarehouseGoodsService
             return DataReturn(MyLang('delete_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -688,7 +695,7 @@ class WarehouseGoodsService
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 

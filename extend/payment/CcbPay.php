@@ -473,11 +473,9 @@ class CcbPay
         //返回结果
         if($result)
         {
-            curl_close($ch);
             return json_decode($result, true);
         } else { 
             $error = curl_errno($ch);
-            curl_close($ch);
             return "curl出错，错误码:$error";
         }
     }
@@ -511,11 +509,9 @@ class CcbPay
         //返回结果
         if($result)
         {
-            curl_close($ch);
             return $result;
         } else {
             $error = curl_errno($ch);
-            curl_close($ch);
             return "curl出错，错误码:$error";
         }
     }

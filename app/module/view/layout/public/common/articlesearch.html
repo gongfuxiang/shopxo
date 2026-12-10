@@ -1,0 +1,32 @@
+{{if !empty($data)}}
+    {{foreach $data as $v}}
+        <li class="am-cf" data-aid="{{$v.id}}" data-add-html='<a href="javascript:;" class="article-add-submit" data-type="add"><i class="iconfont icon-add-solid am-color-green am-text-xl"></i></a>' data-del-html='<a href="javascript:;" class="article-del-submit" data-type="del"><i class="iconfont icon-close am-color-red am-text-xl"></i></a>'>
+            <div class="article-select-item am-cf">
+                {{if !empty($v['cover'])}}
+                    <a href="{{$v.url}}" target="_blank" rel="noopener noreferrer" title="{{$v.title}}" class="article-select-cover">
+                        <img src="{{$v.cover}}" alt="{{$v.title}}" class="am-radius" />
+                    </a>
+                {{/if}}
+                <div class="article-select-body">
+                    <a href="{{$v.url}}" target="_blank" rel="noopener noreferrer" class="article-select-title am-text-truncate" title="{{$v.title}}" {{if !empty($v['title_color'])}}style="color:{{$v.title_color}};"{{/if}}>{{$v.title}}</a>
+                    {{if !empty($v['add_time'])}}
+                        <p class="article-select-time am-text-truncate">{{$v.add_time}}</p>
+                    {{/if}}
+                </div>
+                <div class="icon-submit-container">
+                    {{if isset($v['is_exist']) and $v['is_exist'] eq 1}}
+                        <a href="javascript:;" class="article-del-submit" data-type="del">
+                            <i class="iconfont icon-close am-color-red am-text-xl"></i>
+                        </a>
+                    {{else /}}
+                        <a href="javascript:;" class="article-add-submit" data-type="add">
+                            <i class="iconfont icon-add-solid am-color-green am-text-xl"></i>
+                        </a>
+                    {{/if}}
+                </div>
+            </div>
+        </li>
+    {{/foreach}}
+{{else /}}
+    <div class="table-no"><i class="am-icon-warning"></i> {{:MyLang('no_article')}}</div>
+{{/if}}

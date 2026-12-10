@@ -1,0 +1,5 @@
+{{if isset($module_data['config']['article_is_show_cover']) and $module_data['config']['article_is_show_cover'] eq 1 and !empty($module_data['a']['images'])}}
+    <a {{if empty($module_data['a']['article_url'])}}href="javascript:;"{{else /}}{{if isset($module_data['link_mode']) and $module_data['link_mode'] eq 'admin'}}href="{{$module_data.a.article_url}}" target="_blank" rel="noopener noreferrer"{{else /}}{{if IsUrl($module_data['a']['article_url'])}}href="{{$module_data.a.article_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$module_data.a.article_url}}');"{{/if}}{{/if}}{{/if}} class="{{if !empty($module_data['extra_class'])}}{{$module_data.extra_class}} {{/if}}{{$module_data.frontend_config.media_fixed.media_container_ent}}" style="{{$module_data.frontend_config.media_fixed.media_container_style}}">
+        <img src="{{$module_data.a.images}}" alt="{{$module_data.a.title}}" class="{{$module_data.frontend_config.media_fixed.media_ent}}" style="{{$module_data.frontend_config.media_fixed.media_container_style}}" />
+    </a>
+{{/if}}

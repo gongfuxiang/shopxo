@@ -179,6 +179,13 @@ class Design
                     ],
                 ],
                 [
+                    'label'         => $lang['share_images'],
+                    'view_type'     => 'images',
+                    'view_key'      => 'share_images',
+                    'images_width'  => 30,
+                    'width'         => 100,
+                ],
+                [
                     'label'         => $lang['add_time'],
                     'view_type'     => 'field',
                     'view_key'      => 'add_time',
@@ -210,6 +217,7 @@ class Design
                 'data_handle'            => 'DesignService::DesignListHandle',
                 'is_page'                => 1,
                 'is_handle_annex_field'  => 1,
+                'detail_action'          => ['detail', 'saveinfo', 'preview'],
             ],
         ];
     }

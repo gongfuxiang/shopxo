@@ -409,7 +409,6 @@ class LakalaWeixin
         {
             return DataReturn(curl_error($ch), -1);
         }
-        curl_close($ch);
         return DataReturn('success', 0, json_decode($reponse, true));
     }
 

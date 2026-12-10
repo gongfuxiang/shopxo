@@ -1820,7 +1820,7 @@ php;
                 return DataReturn(MyLang('operate_success'), 0);
             } catch(\Exception $e) {
                 Db::rollback();
-                return DataReturn($e->getMessage(), -1);
+                return ErrorExceptionDataReturn($e);
             }
         }
         return DataReturn(MyLang('common_service.pluginsadmin.setup_save_data_error_tips'), -1);

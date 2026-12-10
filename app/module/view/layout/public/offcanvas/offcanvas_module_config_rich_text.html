@@ -1,0 +1,45 @@
+<!-- 侧边栏 - 模块配置 - 富文本 -->
+<div id="offcanvas-module-config-rich-text" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-rich-text-empty="{{:MyLang('layout.view_offcanvas_module_rich_text_empty')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
+            <form class="am-form form-validation-module-offcanvas-rich-text" request-type="sync" request-value="FormBackModuleConfigRichText">
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_offcanvas_module_rich_text_content')}}</div>
+                    <div class="am-panel-bd">
+                        <div class="am-form-group">
+                            <textarea id="layout-rich-text-editor" name="content_html" rows="12" data-is-clearout="0" data-i18n="1" data-i18n-field="design_layout_html" data-i18n-type="editor" class="am-radius" placeholder="{{:MyLang('layout.view_offcanvas_module_rich_text_content')}}"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_style_setup')}}</div>
+                    <div class="am-panel-bd">
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_style_4')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color_4')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/margin_4')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/padding_4')}}
+                    </div>
+                </div>
+
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade,up',
+                    'hover' => '',
+                    'loop'  => 'breath',
+                    'scope' => 0,
+                ])}}
+
+                <div class="form-submit-container">
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

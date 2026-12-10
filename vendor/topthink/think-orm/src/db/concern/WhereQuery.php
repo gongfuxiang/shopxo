@@ -3,7 +3,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK ]
 // +----------------------------------------------------------------------
-// | Copyright (c) 2006~2023 http://thinkphp.cn All rights reserved.
+// | Copyright (c) 2006~2025 http://thinkphp.cn All rights reserved.
 // +----------------------------------------------------------------------
 // | Licensed ( http://www.apache.org/licenses/LICENSE-2.0 )
 // +----------------------------------------------------------------------
@@ -30,13 +30,13 @@ trait WhereQuery
      */
     public function where($field, $op = null, $condition = null)
     {
-        if ($field instanceof $this) {
+        if ($field instanceof self) {
             $this->parseQueryWhere($field);
-
             return $this;
         } elseif (true === $field || 1 === $field) {
             $this->options['where']['AND'][] = true;
-
+            return $this;
+        } elseif (empty($field)) {
             return $this;
         }
 
@@ -45,10 +45,17 @@ trait WhereQuery
             $this->options['key'] = is_null($condition) ? $op : $condition;
         }
 
+        $logic = 'AND';
         $param = func_get_args();
         array_shift($param);
 
-        return $this->parseWhereExp('AND', $field, $op, $condition, $param);
+        if (is_array($field) && !empty($field) && array_is_list($field)) {
+            return $this->where(function ($query) use ($param, $condition, $op, $field, $logic) {
+                return $query->parseWhereExp($logic, $field, $op, $condition, $param);
+            });
+        }
+
+        return $this->parseWhereExp($logic, $field, $op, $condition, $param);
     }
 
     /**
@@ -60,10 +67,9 @@ trait WhereQuery
      */
     protected function parseQueryWhere(BaseQuery $query): void
     {
-        $this->options['where'] = $query->getOptions('where') ?? [];
+        $this->options['where'] = $query->getOption('where', []);
 
-        $via = $query->getOptions('via');
-
+        $via = $query->getOption('via');
         if ($via) {
             foreach ($this->options['where'] as $logic => &$where) {
                 foreach ($where as $key => &$val) {
@@ -88,10 +94,17 @@ trait WhereQuery
      */
     public function whereOr($field, $op = null, $condition = null)
     {
+        $logic = 'OR';
         $param = func_get_args();
         array_shift($param);
 
-        return $this->parseWhereExp('OR', $field, $op, $condition, $param);
+        if (is_array($field) && !empty($field) && array_is_list($field)) {
+            return $this->where(function ($query) use ($param, $condition, $op, $field, $logic) {
+                return $query->parseWhereExp($logic, $field, $op, $condition, $param);
+            });
+        }
+
+        return $this->parseWhereExp($logic, $field, $op, $condition, $param);
     }
 
     /**
@@ -105,10 +118,17 @@ trait WhereQuery
      */
     public function whereXor($field, $op = null, $condition = null)
     {
+        $logic = 'XOR';
         $param = func_get_args();
         array_shift($param);
 
-        return $this->parseWhereExp('XOR', $field, $op, $condition, $param);
+        if (is_array($field) && !empty($field) && array_is_list($field)) {
+            return $this->where(function ($query) use ($param, $condition, $op, $field, $logic) {
+                return $query->parseWhereExp($logic, $field, $op, $condition, $param);
+            });
+        }
+
+        return $this->parseWhereExp($logic, $field, $op, $condition, $param);
     }
 
     /**
@@ -284,15 +304,13 @@ trait WhereQuery
      */
     public function whereJsonContains(string $field, $condition, string $logic = 'AND')
     {
-        if (str_contains($field, '->')) {
-            [$field1, $field2] = explode('->', $field);
-            $field             = 'json_extract(' . $field1 . ',\'$.' . $field2 . '\')';
-        }
+        $value = is_null($condition) ? 'NULL' : '\'' . json_encode($condition) . '\'';
 
-        $value       = is_string($condition) ? '"' . $condition . '"' : $condition;
-        $name        = $this->bindValue($value);
-        $bind[$name] = $value;
-        return $this->whereRaw('json_contains(' . $field . ',:' . $name . ')', $bind, $logic);
+        if (str_contains($field, '->')) {
+            [$field, $path] = explode('->', $field, 2);
+            return $this->whereRaw('json_contains(' . $field . ', ' . $value . ', \'$.'. str_replace('->', '.', $path) . '\')', [], $logic);
+        }
+        return $this->whereRaw('json_contains(' . $field . ', ' . $value . ')', [], $logic);
     }
 
     public function whereOrJsonContains(string $field, $condition)
@@ -435,8 +453,14 @@ trait WhereQuery
     {
         $logic = strtoupper($logic);
 
+        // 字段映射
+        $map   = $this->getOption('field_map', []);
+        if (is_string($field) && isset($map[$field])) {
+            $field = $map[$field];
+        }
+
         // 处理 via
-        if (is_string($field) && !empty($this->options['via']) && !str_contains($field, '.')) {
+        if (is_string($field) && !empty($this->options['via']) && !str_contains($field, '.') && !str_contains($field, '->')) {
             $field = $this->options['via'] . '.' . $field;
         }
 
@@ -503,6 +527,17 @@ trait WhereQuery
             // 同一字段多条件查询
             array_unshift($param, $field);
             return $param;
+        }
+
+        if (is_string($field) && strpos($field, '->')) {
+            [$relation, $attr] = explode('->', $field, 2);
+
+            $type = $this->getFieldType($relation);
+            if (is_null($type)) {
+                // 自动关联查询
+                $this->hasWhere($relation, [[$attr , is_null($condition) ? '=' : $op, $condition ?? $op]]);                    
+                return [];
+            }
         }
 
         if ($field && is_null($condition)) {
@@ -607,7 +642,7 @@ trait WhereQuery
      *
      * @return $this
      */
-    public function when($condition, Closure | array $query, Closure | array | null $otherwise = null): self
+    public function when($condition, Closure | array $query, Closure | array | null $otherwise = null)
     {
         // 处理条件为 Closure 的情况
         if ($condition instanceof Closure) {
@@ -616,18 +651,18 @@ trait WhereQuery
 
         // 根据条件决定执行哪个查询
         if ($condition) {
-            $this->executeQuery($query);
+            $this->executeQuery($query, $condition);
         } elseif ($otherwise) {
-            $this->executeQuery($otherwise);
+            $this->executeQuery($otherwise, $condition);
         }
 
         return $this;
     }
 
-    protected function executeQuery(Closure | array $query): void
+    protected function executeQuery(Closure | array $query, $condition): void
     {
         if ($query instanceof Closure) {
-            $query($this);
+            $query($this, $condition);
         } elseif (is_array($query)) {
             $this->where($query);
         }

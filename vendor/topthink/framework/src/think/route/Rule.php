@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK ]
 // +----------------------------------------------------------------------
-// | Copyright (c) 2006~2023 http://thinkphp.cn All rights reserved.
+// | Copyright (c) 2006~2025 http://thinkphp.cn All rights reserved.
 // +----------------------------------------------------------------------
 // | Licensed ( http://www.apache.org/licenses/LICENSE-2.0 )
 // +----------------------------------------------------------------------
@@ -310,9 +310,7 @@ abstract class Rule
 
             // 合并分组参数
             foreach ($this->mergeOptions as $item) {
-                if (isset($parentOption[$item]) && isset($option[$item])) {
-                    $option[$item] = array_merge($parentOption[$item], $option[$item]);
-                }
+                $option[$item] = array_merge($parentOption[$item] ?? [], $option[$item] ?? []);
             }
 
             $option = array_merge($parentOption, $option);
@@ -399,9 +397,30 @@ abstract class Rule
      */
     public function filter(array $filter)
     {
-        $this->option['filter'] = $filter;
+        return $this->setOption('filter', $filter);
+    }
 
-        return $this;
+    /**
+     * 检查Header信息
+     * @access public
+     * @param  array $header 
+     * @return $this
+     */
+    public function header(array $header = [])
+    {
+        return $this->setOption('header', $header);
+    }
+
+    /**
+     * 检查版本控制
+     * @access public
+     * @param  string $version 
+     * @return $this
+     */
+    public function version(string $version)
+    {
+        $key = $this->config('api_version');
+        return $this->header([$key => $version]);
     }
 
     /**
@@ -412,9 +431,7 @@ abstract class Rule
      */
     public function default(array $default)
     {
-        $this->option['default'] = $default;
-
-        return $this;
+        return $this->setOption('default', $default);
     }
 
     /**
@@ -425,9 +442,7 @@ abstract class Rule
      */
     public function autoMiddleware(bool $auto = true)
     {
-        $this->option['auto_middleware'] = $auto;
-
-        return $this;
+        return $this->setOption('auto_middleware', $auto);
     }
 
     /**
@@ -461,7 +476,7 @@ abstract class Rule
      */
     public function append(array $append = [])
     {
-        $this->option['append'] = $append;
+        $this->option['append'] = array_merge($this->option['append'] ?? [], $append);
 
         return $this;
     }
@@ -477,9 +492,7 @@ abstract class Rule
      */
     public function validate($validate, string | array $scene = '', array $message = [], bool $batch = false)
     {
-        $this->option['validate'] = [$validate, $scene, $message, $batch];
-
-        return $this;
+        return $this->setOption('validate', [$validate, $scene, $message, $batch]);
     }
 
     /**
@@ -492,7 +505,7 @@ abstract class Rule
     public function middleware(string | array | Closure $middleware, ...$params)
     {
         if (empty($params) && is_array($middleware)) {
-            $this->option['middleware'] = $middleware;
+            $this->option['middleware'] = array_merge($this->option['middleware'] ?? [], $middleware);
         } else {
             foreach ((array) $middleware as $item) {
                 $this->option['middleware'][] = [$item, $params];
@@ -510,9 +523,7 @@ abstract class Rule
      */
     public function withoutMiddleware(array $middleware = [])
     {
-        $this->option['without_middleware'] = $middleware;
-
-        return $this;
+        return $this->setOption('without_middleware', $middleware);
     }
 
     /**
@@ -864,6 +875,14 @@ abstract class Rule
             }
         }
 
+        // 检查Header信息
+        if (isset($option['header'])) {
+            foreach ($option['header'] as $name => $value) {
+                if ($request->header($name, '') != $value) {
+                    return false;
+                }
+            }
+        }
         return true;
     }
 
@@ -1011,13 +1030,29 @@ abstract class Rule
         return call_user_func_array([$this, 'setOption'], $args);
     }
 
-    public function __sleep()
+    public function __serialize(): array
     {
-        return ['name', 'rule', 'route', 'method', 'vars', 'option', 'pattern'];
+        return [
+            'name'    => $this->name,
+            'rule'    => $this->rule,
+            'route'   => $this->route,
+            'method'  => $this->method,
+            'vars'    => $this->vars,
+            'option'  => $this->option,
+            'pattern' => $this->pattern,
+        ];
     }
 
-    public function __wakeup()
+    public function __unserialize(array $data): void
     {
+        $this->name    = $data['name'];
+        $this->rule    = $data['rule'];
+        $this->route   = $data['route'];
+        $this->method  = $data['method'];
+        $this->vars    = $data['vars'];
+        $this->option  = $data['option'];
+        $this->pattern = $data['pattern'];
+        
         $this->router = Container::pull('route');
     }
 

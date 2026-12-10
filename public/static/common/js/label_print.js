@@ -43,6 +43,8 @@
         this.dotsPerMm = 8;
         this.viewPxPerMm = 6;
         this.viewScale = this.viewPxPerMm / this.dotsPerMm;
+        // 自动换行后每行之间额外留出的行距（毫米），1mm = 8 点，需与后端 LINE_GAP_MM 保持一致
+        this.lineGapMm = 1;
         this.ns = '.labelprint' + uid();
         this.bind();
         this.render();
@@ -158,6 +160,13 @@
         return map[parseInt(font, 10)] || map[12];
     };
 
+    /**
+     * 文本占位（单位：点）。
+     * 未开启自动换行（wrap!=1）时与旧版完全一致，保证老模板兼容；
+     * 开启后按折行宽度 maxw（点，0/缺失时取纸张宽度）折行，宽度取最长行，
+     * 高度 = 行数 × 单行高 + (行数 - 1) × 行距，行距为 lineGapMm 毫米（默认 1mm）。
+     * 折行算法与行距需与后端保持一致，否则画布预览与实际打印断行位置不同。
+     */
     LabelPrintDesigner.prototype.textBox = function (el) {
         if (!el || (el.type && el.type !== 'text')) {
             return null;
@@ -167,24 +176,97 @@
         var sh = this.clamp(parseInt(el.h, 10) || 1, 1, 10);
         var full = Math.max(8, metric[0] * sw);
         var half = Math.max(4, Math.floor(full / 2));
+        var lineH = Math.max(12, metric[1] * sh);
+        // 行距（点）：1mm = 8 点，仅多行时生效
+        var lineGap = Math.round((parseFloat(this.lineGapMm) || 0) * this.dotsPerMm);
         var text = String(this.previewText(el) || '');
-        var width = 0;
-        var i;
-        var code;
-        for (i = 0; i < text.length; i++) {
-            code = text.charCodeAt(i);
-            width += (code <= 0x7f) ? half : full;
-        }
-        if (width < full) {
-            width = full;
-        }
-        var height = Math.max(12, metric[1] * sh);
-        return {
-            width: width,
-            height: height,
-            fontSize: height,
-            scaleX: (metric[0] * sw) / height
+        var charW = function (ch) {
+            return ch.charCodeAt(0) <= 0x7f ? half : full;
         };
+        var wrap = parseInt(el.wrap, 10) === 0 ? false : true;
+        var maxw = parseInt(el.maxw, 10) || 0;
+        var i, code, width, ch, cw;
+        if (!wrap) {
+            width = 0;
+            for (i = 0; i < text.length; i++) {
+                code = text.charCodeAt(i);
+                width += (code <= 0x7f) ? half : full;
+            }
+            if (width < full) {
+                width = full;
+            }
+            return {
+                width: width,
+                height: lineH,
+                fontSize: lineH,
+                lineHeight: lineH,
+                lineGap: 0,
+                scaleX: (metric[0] * sw) / lineH,
+                wrap: false
+            };
+        }
+        if (maxw <= 0) {
+            maxw = this.textAvailWidth(el);
+        }
+        var lines = [];
+        var cur = '';
+        var curW = 0;
+        var maxLine = 0;
+        for (i = 0; i < text.length; i++) {
+            ch = text.charAt(i);
+            cw = charW(ch);
+            if (curW + cw > maxw && cur !== '') {
+                lines.push({ text: cur, width: curW });
+                if (curW > maxLine) {
+                    maxLine = curW;
+                }
+                cur = '';
+                curW = 0;
+            }
+            cur += ch;
+            curW += cw;
+        }
+        if (cur !== '') {
+            lines.push({ text: cur, width: curW });
+            if (curW > maxLine) {
+                maxLine = curW;
+            }
+        }
+        if (maxLine < full) {
+            maxLine = full;
+        }
+        return {
+            width: maxLine,
+            height: lineH * lines.length + lineGap * (lines.length - 1),
+            fontSize: lineH,
+            lineHeight: lineH,
+            lineGap: lineGap,
+            scaleX: (metric[0] * sw) / lineH,
+            lines: lines,
+            wrap: true
+        };
+    };
+
+    /**
+     * 自动换行时可用的折行宽度（点），口径与后端 CompileElement 保持一致：
+     * 对齐元素按整行可用宽度（居右再让出 30 点安全边），自由拖动按「纸宽 - 左边距」的剩余宽度。
+     */
+    LabelPrintDesigner.prototype.textAvailWidth = function (el) {
+        var paper = this.paperDots().width;
+        var gap = parseInt(el.gap, 10) || 0;
+        if (gap < 0) {
+            gap = 0;
+        }
+        if (el.align === 'center') {
+            return paper;
+        }
+        if (el.align === 'right') {
+            return Math.max(1, paper - gap - 30);
+        }
+        if (el.align === 'left') {
+            return Math.max(1, paper - gap);
+        }
+        return Math.max(1, paper - (parseInt(el.x, 10) || 0));
     };
 
     /**
@@ -766,6 +848,8 @@
             el.w = 1;
             el.h = 1;
             el.r = 0;
+            el.wrap = 1;
+            el.maxw = 0;
         } else if (el.type === 'qr') {
             el.e = 'L';
             el.w = 5;
@@ -810,7 +894,7 @@
         var prevAlign = el.align || '';
         if ($input.attr('type') === 'checkbox') {
             el[prop] = $input.prop('checked') ? 1 : 0;
-        } else if (['x', 'y', 'font', 'w', 'h', 'r', 's', 'n', 'gap'].indexOf(prop) !== -1) {
+        } else if (['x', 'y', 'font', 'w', 'h', 'r', 's', 'n', 'gap', 'maxw', 'wrap'].indexOf(prop) !== -1) {
             el[prop] = parseInt(val, 10);
             if (isNaN(el[prop])) {
                 el[prop] = 0;
@@ -848,7 +932,7 @@
         if (el.x !== placedX || el.y !== placedY) {
             this.renderCanvas();
         }
-        if (prop === 'align') {
+        if (prop === 'align' || prop === 'wrap') {
             this.renderSetting();
         } else {
             var showX = (el.align === 'left' || el.align === 'right') ? 0 : el.x;
@@ -973,6 +1057,9 @@
                 cls += el.type === 'qr' ? ' is-qr' : ' is-barcode';
             } else if (textBox) {
                 cls += ' is-text';
+                if (textBox.wrap) {
+                    cls += ' is-wrap';
+                }
             }
             var rotStyle = 'width:' + this.toPx(contentW) + 'px;height:' + this.toPx(contentH) + 'px;transform:translate(-50%,-50%) rotate(' + rot + 'deg);';
             html += '<div class="' + cls + '" data-index="' + i + '" style="' + style + '">';
@@ -985,7 +1072,17 @@
                     html += '<span class="media-text" style="height:' + this.toPx(box.text) + 'px;line-height:' + this.toPx(box.text) + 'px;font-size:' + this.toPx(12) + 'px;">' + this.escape(this.mediaText(el)) + '</span>';
                 }
             } else if (textBox) {
-                html += '<span class="text-face" style="font-size:' + this.toPx(textBox.fontSize) + 'px;line-height:' + this.toPx(textBox.fontSize) + 'px;transform:scaleX(' + textBox.scaleX + ');">' + this.escape(this.previewText(el)) + '</span>';
+                var faceInner = this.escape(this.previewText(el));
+                if (textBox.wrap && textBox.lines && textBox.lines.length) {
+                    faceInner = '';
+                    // 每行独占一行，除最后一行外，按行距留出 1mm 空隙（与后端逐行 y 步进一致）
+                    var lineGapPx = this.toPx(textBox.lineGap || 0);
+                    for (var li = 0; li < textBox.lines.length; li++) {
+                        var lineStyle = (li < textBox.lines.length - 1 && lineGapPx > 0) ? ' style="margin-bottom:' + lineGapPx + 'px;"' : '';
+                        faceInner += '<span class="text-line"' + lineStyle + '>' + this.escape(textBox.lines[li].text) + '</span>';
+                    }
+                }
+                html += '<span class="text-face" style="font-size:' + this.toPx(textBox.fontSize) + 'px;line-height:' + this.toPx(textBox.lineHeight || textBox.fontSize) + 'px;transform:scaleX(' + textBox.scaleX + ');">' + faceInner + '</span>';
             } else {
                 html += this.escape(this.previewText(el));
             }
@@ -1034,6 +1131,10 @@
             ]);
             html += this.numProp('w', lang.prop_w || '宽倍率', el.w || 1, 1, 10);
             html += this.numProp('h', lang.prop_h || '高倍率', el.h || 1, 1, 10);
+            html += this.selectProp('wrap', lang.prop_wrap || '自动换行', parseInt(el.wrap, 10) === 0 ? 0 : 1, [[0, lang.wrap_no || '否'], [1, lang.wrap_yes || '是']]);
+            if (parseInt(el.wrap, 10) !== 0) {
+                html += this.numProp('maxw', lang.prop_wrap_width || '折行宽度(点)', parseInt(el.maxw, 10) || this.textAvailWidth(el), 1, 9999);
+            }
             html += this.selectProp('r', lang.prop_r || '旋转角度', el.r || 0, [[0, '0°'], [90, '90°'], [180, '180°'], [270, '270°']]);
         } else if (el.type === 'qr') {
             if (!el.field) {
@@ -1089,6 +1190,8 @@
             el.w = 1;
             el.h = 1;
             el.r = 0;
+            el.wrap = parseInt(el.wrap, 10) === 0 ? 0 : 1;
+            el.maxw = parseInt(el.maxw, 10) || 0;
         } else if (type === 'qr') {
             el.e = 'L';
             el.w = 5;
@@ -1116,6 +1219,9 @@
         }
         if (el.type === 'text' && (prop === 'w' || prop === 'h')) {
             return { min: 1, max: 10 };
+        }
+        if (el.type === 'text' && prop === 'maxw') {
+            return { min: 1, max: 9999 };
         }
         if (el.type === 'qr' && prop === 'w') {
             return { min: 1, max: 10 };

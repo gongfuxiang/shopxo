@@ -378,17 +378,24 @@ class AttachmentCategoryService
             return DataReturn($ret, -1);
         }
 
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'AttachmentCategory');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+
         // 捕获异常
         try {
             // 数据更新
-            if(!Db::name('AttachmentCategory')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+            if(!Db::name('AttachmentCategory')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
             {
                 throw new \Exception(MyLang('operate_fail'));
             }
 
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 

@@ -1,21 +1,30 @@
-<!-- 侧边栏 - 模块配置 - 图文 -->
-<div id="offcanvas-module-config-images-magic-cube" class="am-offcanvas module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images-mini.png')}}">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<!-- 侧边栏 - 模块配置 - 图片魔方 -->
+<div id="offcanvas-module-config-images-magic-cube" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images.png')}}" data-block-tips="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_tips')}}" data-block-empty="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_empty')}}" data-delete-block="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_delete_block')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-images-magic-cube" request-type="sync" request-value="FormBackModuleConfigImagesMagicCube">
                 <!-- 展示模式 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_show_model_title')}}<span class="am-form-group-label-tips-must">*</span></div>
                     <div class="am-panel-bd">
                         {{:ModuleInclude('../../../module/view/layout/public/content/images_magic_cube_show_style')}}
+                        <div class="layout-magic-cube-preview-wrap am-margin-top-sm">
+                            <div class="layout-magic-cube-preview" data-density="4"></div>
+                            <p class="am-text-grey am-text-sm am-margin-top-xs layout-magic-cube-preview-tips">{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_tips')}}</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 内容 -->
+                <!-- 内容：当前选中块 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}<span class="am-form-group-label-tips-must">*</span></div>
                     <div class="am-panel-bd">
                         <div class="config-images-magic-cube-container"></div>
+                        <div class="config-images-magic-cube-editor"></div>
                         <p class="am-text-center am-padding-vertical-sm am-text-grey tips-msg">{{:MyLang('layout.view_show_model_not_choice_tips')}}</p>
                     </div>
                 </div>
@@ -24,21 +33,56 @@
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_style_setup')}}</div>
                     <div class="am-panel-bd">
-                        <!-- 圆角、元素样式 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius', [
-                            'key'   => '_item',
-                        ])}}
+                        <!-- 背景色 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
 
-                        <!-- 外边距、js取值使用 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/margin')}}
+                        <!-- 整体圆角（作用在魔方外层容器） -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
 
-                        <!-- 鼠标悬停图片放大 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/mouse_hover')}}
+                        <!-- 边线类型 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_style_4')}}
+
+                        <!-- 边线大小 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color_4')}}
+
+                        <!-- 外边距 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/margin_4')}}
+
+                        <!-- 内边距 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/padding_4')}}
+
+                        <!-- 块间距（图片之间 gap，勿与外边距 style_margin_* 混用） -->
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label am-color-grey">{{:MyLang('layout.view_offcanvas_module_images_magic_cube_gap')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_gap')}}" name="magic_cube_gap" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_gap_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                            </div>
+                        </div>
                     </div>
                 </div>
 
+                <!-- 图片样式：单图圆角/宽高/铺满等（作用在每张图片） -->
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_style_images')}}</div>
+                    <div class="am-panel-bd">
+                        {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', [
+                            'key'   => '_media_fixed',
+                        ])}}
+                    </div>
+                </div>
+
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade,up,down,left,right,zoomin',
+                    'hover' => 'zoom,float,shine',
+                    'loop'  => 'breath',
+                    'enter_scope' => 'module,item,image',
+                    'hover_scope' => 'image,item,module',
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>

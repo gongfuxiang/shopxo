@@ -11,6 +11,8 @@
 namespace app\api\form;
 
 use app\service\AttachmentCategoryService;
+use app\service\AdminService;
+use app\service\UserService;
 
 /**
  * AttachmentApi附件动态表格
@@ -41,6 +43,22 @@ class AttachmentApiList
         // 附件分类
         $res = AttachmentCategoryService::AttachmentCategoryList(['field'=>'id,name']);
         $this->category_list = empty($res) ? [] : array_column($res, 'name', 'id');
+
+        // 后台管理员：不限上传人，可读全部
+        // 前台用户（含多商户）：仅自己上传；多商户另有分类钩子再收窄
+        $admin = AdminService::LoginInfo();
+        if(empty($admin))
+        {
+            $user = UserService::LoginUserInfo();
+            if(!empty($user['id']))
+            {
+                $this->condition_base[] = ['upload_source', '=', 1];
+                $this->condition_base[] = ['upload_user_id', '=', intval($user['id'])];
+            } else {
+                // 未登录不返回任何附件
+                $this->condition_base[] = ['id', '<', 0];
+            }
+        }
     }
 
     /**

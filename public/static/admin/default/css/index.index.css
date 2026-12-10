@@ -210,6 +210,12 @@ html body .child-menu-list .admin-sidebar-sub li {
     .must-menu-list {
         width: 8rem;
     }
+    /* 选中条在底板后面，底板保持透明才能看见主题色 */
+    html body .must-menu-list .am-offcanvas-bar,
+    html body .must-menu-list .admin-offcanvas-bar {
+        background: transparent !important;
+        background-color: transparent !important;
+    }
     .must-menu-list:not(.zh, .cht) li a  {
         padding-left: 0.6rem;
     }

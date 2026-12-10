@@ -8565,7 +8565,8 @@ img.am-thumbnail,
 }
 .am-dropdown-content:before,
 .am-dropdown-content:after {
-  left: 10px;
+  left: var(--am-dropdown-arrow-left, 10px);
+  right: auto;
   top: -8px;
   pointer-events: none;
 }
@@ -8602,6 +8603,11 @@ img.am-thumbnail,
 .am-dropdown-flip .am-dropdown-content:after {
   left: auto;
   right: 10px;
+}
+.am-dropdown-flip .am-dropdown-content.am-dropdown-arrow-ready:before,
+.am-dropdown-flip .am-dropdown-content.am-dropdown-arrow-ready:after {
+  left: var(--am-dropdown-arrow-left);
+  right: auto;
 }
 ul.am-dropdown-content {
   list-style: none;

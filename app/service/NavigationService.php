@@ -262,7 +262,7 @@ class NavigationService
         // 基础参数
         $field = '*';
         $where = empty($params['where']) ? [] : $params['where'];
-        $order_by = empty($params['order_by']) ? 'sort asc,id asc' : $params['order_by'];
+        $order_by = empty($params['order_by']) ? 'sort asc,id asc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Navigation', 'sort asc,id asc');
 
         // 获取数据
         $where1 = $where;
@@ -663,7 +663,13 @@ class NavigationService
         }
 
         // 数据更新
-        if(Db::name('Navigation')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'Navigation');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('Navigation')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
             // 清除缓存
             MyCache(SystemService::CacheKey('shopxo.cache_common_home_nav_header_key'), null);

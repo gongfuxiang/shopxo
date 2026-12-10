@@ -326,7 +326,6 @@ class PayecoQuick
         curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 10);
         curl_setopt($curl, CURLOPT_TIMEOUT, $second);
         $reponse = curl_exec($curl);
-        curl_close($curl); 
         
         // 返回处理
         if(!empty($reponse))

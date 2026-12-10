@@ -5629,6 +5629,9 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  this.active = this.$element.hasClass('am-active') ? true : false;
 	  this.animating = null;
+	  // 页面写死的 flip 保留，框架自动加的 close 时可清
+	  this.flipFixed = this.$element.hasClass('am-dropdown-flip');
+	  this._dropdownMinWidthForced = false;
 
 	  this.events();
 	};
@@ -5726,6 +5729,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    this.active = false;
 	    this.animating = 0;
 	    this.$toggle.blur();
+	    this.clearDropdownPosition();
 	  }, this);
 
 	  if (animation) {
@@ -5750,16 +5754,146 @@ return /******/ (function(modules) { // webpackBootstrap
 	  this.$toggle.prop('disabled', true);
 	},
 
+	Dropdown.prototype.getDropdownAnchor = function() {
+	  if (this.$toggle && this.$toggle.length) {
+	    return this.$toggle;
+	  }
+	  var $btn = this.$element.children('button, a, .am-btn, .tool-btn').first();
+	  return $btn.length ? $btn : this.$element;
+	};
+
+	Dropdown.prototype.clearDropdownPosition = function() {
+	  var $dropdown = this.$dropdown;
+	  if (!$dropdown || !$dropdown.length) {
+	    return;
+	  }
+	  $dropdown.css({
+	    'max-width': '',
+	    'left': '',
+	    'right': ''
+	  }).removeClass('am-dropdown-arrow-ready');
+	  if (this._dropdownMinWidthForced) {
+	    $dropdown.css('min-width', '');
+	    this._dropdownMinWidthForced = false;
+	  }
+	  if ($dropdown[0] && $dropdown[0].style) {
+	    $dropdown[0].style.removeProperty('--am-dropdown-arrow-left');
+	  }
+	  if (!this.flipFixed) {
+	    this.$element.removeClass('am-dropdown-flip');
+	  }
+	};
+
+	// flip 之后若仍超出视口，再微调 left/right（不替代 flip）
+	Dropdown.prototype.fitDropdownInViewport = function() {
+	  var $dropdown = this.$dropdown;
+	  var $element = this.$element;
+	  if (!$dropdown.length || !$dropdown[0].getBoundingClientRect) {
+	    return;
+	  }
+	  var pad = 12;
+	  var winW = $(window).width();
+	  var rect = $dropdown[0].getBoundingClientRect();
+	  var shift = 0;
+	  if (rect.right > winW - pad) {
+	    shift -= (rect.right - (winW - pad));
+	  }
+	  if (rect.left + shift < pad) {
+	    shift += (pad - (rect.left + shift));
+	  }
+	  if (!shift) {
+	    return;
+	  }
+	  if ($element.hasClass('am-dropdown-flip')) {
+	    // flip 以 right 定位，right 减小 = 面板右移
+	    var curRight = parseFloat($dropdown.css('right')) || 0;
+	    $dropdown.css({
+	      'left': 'auto',
+	      'right': (curRight - shift) + 'px'
+	    });
+	  } else {
+	    var curLeft = parseFloat($dropdown.css('left')) || 0;
+	    $dropdown.css({
+	      'right': 'auto',
+	      'left': (curLeft + shift) + 'px'
+	    });
+	  }
+	};
+
+	Dropdown.prototype.updateDropdownArrow = function() {
+	  var $dropdown = this.$dropdown;
+	  var $anchor = this.getDropdownAnchor();
+	  if (!$dropdown.length || !$anchor.length || !$dropdown[0].getBoundingClientRect) {
+	    return;
+	  }
+	  var panel = $dropdown[0];
+	  var panelRect = panel.getBoundingClientRect();
+	  var toggleRect = $anchor[0].getBoundingClientRect();
+	  if (!panelRect.width) {
+	    return;
+	  }
+	  // left 是三角左边，不是尖角。圆角会把贴边的箭头和面板分开，整支箭头要落在直边上
+	  var arrowHalf = 8;
+	  try {
+	    var arrowStyle = window.getComputedStyle(panel, ':before');
+	    var half = parseFloat(arrowStyle.borderLeftWidth) || parseFloat(arrowStyle.borderRightWidth);
+	    if (half) {
+	      arrowHalf = half;
+	    }
+	  } catch (err) {}
+	  var arrowWidth = arrowHalf * 2;
+	  var boxStyle = window.getComputedStyle(panel);
+	  var isUp = this.$element.hasClass('am-dropdown-up');
+	  var radiusLeft = parseFloat(isUp ? boxStyle.borderBottomLeftRadius : boxStyle.borderTopLeftRadius) || 0;
+	  var radiusRight = parseFloat(isUp ? boxStyle.borderBottomRightRadius : boxStyle.borderTopRightRadius) || 0;
+	  var center = toggleRect.left + toggleRect.width / 2;
+	  var arrowLeft = center - panelRect.left - arrowHalf;
+	  var min = radiusLeft;
+	  var max = panelRect.width - radiusRight - arrowWidth;
+	  if (max < min) {
+	    arrowLeft = Math.max(0, (panelRect.width - arrowWidth) / 2);
+	  } else {
+	    arrowLeft = Math.max(min, Math.min(max, arrowLeft));
+	  }
+	  $dropdown[0].style.setProperty('--am-dropdown-arrow-left', arrowLeft + 'px');
+	  $dropdown.addClass('am-dropdown-arrow-ready');
+	};
+
 	Dropdown.prototype.checkDimensions = function(e) {
 	  if (!this.$dropdown.length) {
 	    return;
 	  }
 
 	  var $dropdown = this.$dropdown;
-	  
+	  var $element = this.$element;
+	  var pad = 12;
+	  var winWidth = $(window).width();
+	  var maxW = Math.max(0, winWidth - pad * 2);
+
 	  // @see #873
 	  if (e && e.offset) {
 	    $dropdown.offset(e.offset);
+	  }
+
+	  if (this.$justify) {
+	    // jQuery.fn.width() is really...
+	    $dropdown.css({'min-width': this.$justify.css('width')});
+	  }
+
+	  // 内容最大不超过视口，避免手机裁切
+	  $dropdown.css('max-width', maxW + 'px');
+	  var computedMin = 0;
+	  try {
+	    computedMin = parseFloat(window.getComputedStyle($dropdown[0]).minWidth) || 0;
+	  } catch (err) {}
+	  if (computedMin > maxW) {
+	    $dropdown.css('min-width', maxW + 'px');
+	    this._dropdownMinWidthForced = true;
+	  }
+
+	  // 左右优先原有 flip：右边不够才 flip；写死 flip 的不动
+	  if (!this.flipFixed) {
+	    $element.removeClass('am-dropdown-flip');
 	  }
 
 	  var offset = $dropdown.offset();
@@ -5768,13 +5902,19 @@ return /******/ (function(modules) { // webpackBootstrap
 	  var boundaryOffset = $.isWindow(this.boundary) && this.$boundary.offset() ?
 	    this.$boundary.offset().left : 0;
 
-	  if (this.$justify) {
-	    // jQuery.fn.width() is really...
-	    $dropdown.css({'min-width': this.$justify.css('width')});
+	  if (!this.flipFixed && (width + (offset.left - boundaryOffset)) > boundaryWidth) {
+	    $element.addClass('am-dropdown-flip');
 	  }
 
-	  if ((width + (offset.left - boundaryOffset)) > boundaryWidth) {
-	    this.$element.addClass('am-dropdown-flip');
+	  // 优先 flip 后，若仍裁切再微调；箭头对准触发位置
+	  var self = this;
+	  this.fitDropdownInViewport();
+	  this.updateDropdownArrow();
+	  if (window.requestAnimationFrame) {
+	    window.requestAnimationFrame(function () {
+	      self.fitDropdownInViewport();
+	      self.updateDropdownArrow();
+	    });
 	  }
 	};
 
@@ -14524,7 +14664,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	        _this.checkPosition();
 	      });
 	    }, 50)).
-	    on('load.sticky.amui', $.proxy(this.checkPosition, this));
+	    on('load.sticky.amui pageshow.sticky.amui',
+	    UI.utils.debounce($.proxy(this.checkPosition, this), 10));
 
 	  // the `.offset()` is diff between jQuery & Zepto.js
 	  // jQuery: return `top` and `left`
@@ -14532,6 +14673,13 @@ return /******/ (function(modules) { // webpackBootstrap
 	  this.offset = this.$element.offset();
 
 	  this.init();
+
+	  // 默认在 window.load 之后才自动 sticky()，此时 load 事件已错过，仅绑 load.sticky 不会执行 check；
+	  // 刷新后浏览器还可能稍后恢复滚动位置。初始化后立即 + 延迟校正，避免中间滚动时吸顶条“消失”。
+	  this.checkPosition();
+	  setTimeout($.proxy(this.checkPosition, this), 0);
+	  setTimeout($.proxy(this.checkPosition, this), 200);
+	  setTimeout($.proxy(this.checkPosition, this), 500);
 	};
 
 	Sticky.DEFAULTS = {

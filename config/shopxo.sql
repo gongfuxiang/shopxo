@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- 主机： localhost
--- 生成日期： 2026-10-30 21:34:48
+-- 生成日期： 2026-12-10 16:51:36
 -- 服务器版本： 8.0.46
 -- PHP 版本： 7.4.33
 
@@ -921,7 +921,7 @@ INSERT INTO `sxo_config` (`id`, `value`, `name`, `describe`, `error_tips`, `type
 (63, '<p>用户注册，你的验证码是&nbsp;&nbsp;#code#</p>', '用户注册-邮件模板', '验证码变量标识符 [ #code# ]', '', 'home', 'home_email_user_reg_template', 1614775674),
 (64, '<p>密码找回，你的验证码是&nbsp;&nbsp;#code#</p>', '密码找回-邮件模板', '验证码变量标识符 [ #code# ]', '', 'home', 'home_email_user_forget_pwd_template', 1614775674),
 (65, '<p style=\"white-space: normal;\">邮箱绑定，你的验证码是&nbsp;&nbsp;#code#</p>', '邮箱绑定-邮件模板', '验证码变量标识符 [ #code# ]', '', 'home', 'home_email_user_email_binding_template', 1614775674),
-(66, '20261103', 'css/js版本标记', '用于css/js浏览器缓存版本识别', '', 'home', 'home_static_cache_version', 1761464318),
+(66, '20261211', 'css/js版本标记', '用于css/js浏览器缓存版本识别', '', 'home', 'home_static_cache_version', 1761464318),
 (67, '', '手机号码绑定-短信模板ID', '验证码code', '请填写手机号码绑定短信模板内容', 'home', 'home_sms_user_mobile_binding_template', 1693127455),
 (68, '连衣裙,帐篷,iphone,包包', '搜索关键字', '搜索框下热门关键字（输入回车）', '请填写关键字', 'home', 'home_search_keywords', 1691986290),
 (69, '2', '搜索关键字类型', '自定义需要配置以下关键字', '请选择关键字类型', 'home', 'home_search_keywords_type', 1691986290),
@@ -1251,6 +1251,7 @@ CREATE TABLE IF NOT EXISTS `sxo_design` (
   `seo_title` char(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT 'SEO标题',
   `seo_keywords` char(130) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT 'SEO关键字',
   `seo_desc` char(230) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT 'SEO描述',
+  `share_images` char(255) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '分享图片',
   `add_time` int UNSIGNED NOT NULL DEFAULT '0' COMMENT '添加时间',
   `upd_time` int UNSIGNED NOT NULL DEFAULT '0' COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -1337,7 +1338,7 @@ CREATE TABLE IF NOT EXISTS `sxo_error_log` (
   KEY `ip` (`ip`) USING BTREE,
   KEY `tsc` (`tsc`) USING BTREE,
   KEY `add_time` (`add_time`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='错误日志';
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='错误日志';
 
 --
 -- 转存表中的数据 `sxo_error_log`
@@ -1352,7 +1353,8 @@ INSERT INTO `sxo_error_log` (`id`, `message`, `file`, `line`, `code`, `ip`, `uri
 (6, 'SQLSTATE[42S02]: Base table or view not found: 1146 Table \'shopxo_online.sxo_plugins_erp_merchant\' doesn\'t exist', '/Applications/EServer/www/project/shopxo-dev/vendor/topthink/think-orm/src/db/PDOConnection.php', 836, '10501', '127.0.0.1', '/admin.php?s=orderremind-notice-order.html', '{\"pluginsname\":\"orderremind\",\"pluginscontrol\":\"notice\",\"pluginsaction\":\"order\"}', '23.05MB', 0.449149, 1790086551),
 (7, 'SQLSTATE[42S02]: Base table or view not found: 1146 Table \'shopxo_online.sxo_slider\' doesn\'t exist', '/Applications/EServer/www/project/shopxo-dev/vendor/topthink/think-orm/src/db/PDOConnection.php', 836, '10501', '127.0.0.1', '/', '', '10.48MB', 0.258979, 1790086557),
 (8, 'SQLSTATE[42S02]: Base table or view not found: 1146 Table \'shopxo_online.sxo_slider\' doesn\'t exist', '/Applications/EServer/www/project/shopxo-dev/vendor/topthink/think-orm/src/db/PDOConnection.php', 836, '10501', '127.0.0.1', '/', '', '10.50MB', 0.106926, 1790086560),
-(9, 'SQLSTATE[42S02]: Base table or view not found: 1146 Table \'shopxo_online.sxo_slider\' doesn\'t exist', '/Applications/EServer/www/project/shopxo-dev/vendor/topthink/think-orm/src/db/PDOConnection.php', 836, '10501', '127.0.0.1', '/', '', '10.50MB', 0.108250, 1790086561);
+(9, 'SQLSTATE[42S02]: Base table or view not found: 1146 Table \'shopxo_online.sxo_slider\' doesn\'t exist', '/Applications/EServer/www/project/shopxo-dev/vendor/topthink/think-orm/src/db/PDOConnection.php', 836, '10501', '127.0.0.1', '/', '', '10.50MB', 0.108250, 1790086561),
+(10, 'SQLSTATE[42S02]: Base table or view not found: 1146 Table \'shopxo_online.sxo_plugins_erp_merchant\' doesn\'t exist\n[SQL]\nSHOW FULL COLUMNS FROM `sxo_plugins_erp_merchant`\n[APP]\nplugins/erp/service/MerchantService.php:740 think\\db\\BaseQuery->where\nplugins/erp/service/MerchantService.php:771 app\\plugins\\erp\\service\\MerchantService::MerchantInfo\nplugins/erp/Hook.php:86 app\\plugins\\erp\\service\\MerchantService::UserMerchantInfo\ncommon.php:998 event\nservice/SystemService.php:49 MyEventTrigger\nadmin/controller/Common.php:114 app\\service\\SystemService::SystemBegin\nadmin/controller/Base.php:34 app\\admin\\controller\\Common->__construct', 'D:/project/shopxo-dev/app/plugins/erp/service/MerchantService.php', 740, '10501', '127.0.0.1', '/admin.php?s=cache/index.html', '{\"__error_sql__\":\"SHOW FULL COLUMNS FROM `sxo_plugins_erp_merchant`\",\"__error_app_trace__\":[\"plugins\\/erp\\/service\\/MerchantService.php:740 think\\\\db\\\\BaseQuery->where\",\"plugins\\/erp\\/service\\/MerchantService.php:771 app\\\\plugins\\\\erp\\\\service\\\\MerchantService::MerchantInfo\",\"plugins\\/erp\\/Hook.php:86 app\\\\plugins\\\\erp\\\\service\\\\MerchantService::UserMerchantInfo\",\"common.php:998 event\",\"service\\/SystemService.php:49 MyEventTrigger\",\"admin\\/controller\\/Common.php:114 app\\\\service\\\\SystemService::SystemBegin\",\"admin\\/controller\\/Base.php:34 app\\\\admin\\\\controller\\\\Common->__construct\"]}', '1.75MB', 0.663814, 1796892546);
 
 -- --------------------------------------------------------
 
@@ -3734,7 +3736,7 @@ CREATE TABLE IF NOT EXISTS `sxo_power` (
   `add_time` int UNSIGNED NOT NULL DEFAULT '0' COMMENT '添加时间',
   `upd_time` int UNSIGNED NOT NULL DEFAULT '0' COMMENT '更新时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=655 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='权限' ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=656 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='权限' ROW_FORMAT=DYNAMIC;
 
 --
 -- 转存表中的数据 `sxo_power`
@@ -4116,7 +4118,8 @@ INSERT INTO `sxo_power` (`id`, `pid`, `name`, `control`, `action`, `url`, `sort`
 (651, 648, '搜索记录删除', 'SearchHistory', 'Delete', '', 2, 0, '', 1661314473, 0),
 (652, 259, '支付方式下载', 'Payment', 'Download', '', 8, 0, '', 1748400000, 0),
 (653, 259, '支付方式上传页面', 'Payment', 'StoreUploadInfo', '', 9, 0, '', 1748400000, 0),
-(654, 259, '支付方式上传商店', 'Payment', 'StoreUpload', '', 10, 0, '', 1748400000, 0);
+(654, 259, '支付方式上传商店', 'Payment', 'StoreUpload', '', 10, 0, '', 1748400000, 0),
+(655, 477, '页面设计预览', 'Design', 'Preview', '', 9, 0, '', 1748400000, 0);
 
 -- --------------------------------------------------------
 

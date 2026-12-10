@@ -1,24 +1,29 @@
 <!-- 侧边栏 - 模块配置 - 图片 -->
-<div id="offcanvas-module-config-images" class="am-offcanvas module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images-mini.png')}}">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-images" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images.png')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-images" request-type="sync" request-value="FormBackModuleConfigImages">
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}</div>
                     <div class="am-panel-bd">
                         <div class="am-form-group am-form-file am-form-group-refreshing">
                             <label class="am-block">{{:MyLang('layout.view_offcanvas_module_images')}}<span class="am-form-group-label-tips-must">*</span></label>
-                            <ul class="plug-file-upload-view am-cf module-images-type-images-view" data-form-name="content_images" data-max-number="1" data-delete="0" data-dialog-type="images">
-                                <li>
-                                    <input type="text" name="content_images" data-validation-message="{{:MyLang('form_upload_images_message')}}" value="" required />
-                                    <img src="{{:StaticAttachmentUrl('default-images-mini.png')}}" />
-                                </li>
-                            </ul>
-                            <div class="plug-file-upload-submit" data-view-tag="ul.module-images-type-images-view">+ {{:MyLang('form_upload_images_title')}}</div>
+                            <div class="am-form-file-upload-container">
+                                <ul class="plug-file-upload-view am-cf module-images-type-images-view" data-form-name="content_images" data-max-number="1" data-delete="1" data-dialog-type="images" data-is-eye="1">
+                                    <li class="plug-file-upload-submit" data-view-tag="ul.module-images-type-images-view">
+                                        <input type="text" name="content_images" data-validation-message="{{:MyLang('form_upload_images_message')}}" value="" required />
+                                        <i class="iconfont icon-add"></i>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                         <div class="am-form-group am-form-group-refreshing">
                             <label>{{:MyLang('layout.view_module_title_url')}}</label>
-                            <div class="form-view-choice-container am-margin-top-xs">
+                            <div class="form-view-choice-container">
                                 <input type="hidden" name="content_to_type" value="" />
                                 <input type="hidden" name="content_to_name" value="" />
                                 <input type="hidden" name="content_to_value" value="" />
@@ -36,6 +41,7 @@
                     <div class="am-panel-bd">
                         <!-- 背景色 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
 
                         <!-- 圆角 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
@@ -62,16 +68,22 @@
                         {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', [
                             'key'   => '_media_fixed',
                         ])}}
-
-                        <!-- 鼠标悬停图片放大 -->
-                        {{:ModuleInclude('../../../module/view/layout/public/style/mouse_hover')}}
                     </div>
                 </div>
 
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade,up,down,left,right,zoomin,zoomout,flip,bounce',
+                    'hover' => 'zoom,zoomout,float,press,shake,rotate,flip,tilt,shine',
+                    'loop'  => 'breath,shine',
+                    'enter_scope' => 'module,image',
+                    'hover_scope' => 'image,module',
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>
     </div>
 </div>
+
