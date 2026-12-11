@@ -565,7 +565,6 @@ class PayPal
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         $output = curl_exec($ch);
-        curl_close($ch);
         return $output;
     }
 
@@ -625,7 +624,6 @@ class PayPal
         //返回结果
         if($result)
         {
-            curl_close($ch);
             $result = json_decode($result, true);
             if(empty($result))
             {
@@ -642,7 +640,6 @@ class PayPal
             return DataReturn('success', 0, $result);
         } else { 
             $error = curl_errno($ch);
-            curl_close($ch);
             return DataReturn('curl出错，错误码:'.$error, -1);
         }
     }

@@ -770,7 +770,7 @@ class OrderService
             Db::rollback();
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
         return DataReturn(MyLang('common_service.order.order_submit_await_confirm_tips'), -8888);
     }
@@ -1100,7 +1100,7 @@ class OrderService
             return DataReturn(MyLang('pay_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -1340,8 +1340,8 @@ class OrderService
     public static function OrderList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : $params['order_by'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Order');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Order');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -2941,7 +2941,7 @@ class OrderService
             }
             return $ret;
         } catch(\Exception $e) {
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -3441,7 +3441,7 @@ class OrderService
             return DataReturn(MyLang('confirm_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -3549,7 +3549,7 @@ class OrderService
             return DataReturn(MyLang('delete_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 

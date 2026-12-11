@@ -24,6 +24,7 @@ use app\service\BrandService;
 use app\service\LinkService;
 use app\service\LayoutService;
 use app\service\ThemeAdminService;
+use app\service\ResourcesService;
 
 /**
  * 首页
@@ -122,12 +123,18 @@ class Index extends Common
                 // 静态数据
                 $assign['border_style_type_list'] = LayoutModule::ConstData('border_style_type_list');
                 $assign['goods_view_list_show_style'] = LayoutModule::ConstData('goods_view_list_show_style');
+                $assign['article_view_list_show_style'] = LayoutModule::ConstData('article_view_list_show_style');
                 $assign['many_images_view_list_show_style'] = LayoutModule::ConstData('many_images_view_list_show_style');
                 $assign['images_text_view_list_show_style'] = LayoutModule::ConstData('images_text_view_list_show_style');
                 $assign['images_magic_cube_view_list_show_style'] = LayoutModule::ConstData('images_magic_cube_view_list_show_style');
 
+                // 文章分类
+                $article_category = \app\service\ArticleCategoryService::ArticleCategoryList();
+                $assign['layout_article_category'] = empty($article_category['data']) ? [] : $article_category['data'];
+
                 // 首页商品排序规则
                 $assign['common_goods_order_by_type_list'] = MyConst('common_goods_order_by_type_list');
+                $assign['common_article_order_by_type_list'] = MyConst('common_article_order_by_type_list');
                 $assign['common_data_order_by_rule_list'] = MyConst('common_data_order_by_rule_list');
 
                 // 浏览器名称
@@ -139,6 +146,9 @@ class Index extends Common
                 // 加载布局样式+管理
                 $assign['is_load_layout'] = 1;
                 $assign['is_load_layout_admin'] = 1;
+
+                // 图标选择（后端读取 iconfont.json）
+                $assign['layout_iconfont_data'] = ResourcesService::IconfontData();
             } else {
                 // 数据模式
                 if($floor_data_type == 2)

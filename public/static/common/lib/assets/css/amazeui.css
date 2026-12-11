@@ -7594,7 +7594,8 @@ img.am-thumbnail,
 }
 .am-dropdown-content:before,
 .am-dropdown-content:after {
-  left: 1rem;
+  left: var(--am-dropdown-arrow-left, 1rem);
+  right: auto;
   top: -0.8rem;
   pointer-events: none;
 }
@@ -7631,6 +7632,11 @@ img.am-thumbnail,
 .am-dropdown-flip .am-dropdown-content:after {
   left: auto;
   right: 1rem;
+}
+.am-dropdown-flip .am-dropdown-content.am-dropdown-arrow-ready:before,
+.am-dropdown-flip .am-dropdown-content.am-dropdown-arrow-ready:after {
+  left: var(--am-dropdown-arrow-left);
+  right: auto;
 }
 .am-dropdown-left .am-dropdown-content {
     right: 100%;

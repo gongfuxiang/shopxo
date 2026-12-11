@@ -106,6 +106,13 @@ $(function()
     // 提交订单
     $(document).on('click', 'form.nav-buy .buy-submit', function()
     {
+        // 存在失效商品（下架/删除/规格失效）禁止提交
+        if(parseInt($('form.nav-buy').data('exist-invalid-goods') || 0) == 1)
+        {
+            Prompt(lang_buy_invalid_goods_tips || '订单中存在失效商品，无法提交');
+            return false;
+        }
+
         // 0销售型, 1同城, 2自提点 校验地址
         var site_type = parseInt($('form.nav-buy').data('site-type') || 0);
         if(site_type <= 2)

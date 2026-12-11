@@ -1,0 +1,20 @@
+<!-- 图标选择（后端 ResourcesService::IconfontData 赋值） -->
+<div class="am-popup am-popup-md am-radius" id="modal-module-icon-select">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('layout.view_offcanvas_module_notice_title_icon_select')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-top-0">
+            <div class="layout-icon-select-filter am-padding-vertical-sm am-bg-white">
+                <input type="search" class="am-form-field am-radius layout-icon-select-filter-input" placeholder="{{:MyLang('layout.view_offcanvas_module_notice_title_icon_search')}}" autocomplete="off" />
+            </div>
+            <div class="layout-icon-select-list"></div>
+            <div class="layout-icon-select-empty am-hide">
+                {{:ModuleInclude('public/not_data')}}
+            </div>
+            <p class="layout-icon-select-loading am-text-center am-padding-lg am-hide">{{:MyLang('processing_tips')}}</p>
+        </div>
+    </div>
+</div>
+<script type="application/json" id="layout-iconfont-json">{{:json_encode(empty($layout_iconfont_data) ? ['prefix'=>'icon-', 'list'=>[]] : $layout_iconfont_data, JSON_UNESCAPED_UNICODE)}}</script>

@@ -74,30 +74,20 @@
                                 {{/case}}
                                 {{case many_images}}
                                     {{if !empty($form_table_data_list[$i][$t['view_key']]) and is_array($form_table_data_list[$i][$t['view_key']])}}
-                                        <div class="am-nbfc">
-                                            <ul data-am-widget="gallery" class="am-gallery am-avg-sm-5 am-avg-md-5 am-avg-lg-5 am-gallery-default am-padding-0" data-am-gallery="{pureview: true}">
-                                                {{foreach $form_table_data_list[$i][$t['view_key']] as $mik=>$miv}}
-                                                    {{if !empty($miv)}}
-                                                        {{if empty($t['view_data_key'])}}
-                                                            {{if !is_array($miv)}}
-                                                                <li class="am-padding-0">
-                                                                    <div class="am-gallery-item am-nbfc am-padding-right-xs am-padding-bottom-xs">
-                                                                        <img src="{{$miv}}" class="am-block am-radius" />
-                                                                    </div>
-                                                                </li>
-                                                            {{/if}}
-                                                        {{else /}}
-                                                            {{if is_array($miv) and !empty($miv[$t['view_data_key']])}}
-                                                                <li class="am-padding-0">
-                                                                    <div class="am-gallery-item am-nbfc am-padding-right-xs am-padding-bottom-xs">
-                                                                        <img src="{{$miv[$t['view_data_key']]}}" class="am-block am-radius" />
-                                                                    </div>
-                                                                </li>
-                                                            {{/if}}
+                                        <div class="form-table-many-images" data-view-switch="1" style="{{if !empty($t['images_height'])}}--form-many-images-height:{{$t.images_height}}px;{{/if}}">
+                                            {{foreach $form_table_data_list[$i][$t['view_key']] as $mik=>$miv}}
+                                                {{if !empty($miv)}}
+                                                    {{if empty($t['view_data_key'])}}
+                                                        {{if !is_array($miv)}}
+                                                            <img src="{{$miv}}" class="am-radius common-annex-view-event" data-type="images" data-value="{{$miv}}" data-is-download="1" />
+                                                        {{/if}}
+                                                    {{else /}}
+                                                        {{if is_array($miv) and !empty($miv[$t['view_data_key']])}}
+                                                            <img src="{{$miv[$t['view_data_key']]}}" class="am-radius common-annex-view-event" data-type="images" data-value="{{$miv[$t['view_data_key']]}}" data-is-download="1" />
                                                         {{/if}}
                                                     {{/if}}
-                                                {{/foreach}}
-                                            </ul>
+                                                {{/if}}
+                                            {{/foreach}}
                                         </div>
                                     {{/if}}
                                 {{/case}}
@@ -108,7 +98,7 @@
                                 {{/case}}
                                 {{case video}}
                                     {{if !empty($form_table_data_list[$i][$t['view_key']])}}
-                                        <video src="{{$form_table_data_list[$i][$t['view_key']]}}" class="am-img-thumbnail {{if !empty($t['video_shape'])}}am-{{$t.video_shape}}{{/if}} common-annex-view-event" data-type="video" data-is-download="1" data-value="{{$form_table_data_list[$i][$t['view_key']]}}" style="{{if !empty($t['video_width'])}}width:{{$t.video_width}}px;{{/if}}{{if !empty($t['video_height'])}}height:{{$t.video_height}}px;object-fit:fill;{{/if}}">your browser does not support the video tag</video>
+                                        <video src="{{$form_table_data_list[$i][$t['view_key']]}}" class="am-img-thumbnail {{if !empty($t['video_shape'])}}am-{{$t.video_shape}}{{/if}} common-annex-view-event" data-type="video" data-is-download="1" data-value="{{$form_table_data_list[$i][$t['view_key']]}}" style="{{if !empty($t['video_width'])}}width:{{$t.video_width}}px;{{/if}}height:{{if empty($t['video_height'])}}30{{else /}}{{$t.video_height}}{{/if}}px;object-fit:fill;">your browser does not support the video tag</video>
                                     {{/if}}
                                 {{/case}}
                                 {{case qrcode}}

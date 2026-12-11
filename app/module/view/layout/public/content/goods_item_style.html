@@ -1,0 +1,178 @@
+                <!-- 商品样式 -->
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_offcanvas_module_goods_style')}}</div>
+                    <div class="am-panel-bd">
+                        <!-- 标题行数：1行 / 2行（默认） -->
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_title_line')}}</label>
+                                <div class="layout-sides-radios">
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="goods_title_line" value="1" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_goods_title_line_1')}}
+                                    </label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="goods_title_line" value="2" data-am-ucheck checked /> {{:MyLang('layout.view_offcanvas_module_goods_title_line_2')}}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 标题 / 售价 / 原价：字号 + 颜色，留空沿用默认 -->
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_title')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="goods_title_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="layout-text-align-icons">
+                                    <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_left')}}">
+                                        <input type="radio" name="goods_title_align" value="left" checked />
+                                        <i class="iconfont icon-left"></i>
+                                    </label>
+                                    <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_center')}}">
+                                        <input type="radio" name="goods_title_align" value="center" />
+                                        <i class="iconfont icon-center"></i>
+                                    </label>
+                                    <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_right')}}">
+                                        <input type="radio" name="goods_title_align" value="right" />
+                                        <i class="iconfont icon-right"></i>
+                                    </label>
+                                </div>
+                                <label class="layout-price-bold" title="{{:MyLang('layout.view_offcanvas_module_goods_price_bold')}}">
+                                    <input type="checkbox" name="goods_title_bold" value="1" />
+                                    <span>B</span>
+                                </label>
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="goods_title_color" value="" />
+                                    <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='goods_title_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_price')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="goods_price_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <label class="layout-price-bold" title="{{:MyLang('layout.view_offcanvas_module_goods_price_bold')}}">
+                                    <input type="checkbox" name="goods_price_bold" value="1" />
+                                    <span>B</span>
+                                </label>
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="goods_price_color" value="" />
+                                    <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='goods_price_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_price_symbol')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="goods_price_symbol_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="goods_price_symbol_color" value="" />
+                                    <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='goods_price_symbol_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_original_price')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="goods_original_price_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="goods_original_price_color" value="" />
+                                    <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='goods_original_price_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_original_price_symbol')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="goods_original_price_symbol_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="goods_original_price_symbol_color" value="" />
+                                    <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='goods_original_price_symbol_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_original_price_margin')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="8" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_goods_original_price_margin')}}" name="goods_original_price_margin" min="0" max="100" value="8" class="am-form-field am-radius layout-slider-input" />
+                            </div>
+                        </div>
+
+                        <!-- 价格位置：居左/居中/居右（售价+原价） -->
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_price_align')}}</label>
+                                <div class="layout-text-align-icons">
+                                    <label class="layout-text-align-icon-item">
+                                        <input type="radio" name="goods_price_align" value="left" checked />
+                                        <i class="iconfont icon-left"></i>
+                                    </label>
+                                    <label class="layout-text-align-icon-item">
+                                        <input type="radio" name="goods_price_align" value="center" />
+                                        <i class="iconfont icon-center"></i>
+                                    </label>
+                                    <label class="layout-text-align-icon-item">
+                                        <input type="radio" name="goods_price_align" value="right" />
+                                        <i class="iconfont icon-right"></i>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 显示原价 -->
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_show_original_price')}}</label>
+                                <input name="goods_is_show_original_price" value="1" type="checkbox" data-off-text="{{:MyLang('no_title')}}" data-on-text="{{:MyLang('yes_title')}}" data-size="xs" data-on-color="success" data-off-color="default" data-handle-width="50" data-am-switch />
+                            </div>
+                        </div>
+
+                        <!-- 价格在标题上方（关=标题上价格下） -->
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_price_top')}}</label>
+                                <input name="goods_is_price_top" value="1" type="checkbox" data-off-text="{{:MyLang('no_title')}}" data-on-text="{{:MyLang('yes_title')}}" data-size="xs" data-on-color="success" data-off-color="default" data-handle-width="50" data-am-switch />
+                            </div>
+                        </div>
+
+                        <!-- 每项背景：单色或渐变，留空则不铺底色 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_color', [
+                            'key' => isset($module_data['key']) ? $module_data['key'] : '',
+                        ])}}
+
+                        <!-- 圆角 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius', [
+                            'key' => isset($module_data['key']) ? $module_data['key'] : '',
+                        ])}}
+
+                        <!-- 边线类型 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_style', [
+                            'key' => isset($module_data['key']) ? $module_data['key'] : '',
+                        ])}}
+
+                        <!-- 边线大小 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color', [
+                            'key' => isset($module_data['key']) ? $module_data['key'] : '',
+                        ])}}
+
+                        <!-- 外边距 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/margin_4', [
+                            'key' => isset($module_data['key']) ? $module_data['key'] : '',
+                        ])}}
+
+                        <!-- 内边距 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/padding_4', [
+                            'key' => isset($module_data['key']) ? $module_data['key'] : '',
+                        ])}}
+                    </div>
+                </div>

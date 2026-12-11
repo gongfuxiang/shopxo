@@ -159,12 +159,20 @@ dialog.actions = function(options) {
     html.push('<li class="am-modal-actions-header">' + options.title + '</li>');
   }
   options.items.forEach(function(item, index) {
-    html.push('<li class="am-padding-sm am-cursor-pointer" index="' + index + '">' + item.content + '</li>');
+    var item_index = (item.index === undefined || item.index === null) ? index : item.index;
+    var cls = 'am-padding-sm am-cursor-pointer';
+    if(item.selected) {
+      cls += ' am-active';
+    }
+    html.push('<li class="' + cls + '" index="' + item_index + '">' + item.content + '</li>');
   });
   html.push('</ul>');
   html.push('</div>');
   html.push('<div class="am-modal-actions-group">');
-  html.push('<button class="am-btn am-btn-primary am-btn-block am-radius" data-am-modal-close>'+options.cancelText+'</button>');
+  if(options.confirmText) {
+    html.push('<button type="button" class="am-btn am-btn-primary am-btn-block am-radius am-margin-bottom-sm" data-actions-confirm>'+options.confirmText+'</button>');
+  }
+  html.push('<button type="button" class="am-btn '+(options.confirmText ? 'am-btn-default' : 'am-btn-primary')+' am-btn-block am-radius" data-am-modal-close>'+options.cancelText+'</button>');
   html.push('</div>');
   html.push('</div>');
 
@@ -175,11 +183,27 @@ dialog.actions = function(options) {
     }, 1000);
   });
   if((options.onSelected || null) != null && typeof(options.onSelected) == 'function') {
-    $acions.find('.am-list>li').bind('click', function(e) {
-      if(!$(this).hasClass('am-modal-actions-header')) {
+    var $rows = $acions.find('.am-list>li').not('.am-modal-actions-header');
+    if(options.confirmText) {
+      $rows.on('click', function() {
+        $rows.removeClass('am-active');
+        $(this).addClass('am-active');
+      });
+      $acions.find('[data-actions-confirm]').on('click', function() {
+        var $cur = $rows.filter('.am-active');
+        if($cur.length == 0) {
+          if(typeof Prompt == 'function') {
+            Prompt(window['lang_before_choice_data_tips'] || '请先选择数据');
+          }
+          return false;
+        }
+        options.onSelected($cur.attr('index'), $cur, $acions);
+      });
+    } else {
+      $rows.on('click', function() {
         options.onSelected($(this).attr('index'), $(this), $acions);
-      }
-    });
+      });
+    }
   }
 };
 
@@ -217,12 +241,49 @@ dialog.popup = function(options) {
   {
     modal_config.closeViaDimmer = options.closeViaDimmer;
   }
-  var $popup = $(html.join('')).appendTo('body').modal(modal_config);
+  var $popup = $(html.join('')).appendTo('body');
+  // 自定义层级（高于已打开弹窗时使用，关闭后还原遮罩；用 important 覆盖业务侧 dimmer 类）
+  var z_index = parseInt(options.zIndex || options.z_index || 0, 10) || 0;
+  var $dimmer = $('.am-dimmer');
+  var prev_popup_z = null;
+  var prev_dimmer_z = null;
+  var apply_z_index = function () {
+    if (z_index <= 0) {
+      return;
+    }
+    $popup[0].style.setProperty('z-index', String(z_index), 'important');
+    if ($dimmer.length > 0) {
+      $dimmer[0].style.setProperty('z-index', String(z_index - 1), 'important');
+    }
+  };
+  if (z_index > 0) {
+    prev_popup_z = $popup[0].style.getPropertyValue('z-index');
+    if ($dimmer.length > 0) {
+      prev_dimmer_z = $dimmer[0].style.getPropertyValue('z-index');
+    }
+    apply_z_index();
+  }
+  $popup.modal(modal_config);
   $popup.on('opened.modal.amui', function() {
+    apply_z_index();
     options.onOpen();
   });
 
   $popup.on('closed.modal.amui', function() {
+    if (z_index > 0) {
+      if (prev_popup_z) {
+        $popup[0].style.setProperty('z-index', prev_popup_z);
+      } else {
+        $popup[0].style.removeProperty('z-index');
+      }
+      if ($dimmer.length > 0) {
+        if (prev_dimmer_z) {
+          $dimmer[0].style.setProperty('z-index', prev_dimmer_z, 'important');
+        } else {
+          $dimmer[0].style.removeProperty('z-index');
+        }
+      }
+    }
     options.onClose();
     var $this = $(this);
     setTimeout(function()

@@ -705,7 +705,6 @@ class Wechat
         curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
         curl_setopt($curl, CURLOPT_URL, $url);
         $res = curl_exec($curl);
-        curl_close($curl);
         return json_decode($res, true);
     }
 
@@ -731,7 +730,6 @@ class Wechat
         curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($data, JSON_UNESCAPED_UNICODE));
         curl_setopt($curl, CURLOPT_POST, true);
         $res = curl_exec($curl);
-        curl_close($curl);
         if($is_parsing === true)
         {
             return json_decode($res, true);

@@ -11,7 +11,22 @@
         uploadImage,
         onlineImage;
 
-    // 顶部附件分类改变监听事件 - 重新初始化上传组件
+    // 分类变了只改上传地址，不重建文件选择框
+    function applyUploaderCategory(uploader, actionName) {
+        if (!uploader) {
+            return;
+        }
+        var picked = editor.getChoiceCategoryPathTypeValue(document.querySelector('#choice-category-container select'));
+        var actionUrl = editor.getActionUrl(editor.getOpt(actionName));
+        if ((picked.path_type || null) != null) {
+            actionUrl = editor.actionUrlPathTypeReplace(actionUrl, picked.path_type);
+        }
+        uploader.option('server', actionUrl);
+        uploader.option('formData', {ajax: 'ajax', category_id: picked.category_id});
+        uploader.refresh();
+    }
+
+    // 顶部附件分类改变监听事件
     var selectElement = document.querySelector('#choice-category-container select');
     selectElement.addEventListener('change', function(event) {
         var id = '';
@@ -28,7 +43,11 @@
                 break;
 
             case 'upload' :
-                uploadImage = new UploadImage('queueList');
+                if (uploadImage && uploadImage.uploader) {
+                    applyUploaderCategory(uploadImage.uploader, 'imageActionName');
+                } else {
+                    uploadImage = new UploadImage('queueList');
+                }
                 break;
         }
     });
@@ -212,8 +231,12 @@
             // 左侧分类事件绑定
             leftCategoryEventInit();
 
-            // 重新初始化上传组件
-            uploadImage = new UploadImage('queueList');
+            // 分类回来只更新上传地址，不再新建选择框，避免第一次选中的文件被丢掉
+            if (uploadImage && uploadImage.uploader) {
+                applyUploaderCategory(uploadImage.uploader, 'imageActionName');
+            } else {
+                uploadImage = new UploadImage('queueList');
+            }
 
             // 扫码初始化
             scanQrcodeInit();
@@ -583,6 +606,9 @@
             });
 
             setState('pedding');
+            setTimeout(function () {
+                uploader.refresh();
+            }, 300);
 
             // 当有文件添加进来时执行，负责view的创建
             function addFile(file) {

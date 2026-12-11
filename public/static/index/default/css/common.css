@@ -520,7 +520,7 @@ ul.am-dropdown-content>li>a:focus {
         width: 18rem;
     }
 
-    .category-content .category {;
+    .category-content .category {
         border-top: none;
         background: #fff;
     }
@@ -3483,10 +3483,20 @@ header.am-topbar a {
  * 上传文件按钮
  */
 .am-upload-file .am-form-file .am-btn {
-    color: var(--color-main);
-    background: var(--color-main-light);
+    /* 需压过 html body .am-btn-default 的 !important（深色模式按钮文字色） */
+    color: var(--color-main, #2A94FF) !important;
+    background: var(--color-main-light, #E1F0FF) !important;
     border-radius: var(--border-radius-sm);
-    border: 0.1rem dashed var(--color-main);
+    border: 0.1rem dashed var(--color-main, #2A94FF) !important;
+}
+.am-upload-file .am-form-file .am-btn:hover,
+.am-upload-file .am-form-file .am-btn:focus {
+    color: var(--color-main, #2A94FF) !important;
+    background: var(--color-main-light, #E1F0FF) !important;
+    border-color: var(--color-main, #2A94FF) !important;
+}
+.am-upload-file .am-form-file .am-btn i {
+    color: inherit !important;
 }
 
 /**

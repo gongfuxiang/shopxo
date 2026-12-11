@@ -399,6 +399,9 @@
 {{if !empty($static_path_data['other_js'])}}
     <script type='text/javascript' src="{{$public_host}}static/{{$static_path_data.other_js}}?v={{$static_cache_version}}"></script>
 {{/if}}
+{{if isset($is_load_layout) and $is_load_layout eq 1}}
+    <script type='text/javascript' src="{{$public_host}}static/common/js/layout.js?v={{$static_cache_version}}"></script>
+{{/if}}
 {{if isset($is_load_layout_admin) and $is_load_layout_admin eq 1}}
     <script type='text/javascript' src="{{$public_host}}static/common/js/layout.admin.js?v={{$static_cache_version}}"></script>
 {{/if}}

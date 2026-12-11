@@ -81,7 +81,8 @@ class GoodsCategoryService
         {
             return null;
         }
-        $field = empty($params['field']) ? 'id,pid,icon,icon_active,realistic_images,name,vice_name,describe,bg_color,big_images,sort,is_home_recommended' : $params['field'];
+        $default_field = 'id,pid,icon,icon_active,realistic_images,name,vice_name,describe,bg_color,big_images,sort,is_home_recommended';
+        $field = empty($params['field']) ? $default_field : ResourcesService::DbFieldSafeHandle($params['field'], 'GoodsCategory', $default_field);
         $data = self::GoodsCategoryDataHandle([Db::name('GoodsCategory')->field($field)->where(['is_enable'=>1, 'id'=>intval($params['id'])])->find()]);
         I18nService::DataHandle($data, 'goods_category');
         return empty($data[0]) ? null : $data[0];
@@ -221,8 +222,10 @@ class GoodsCategoryService
         static $goods_category_list_data = [];
         if(!array_key_exists($key, $goods_category_list_data))
         {
-            $order_by = empty($params['order_by']) ? 'sort asc' : trim($params['order_by']);
-            $field = empty($params['field']) ? 'id,pid,icon,icon_active,realistic_images,name,vice_name,describe,bg_color,big_images,sort,is_home_recommended,seo_title,seo_keywords,seo_desc' : $params['field'];
+            $default_order_by = 'sort asc';
+            $default_field = 'id,pid,icon,icon_active,realistic_images,name,vice_name,describe,bg_color,big_images,sort,is_home_recommended,seo_title,seo_keywords,seo_desc';
+            $order_by = empty($params['order_by']) ? $default_order_by : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'GoodsCategory', $default_order_by);
+            $field = empty($params['field']) ? $default_field : ResourcesService::DbFieldSafeHandle($params['field'], 'GoodsCategory', $default_field);
             $m = isset($params['m']) ? intval($params['m']) : 0;
             $n = isset($params['n']) ? intval($params['n']) : 0;
 
@@ -238,6 +241,10 @@ class GoodsCategoryService
                 'm'             => &$m,
                 'n'             => &$n,
             ]);
+
+            // 钩子可能改写 field/order_by，查库前再次白名单
+            $field = ResourcesService::DbFieldSafeHandle($field, 'GoodsCategory', $default_field);
+            $order_by = ResourcesService::DbOrderBySafeHandle($order_by, 'GoodsCategory', $default_order_by);
 
             // 获取商品分类数据
             $goods_category_list_data[$key] = self::GoodsCategoryDataHandle(Db::name('GoodsCategory')->field($field)->where($where)->order($order_by)->limit($m, $n)->select()->toArray());
@@ -583,17 +590,24 @@ class GoodsCategoryService
             return DataReturn($ret, -1);
         }
 
+        // 操作字段白名单（禁止外部透传任意列名）
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'GoodsCategory');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+
         // 捕获异常
         try {
             // 数据更新
-            if(!Db::name('GoodsCategory')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+            if(!Db::name('GoodsCategory')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
             {
                 throw new \Exception(MyLang('operate_fail'));
             }
 
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 

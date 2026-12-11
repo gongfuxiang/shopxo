@@ -852,9 +852,11 @@ class FormTableHandleModule
                                     $temp_arr = [];
                                     foreach($vs as $fixed_v)
                                     {
-                                        if(!is_array($fixed_v) && array_key_exists($fixed_v, $temp_data))
+                                        // PHP8.5：array_key_exists 的 key 不能为 null，需转为空字符串
+                                        $fixed_key = $fixed_v ?? '';
+                                        if(!is_array($fixed_v) && array_key_exists($fixed_key, $temp_data))
                                         {
-                                            $temp = $temp_data[$fixed_v];
+                                            $temp = $temp_data[$fixed_key];
                                             if(is_array($temp))
                                             {
                                                 if(isset($temp[$temp_key]))
@@ -868,7 +870,9 @@ class FormTableHandleModule
                                     }
                                     $v[$temp_field] = empty($temp_arr) ? '' : implode(', ', $temp_arr);
                                 } else {
-                                    $temp = (!empty($temp_data) && is_array($temp_data) && array_key_exists($vs, $temp_data)) ? $temp_data[$vs] : '';
+                                    // PHP8.5：字段值为 null 时不能直接作为 array_key_exists 的 key
+                                    $vs_key = $vs ?? '';
+                                    $temp = (!empty($temp_data) && is_array($temp_data) && array_key_exists($vs_key, $temp_data)) ? $temp_data[$vs_key] : '';
                                     $v[$temp_field] = empty($temp) ? '' : (is_array($temp) ? (isset($temp[$temp_key]) ? $temp[$temp_key] : '') : $temp);
                                 }
                             }
@@ -889,7 +893,8 @@ class FormTableHandleModule
                             if(!empty($field_show_data) && array_key_exists($ks, $field_show_data))
                             {
                                 $temp = $field_show_data[$ks];
-                                $value = array_key_exists($vs, $temp['view_data']) ? $temp['view_data'][$vs] : null;
+                                $vs_key = $vs ?? '';
+                                $value = array_key_exists($vs_key, $temp['view_data']) ? $temp['view_data'][$vs_key] : null;
                                 $key = $ks.'_name';
                                 if($value === null)
                                 {
@@ -908,7 +913,8 @@ class FormTableHandleModule
                             if(!empty($field_status_data) && array_key_exists($ks, $field_status_data) && !empty($field_status_data[$ks]['search_config']) && !empty($field_status_data[$ks]['search_config']['data']))
                             {
                                 $temp = $field_status_data[$ks]['search_config'];
-                                $value = array_key_exists($vs, $temp['data']) ? $temp['data'][$vs] : null;
+                                $vs_key = $vs ?? '';
+                                $value = array_key_exists($vs_key, $temp['data']) ? $temp['data'][$vs_key] : null;
                                 $key = $ks.'_name';
                                 if($value === null)
                                 {

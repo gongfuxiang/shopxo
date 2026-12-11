@@ -269,7 +269,6 @@ class Baidu
         curl_setopt($curl, CURLOPT_URL, $url);
 
         $res = curl_exec($curl);
-        curl_close($curl);
         return json_decode($res, true);
     }
 
@@ -314,7 +313,6 @@ class Baidu
                 return false;
             }
         }
-        curl_close($ch);
         return $reponse;
     }
 }

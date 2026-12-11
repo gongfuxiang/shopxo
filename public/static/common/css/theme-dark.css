@@ -29,6 +29,8 @@ html[data-theme="dark"] {
     --table-stripe-bg: #181d26;
     /* 列表表头：略抬于内容 surface */
     --table-header-bg: #222833;
+    /* 未启用行（tr.am-active）：须用不透明色，固定操作列才能挡住横向滚动内容 */
+    --table-active-bg: #2a281c;
     --table-row-border-color: #262d38;
     --input-bg-color: #161b24;
     /* 禁用输入：略抬于可编辑底，和 #161b24 拉开层次 */

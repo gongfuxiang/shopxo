@@ -310,8 +310,11 @@ class GoodsService
     public static function CategoryGoodsList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? 'g.*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'g.sort_level desc, g.id desc' : trim($params['order_by']);
+        $table_map = ['g' => 'Goods', 'gci' => 'GoodsCategoryJoin'];
+        $default_field = 'g.*';
+        $default_order_by = 'g.sort_level desc, g.id desc';
+        $field = empty($params['field']) ? $default_field : ResourcesService::DbFieldSafeHandle($params['field'], $table_map, $default_field);
+        $order_by = empty($params['order_by']) ? $default_order_by : ResourcesService::DbOrderBySafeHandle($params['order_by'], $table_map, $default_order_by);
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -327,6 +330,10 @@ class GoodsService
             'm'             => &$m,
             'n'             => &$n,
         ]);
+
+        // 钩子可能改写 field/order_by，查库前再次白名单
+        $field = ResourcesService::DbFieldSafeHandle($field, $table_map, $default_field);
+        $order_by = ResourcesService::DbOrderBySafeHandle($order_by, $table_map, $default_order_by);
 
         // 条件处理
         $where_g = [];
@@ -798,10 +805,10 @@ class GoodsService
                         $gv['is_error'] = 1;
                         $gv['error_msg'] = MyLang('goods_no_inventory_title');
                     }
-                    // 没错误则判断类型是否一致
+                    // 没错误则判断类型是否一致（goods_site_type_consistent 为业务上下文指定的比对基准类型，如收银台按订单类型映射）
                     if($gv['is_error'] == 0 && array_key_exists('site_type', $gv) && !empty($data_id))
                     {
-                        $ret = self::IsGoodsSiteTypeConsistent($data_id, $gv['site_type']);
+                        $ret = self::IsGoodsSiteTypeConsistent($data_id, $gv['site_type'], empty($params['goods_site_type_consistent']) ? null : intval($params['goods_site_type_consistent']));
                         if($ret['code'] != 0)
                         {
                             $gv['is_error'] = 1;
@@ -1402,8 +1409,8 @@ class GoodsService
     public static function GoodsList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : trim($params['order_by']);
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Goods');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Goods');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -1419,6 +1426,10 @@ class GoodsService
             'm'             => &$m,
             'n'             => &$n,
         ]);
+
+        // 钩子可能改写 field/order_by，查库前再次白名单
+        $field = ResourcesService::DbFieldSafeHandle($field, 'Goods');
+        $order_by = ResourcesService::DbOrderBySafeHandle($order_by, 'Goods');
 
         // 查询商品
         $data = Db::name('Goods')->field($field)->where($where)->order($order_by)->limit($m, $n)->select()->toArray();
@@ -1810,7 +1821,7 @@ class GoodsService
             Db::commit();
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
 
         // 商品保存后钩子
@@ -2330,7 +2341,7 @@ class GoodsService
                 ];
                 for($i=0; $i<$count; $i++)
                 {
-                    $temp_data[$temp_key[$i]] = $data['data'][0][$i];
+                    $temp_data[$temp_key[$i]] = self::GoodsSpecBaseValueNormalize($temp_key[$i], $data['data'][0][$i]);
                 }
 
                 // 获取仓库规格库存
@@ -2363,7 +2374,7 @@ class GoodsService
                                 'add_time'  => time()
                             ];
                         } else {
-                            $temp_data[$temp_key[$i-$base_start]] = $v[$i];
+                            $temp_data[$temp_key[$i-$base_start]] = self::GoodsSpecBaseValueNormalize($temp_key[$i-$base_start], $v[$i]);
                         }
                     }
 
@@ -2418,6 +2429,38 @@ class GoodsService
     }
 
     /**
+     * 商品规格基础数据字段值规范化（表单留空时提交空字符串，decimal/int 字段直接写库会报 1366 错误）
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @datetime 2026-11-27T10:20:00+0800
+     * @param    [string]          $key   [字段名]
+     * @param    [mixed]           $value [原始值]
+     * @return   [mixed]                  [规范化后的值]
+     */
+    public static function GoodsSpecBaseValueNormalize($key, $value)
+    {
+        switch($key)
+        {
+            // 金额/小数类（表字段 NOT NULL，空串按 0.00 入库）
+            case 'price':
+            case 'original_price':
+            case 'cost_price':
+            case 'weight':
+            case 'volume':
+                return is_numeric($value) ? $value : 0.00;
+
+            // 数量类
+            case 'buy_min_number':
+            case 'buy_max_number':
+                return is_numeric($value) ? intval($value) : 0;
+
+            default:
+                return $value;
+        }
+    }
+
+    /**
      * 商品删除
      * @author   Devil
      * @blog     http://gong.gg/
@@ -2460,7 +2503,7 @@ class GoodsService
             return DataReturn(MyLang('delete_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -2703,6 +2746,13 @@ class GoodsService
             return DataReturn($ret, -1);
         }
 
+        // 操作字段白名单
+        $field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'Goods');
+        if($field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+
         // 启动事务
         Db::startTrans();
 
@@ -2710,7 +2760,6 @@ class GoodsService
         try {
             // 基础参数
             $goods_id = intval($params['id']);
-            $field = $params['field'];
             $status = intval($params['state']);
 
             // 数据更新
@@ -2735,7 +2784,7 @@ class GoodsService
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -3340,7 +3389,7 @@ class GoodsService
      * @param   [int]          $goods_id  [商品 id]
      * @param   [int]          $site_type [商品类型]
      */
-    public static function IsGoodsSiteTypeConsistent($goods_id, $site_type = null)
+    public static function IsGoodsSiteTypeConsistent($goods_id, $site_type = null, $consistent_type = null)
     {
         // 是否已指定商品类型
         if($site_type === null)
@@ -3355,7 +3404,7 @@ class GoodsService
         }
         
         // 商品类型与当前系统的类型是否一致包含其中
-        if(IsGoodsSiteTypeConsistent($site_type) == 1)
+        if(IsGoodsSiteTypeConsistent($site_type, $consistent_type) == 1)
         {
             return DataReturn('success', 0, $site_type);
         }
@@ -3478,7 +3527,7 @@ class GoodsService
      * @desc    description
      * @param   [array]          $goods  [商品信息]
      */
-    public static function GoodsBuyButtonList($goods)
+    public static function GoodsBuyButtonList($goods, $consistent_type = null)
     {
         // 错误信息
         $error = '';
@@ -3543,7 +3592,7 @@ class GoodsService
 
                         // 商品类型是否和当前站点类型一致
                         $cart = [];
-                        $ret = self::IsGoodsSiteTypeConsistent($goods['id'], $goods['site_type']);
+                        $ret = self::IsGoodsSiteTypeConsistent($goods['id'], $goods['site_type'], $consistent_type);
                         if($ret['code'] == 0)
                         {
                             // 加入购物车
@@ -4033,10 +4082,10 @@ class GoodsService
         $where_keywords = empty($params['where_keywords']) ? [] : $params['where_keywords'];
 
         // 排序
-        $order_by = empty($params['order_by']) ? 'access_count desc, sales_count desc, id desc' : $params['order_by'];
+        $order_by = empty($params['order_by']) ? 'access_count desc, sales_count desc, id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Goods', 'access_count desc, sales_count desc, id desc');
 
         // 指定字段
-        $field = empty($params['field']) ? '*' : $params['field'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Goods');
 
         // 商品搜索列表读取前钩子
         $hook_name = 'plugins_service_goods_search_list_begin';
@@ -4050,6 +4099,10 @@ class GoodsService
             'order_by'                  => &$order_by,
             'page'                      => &$result['page'],
         ]);
+
+        // 钩子可能改写 field/order_by，查库前再次白名单
+        $field = ResourcesService::DbFieldSafeHandle($field, 'Goods');
+        $order_by = ResourcesService::DbOrderBySafeHandle($order_by, 'Goods', 'access_count desc, sales_count desc, id desc');
 
         // 获取商品总数
         $result['total'] = (int) Db::name('Goods')->where($where_base)->where(function($query) use($where_keywords) {

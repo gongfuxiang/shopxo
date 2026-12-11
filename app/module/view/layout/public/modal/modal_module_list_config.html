@@ -1,19 +1,44 @@
 <!-- 列表配置 -->
-<div class="am-modal am-modal-no-btn modal-dialog-not-title" tabindex="-1" id="modal-module-list-config">
-    <div class="am-modal-dialog">
-        <span data-am-modal-close class="am-close am-close-alt">&times;</span>
-        <form class="am-form am-padding-sm am-text-left form-validation-module-modal-list-config" request-type="sync" request-value="FormBackModuleModalListConfig">
-            <!-- 行展示数量 -->
-            {{:ModuleInclude('../../../module/view/layout/public/content/view_list_number')}}
-
-            <!-- 外边距 -->
-            {{:ModuleInclude('../../../module/view/layout/public/style/margin', [
-                'key'      => isset($module_data['key']) ? $module_data['key'] : '',
-                'required' => isset($module_data['required']) ? $module_data['required'] : '',
-            ])}}
-            <div class="am-margin-top-sm">
-                <button type="submit" class="am-btn am-btn-primary am-btn-xs am-radius am-btn-block">{{:MyLang('confirm_title')}}</button>
-            </div>
-        </form>
+<div class="am-modal am-modal-no-btn" tabindex="-1" id="modal-module-list-config">
+    <div class="am-modal-dialog am-radius am-nbfc">
+        <div class="am-modal-hd">
+            <span>{{:MyLang('layout.view_module_list_config_title')}}</span>
+            <a href="javascript: void(0)" class="am-close am-close-spin" data-am-modal-close>&times;</a>
+        </div>
+        <div class="am-modal-bd am-text-left">
+            <form class="am-form form-validation-module-modal-list-config" request-type="sync" request-value="FormBackModuleModalListConfig">
+                <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="12">
+                    <div class="layout-sides-unified">
+                        <label class="layout-sides-label">{{:MyLang('layout.view_show_row_number_sm_placeholder')}}</label>
+                        <input type="range" class="layout-slider-range" min="0" max="12" value="2" />
+                        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_show_row_number_sm_placeholder')}}" name="view_list_number_sm" min="0" max="12" data-validation-message="{{:MyLang('layout.view_show_row_number_sm_message')}}" value="2" class="am-form-field am-radius layout-slider-input" />
+                    </div>
+                </div>
+                <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="12">
+                    <div class="layout-sides-unified">
+                        <label class="layout-sides-label">{{:MyLang('layout.view_show_row_number_md_placeholder')}}</label>
+                        <input type="range" class="layout-slider-range" min="0" max="12" value="5" />
+                        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_show_row_number_md_placeholder')}}" name="view_list_number_md" min="0" max="12" data-validation-message="{{:MyLang('layout.view_show_row_number_md_message')}}" value="5" class="am-form-field am-radius layout-slider-input" />
+                    </div>
+                </div>
+                <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="12">
+                    <div class="layout-sides-unified">
+                        <label class="layout-sides-label">{{:MyLang('layout.view_show_row_number_lg_placeholder')}}</label>
+                        <input type="range" class="layout-slider-range" min="0" max="12" value="5" />
+                        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_show_row_number_lg_placeholder')}}" name="view_list_number_lg" min="0" max="12" data-validation-message="{{:MyLang('layout.view_show_row_number_lg_message')}}" value="5" class="am-form-field am-radius layout-slider-input" />
+                    </div>
+                </div>
+                <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="100">
+                    <div class="layout-sides-unified">
+                        <label class="layout-sides-label">{{:MyLang('layout.view_media_fixed_margin_title')}}</label>
+                        <input type="range" class="layout-slider-range" min="0" max="100" value="20" />
+                        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_margin_placeholder')}}" name="style_margin" min="0" max="100" data-validation-message="{{:MyLang('layout.view_media_fixed_margin_message')}}" value="20" class="am-form-field am-radius layout-slider-input" />
+                    </div>
+                </div>
+                <div class="am-margin-top-sm">
+                    <button type="submit" class="am-btn am-btn-primary am-btn-xs am-radius am-btn-block">{{:MyLang('confirm_title')}}</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>

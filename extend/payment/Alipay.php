@@ -576,7 +576,6 @@ class Alipay
                 return false;
             }
         }
-        curl_close($ch);
         return json_decode($reponse, true);
     }
 

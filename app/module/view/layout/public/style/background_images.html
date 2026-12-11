@@ -1,0 +1,33 @@
+<div class="am-form-group am-form-file am-form-group-refreshing">
+    <div class="layout-sides-unified layout-sides-bg-images">
+        <label class="layout-sides-label">{{if !empty($module_data['title'])}}{{$module_data.title}}{{else /}}{{:MyLang('layout.view_offcanvas_layout_background_images')}}{{/if}}</label>
+        <div class="layout-sides-bg-images-content">
+            <div class="layout-bg-images-style-row">
+                <div class="am-form-file-upload-container">
+                    <ul class="plug-file-upload-view am-cf layout-style-background-images-view" data-form-name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_images" data-max-number="1" data-delete="1" data-dialog-type="images" data-is-eye="1">
+                        <li class="plug-file-upload-submit" data-view-tag="{{if !empty($module_data['key'])}}ul[data-form-name='style{{$module_data.key}}_background_images']{{else /}}ul.layout-style-background-images-view{{/if}}">
+                            <i class="iconfont icon-add"></i>
+                        </li>
+                    </ul>
+                </div>
+                <div class="layout-bg-images-style-btns am-btn-group" data-am-button>
+                    <label class="am-btn am-btn-default am-radius am-btn-xs" title="{{:MyLang('layout.view_offcanvas_layout_background_images_top')}}">
+                        <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_images_style" value="0" checked /> <i class="iconfont icon-up"></i>
+                    </label>
+                    <label class="am-btn am-btn-default am-radius am-btn-xs" title="{{:MyLang('layout.view_offcanvas_layout_background_images_bottom')}}">
+                        <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_images_style" value="1" /> <i class="iconfont icon-down"></i>
+                    </label>
+                    <label class="am-btn am-btn-default am-radius am-btn-xs" title="{{:MyLang('layout.view_offcanvas_layout_background_images_center')}}">
+                        <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_images_style" value="2" /> <i class="iconfont icon-middle"></i>
+                    </label>
+                    <label class="am-btn am-btn-default am-radius am-btn-xs" title="{{:MyLang('layout.view_offcanvas_layout_background_images_repeat')}}">
+                        <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_images_style" value="3" /> <i class="iconfont icon-tile"></i>
+                    </label>
+                    <label class="am-btn am-btn-default am-radius am-btn-xs" title="{{:MyLang('layout.view_offcanvas_layout_background_images_cover')}}">
+                        <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_images_style" value="4" /> <i class="iconfont icon-spread-over"></i>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

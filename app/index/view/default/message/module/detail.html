@@ -1,0 +1,7 @@
+<!-- 消息内容 + 详情链接（正文纯文本，链接走 link_data） -->
+<div class="am-text-truncate-2">{{$module_data.detail}}</div>
+{{if !empty($module_data['link_data']) and (!empty($module_data['link_data']['web']) or !empty($module_data['link_data']['app']))}}
+    <p class="am-margin-top-xs">
+        <a href="{{if !empty($module_data['link_data']['web'])}}{{$module_data.link_data.web}}{{else /}}{{$module_data.link_data.app}}{{/if}}" target="_blank" class="am-text-primary">{{if empty($module_data['link_data']['title'])}}{{:MyLang('view_detail_title')}} >>{{else /}}{{$module_data.link_data.title}}{{/if}}</a>
+    </p>
+{{/if}}

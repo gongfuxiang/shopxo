@@ -17,6 +17,13 @@
             <span>{{:MyLang('import_title')}}</span>
         </button>
     {{/if}}
+    <!-- 批量下载：勾选后下载，多个则外层 zip 内含多个设计包 -->
+    {{if AdminIsPower('design', 'download')}}
+        <button type="button" class="am-btn am-btn-default-plain am-btn-xs am-radius form-table-operate-top-download-submit" data-url="{{:MyUrl('admin/design/download')}}" data-form="form_checkbox_value">
+            <i class="iconfont icon-download am-show-sm-only"></i>
+            <span>{{:MyLang('download_title')}}</span>
+        </button>
+    {{/if}}
 
     <!-- 父级内容 -->
     {__block__}

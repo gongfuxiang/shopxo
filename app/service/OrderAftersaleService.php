@@ -31,6 +31,19 @@ use app\plugins\wallet\service\WalletService;
 class OrderAftersaleService
 {
     /**
+     * 业务类型名称
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-12
+     * @desc    站内信 business_type 统一用英文 key
+     */
+    public static function BusinessTypeName()
+    {
+        return 'orderaftersale';
+    }
+
+    /**
      * 获取一条订单,附带一条指定商品
      * @author  Devil
      * @blog    http://gong.gg/
@@ -172,11 +185,19 @@ class OrderAftersaleService
         // 退款金额
         $price = PriceNumberFormat($params['price']);
 
-        // 历史退款金额
+        // 历史退款金额（整单上限）
         $history_price = PriceNumberFormat(Db::name('OrderAftersale')->where($where)->sum('price'));
         if(PriceNumberFormat($price+$history_price) > $order['data']['pay_price'])
         {
             return DataReturn(MyLang('common_service.orderaftersale.refund_amount_max_order_price_tips', ['history_price'=>$history_price, 'order_price'=>$order['data']['pay_price']]), -1);
+        }
+
+        // 商品明细可退上限（防止低价商品按整单金额超额退款）
+        $goods_refund = self::OrderAftersaleCalculation(intval($params['order_id']), intval($params['order_detail_id']));
+        $goods_max_price = PriceNumberFormat(isset($goods_refund['data']['refund_price']) ? $goods_refund['data']['refund_price'] : 0);
+        if($price > $goods_max_price)
+        {
+            return DataReturn(MyLang('common_service.orderaftersale.refund_amount_max_goods_price_tips', ['price'=>$goods_max_price]), -1);
         }
 
         // 退货数量
@@ -277,7 +298,7 @@ class OrderAftersaleService
             return DataReturn(MyLang('apply_success'), 0, $data_id);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -401,7 +422,7 @@ class OrderAftersaleService
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -417,8 +438,8 @@ class OrderAftersaleService
     public static function OrderAftersaleList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : $params['order_by'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'OrderAftersale');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'OrderAftersale');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -908,7 +929,7 @@ class OrderAftersaleService
             return DataReturn(MyLang('cancel_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -1017,7 +1038,7 @@ class OrderAftersaleService
             return DataReturn(MyLang('confirm_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -1080,11 +1101,19 @@ class OrderAftersaleService
             ['id', '<>', $aftersale['id']],
         ];
 
-        // 历史退款金额
+        // 历史退款金额（整单上限）
         $history_price = PriceNumberFormat(Db::name('OrderAftersale')->where($where)->sum('price'));
         if(PriceNumberFormat($aftersale['price']+$history_price) > $order['data']['pay_price'])
         {
             return DataReturn(MyLang('common_service.orderaftersale.refund_amount_max_order_price_tips', ['history_price'=>$history_price, 'order_price'=>$order['data']['pay_price']]), -1);
+        }
+
+        // 商品明细可退上限（排除当前售后单后重算，拦截已提交的超额申请）
+        $goods_refund = self::OrderAftersaleCalculation($aftersale['order_id'], $aftersale['order_detail_id'], $aftersale['id']);
+        $goods_max_price = PriceNumberFormat(isset($goods_refund['data']['refund_price']) ? $goods_refund['data']['refund_price'] : 0);
+        if(PriceNumberFormat($aftersale['price']) > $goods_max_price)
+        {
+            return DataReturn(MyLang('common_service.orderaftersale.refund_amount_max_goods_price_tips', ['price'=>$goods_max_price]), -1);
         }
 
         // 历史退货数量
@@ -1277,7 +1306,7 @@ class OrderAftersaleService
 
             // 消息通知
             $msg = MyLang('common_service.orderaftersale.pay_log_refund_reason', ['order_no'=>$order['data']['order_no'], 'price'=>$aftersale['price']]);
-            MessageService::MessageAdd($order['data']['user_id'],  MyLang('common_service.orderaftersale.refund_user_message_title'), $msg, MyLang('common_service.orderaftersale.refund_message_business_type_name'), $order['data']['id']);
+            MessageService::MessageAdd($order['data']['user_id'],  MyLang('common_service.orderaftersale.refund_user_message_title'), $msg, self::BusinessTypeName(), intval($aftersale['id']));
 
             // 订单状态日志
             if(isset($order_upd_data['status']))
@@ -1347,7 +1376,7 @@ class OrderAftersaleService
             return DataReturn(MyLang('refund_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -1527,7 +1556,7 @@ class OrderAftersaleService
         RefundLogService::RefundLogInsert($refund_log);
 
         // 消息通知
-        MessageService::MessageAdd($order['user_id'], MyLang('common_service.orderaftersale.wallet_log_refund_user_message_title'), $msg, MyLang('common_service.orderaftersale.refund_message_business_type_name'), $order['id']);
+        MessageService::MessageAdd($order['user_id'], MyLang('common_service.orderaftersale.wallet_log_refund_user_message_title'), $msg, self::BusinessTypeName(), intval($aftersale['id']));
 
         return DataReturn(MyLang('refund_success'), 0);   
     }
@@ -1637,7 +1666,7 @@ class OrderAftersaleService
             return DataReturn(MyLang('refuse_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -1712,10 +1741,11 @@ class OrderAftersaleService
      * @version 1.0.0
      * @date    2019-05-30
      * @desc    description
-     * @param   [int]          $order_id        [订单id]
-     * @param   [int]          $order_detail_id [订单详情id]
+     * @param   [int]          $order_id             [订单id]
+     * @param   [int]          $order_detail_id      [订单详情id]
+     * @param   [int]          $exclude_aftersale_id [排除的售后单id（审核时排除当前单）]
      */
-    public static function OrderAftersaleCalculation($order_id, $order_detail_id)
+    public static function OrderAftersaleCalculation($order_id, $order_detail_id, $exclude_aftersale_id = 0)
     {
         // 可退数量/金额
         $returned_quantity = 0;
@@ -1749,6 +1779,10 @@ class OrderAftersaleService
                             ['order_detail_id', '=', $v['id']],
                             ['status', '<=', 2],
                         ];
+                        if(!empty($exclude_aftersale_id))
+                        {
+                            $where[] = ['id', '<>', intval($exclude_aftersale_id)];
+                        }
                         $aftersale = Db::name('OrderAftersale')->where($where)->field('sum(number) as number, sum(price) as price')->find();
                         if(!empty($aftersale['number']))
                         {

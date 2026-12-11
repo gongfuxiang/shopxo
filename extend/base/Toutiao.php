@@ -273,7 +273,6 @@ class Toutiao
         curl_setopt($curl, CURLOPT_URL, $url);
 
         $res = curl_exec($curl);
-        curl_close($curl);
         return json_decode($res, true);
     }
 
@@ -324,7 +323,6 @@ class Toutiao
             curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
         }
         $result = curl_exec($ch);
-        curl_close($ch);
         return $result;
     }
 }

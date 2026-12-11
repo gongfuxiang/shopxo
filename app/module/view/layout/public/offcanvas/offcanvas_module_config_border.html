@@ -1,13 +1,17 @@
 <!-- 侧边栏 - 模块配置 - 辅助线 -->
-<div id="offcanvas-module-config-border" class="am-offcanvas module-offcanvas-container">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-border" class="am-popup am-popup-offcanvas-left module-offcanvas-container">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-border" request-type="sync" request-value="FormBackModuleConfigBorder">
                 <!-- 样式设置 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_style_setup')}}</div>
                     <div class="am-panel-bd">
-                        <!-- 边线类型 -->
+                        <!-- 边线类型（辅助线仅一根，不区分上下） -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/border_style', [
                             'required'   => 'required',
                         ])}}
@@ -23,9 +27,10 @@
                 </div>
 
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>
     </div>
 </div>
+

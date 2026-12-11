@@ -573,7 +573,7 @@ function Md5(str)
             var content_key = base + '_' + Md5Content(val);
             if(data[content_key] !== undefined)
             {
-                data[base + '_' + RowUid($(this))] = data[content_key];
+                data[base + '_' + RowUid($(this))] = $.extend(true, {}, data[content_key]);
                 delete data[content_key];
             }
         });
@@ -628,6 +628,16 @@ function Md5(str)
      */
     function ExistingI18nButton($field)
     {
+        // 页面设计富文本、自定义 HTML：按钮在面板标题右侧
+        var $layout_off = $field.closest('#offcanvas-module-config-rich-text, #offcanvas-module-config-custom');
+        if($layout_off.length > 0)
+        {
+            var $layout_btn = $field.closest('.am-panel').children('.am-panel-hd').children('.i18n-field-btn');
+            if($layout_btn.length > 0)
+            {
+                return $layout_btn.first();
+            }
+        }
         if($field.attr('data-i18n-type') == 'editor')
         {
             return $field.closest('.am-form-group').find('.i18n-field-btn').first();
@@ -670,6 +680,17 @@ function Md5(str)
             return;
         }
         var $btn = $('<a href="javascript:;" class="i18n-field-btn" title="' + config.lang.popup_title + '"><i class="am-icon-language"></i></a>').data('field', $field);
+        // 页面设计富文本、自定义 HTML：按钮放在内容面板标题右侧，避免盖住编辑器工具栏
+        var $layout_off = $field.closest('#offcanvas-module-config-rich-text, #offcanvas-module-config-custom');
+        if($layout_off.length > 0)
+        {
+            var $layout_hd = $field.closest('.am-panel').children('.am-panel-hd');
+            if($layout_hd.length > 0 && $layout_hd.find('.i18n-field-btn').length <= 0)
+            {
+                $layout_hd.append($btn);
+                return;
+            }
+        }
         if($field.attr('data-i18n-type') == 'editor')
         {
             var $group = $field.closest('.am-form-group');
@@ -826,7 +847,7 @@ function Md5(str)
                 {
                     state.data[current.key] = $.extend(true, {}, content_cache[fallback_key]);
                 } else if(state.data[fallback_key] !== undefined) {
-                    state.data[current.key] = state.data[fallback_key];
+                    state.data[current.key] = $.extend(true, {}, state.data[fallback_key]);
                 }
             }
             RenderPopup();
@@ -937,6 +958,42 @@ function Md5(str)
     }
 
     /**
+     * 已创建的 UEditor 正文（不要用 UE.getEditor，未创建时会新建编辑器）
+     */
+    function EditorLiveValue($field)
+    {
+        if(!$field || $field.attr('data-i18n-type') != 'editor' || typeof UE === 'undefined' || !UE.instants)
+        {
+            return null;
+        }
+        var id = $field.attr('id') || '';
+        if(id === '')
+        {
+            return null;
+        }
+        for(var k in UE.instants)
+        {
+            var inst = UE.instants[k];
+            if(!inst || typeof inst.getContent != 'function')
+            {
+                continue;
+            }
+            var inst_id = inst.key || (inst.textarea && inst.textarea.id) || '';
+            if(inst_id === id)
+            {
+                try
+                {
+                    return inst.getContent() || '';
+                } catch(e)
+                {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * 主表单字段当前值（输入为空时可用 data-i18n-default 作为弹窗默认展示）
      */
     function GetMainValue($field)
@@ -944,7 +1001,8 @@ function Md5(str)
         var tag = $field.prop('tagName');
         if(tag == 'TEXTAREA' || tag == 'INPUT')
         {
-            var val = ($field.val() || '').toString();
+            var live = EditorLiveValue($field);
+            var val = (live !== null) ? String(live) : ($field.val() || '').toString();
             if(val !== '')
             {
                 return val;

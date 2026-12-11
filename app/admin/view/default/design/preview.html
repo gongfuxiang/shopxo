@@ -1,0 +1,89 @@
+{{:ModuleInclude('public/header')}}
+
+<!-- content start  -->
+<div class="content-right design-preview-page">
+    {{if $data.code eq 0}}
+        <!-- 顶部：Web电脑端 / Web手机端 / 手机端 -->
+        <div class="am-text-center am-padding-vertical-sm">
+            <div class="preview-nav-switch-content">
+                <div class="item am-active" data-value="web-pc">
+                    <i class="iconfont icon-pc"></i>
+                    <span>{{:MyLang('common_service.design.preview_web_pc')}}</span>
+                </div>
+                <div class="item" data-value="web-phone">
+                    <i class="iconfont icon-mobile"></i>
+                    <span>{{:MyLang('common_service.design.preview_web_phone')}}</span>
+                </div>
+                <div class="item" data-value="mobile">
+                    <i class="iconfont icon-phone-wide"></i>
+                    <span>{{:MyLang('common_service.design.preview_mobile')}}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Web 电脑端：全宽 -->
+        <div class="web-pc-content">
+            <iframe src="{{$data.data.web_url}}{{:strpos($data['data']['web_url'], '?') === false ? '?' : '&'}}is_debug=1" class="web-iframe am-radius"></iframe>
+        </div>
+
+        <!-- Web 手机端：窄框 + 右侧 PC 二维码（布局对齐手机端） -->
+        <div class="web-phone-content am-hide">
+            <iframe src="{{$data.data.web_url}}{{:strpos($data['data']['web_url'], '?') === false ? '?' : '&'}}is_debug=1" class="mobile-iframe am-radius"></iframe>
+            {{if !empty($data['data']['qrcode']) and is_array($data['data']['qrcode'])}}
+                <div class="qrcode-content am-background-white am-radius am-padding">
+                    {{foreach $data.data.qrcode as $v}}
+                        {{if $v.type eq 'pc'}}
+                            <div class="am-padding-horizontal-lg am-text-center">
+                                <img src="{{$v.qrcode}}" class="am-radius common-annex-view-event" width="100" data-value="{{$v.qrcode}}" data-is-download="1" data-download-name="{{$v.name}}" data-title="{{$v.name}}" data-class="am-padding-xl" />
+                            </div>
+                            <div class="am-margin-bottom-sm am-text-center">
+                                <span class="am-color-grey">{{$v.name}}</span>
+                                {{if !empty($v['url'])}}
+                                    <span class="text-copy-submit am-color-blue am-margin-left-xs" data-value="{{$v.url}}">{{:MyLang('copy_title')}}</span>
+                                    <a href="{{$v.url}}" target="_blank" rel="noopener noreferrer" class="am-color-blue am-margin-left-xs">{{:MyLang('view_title')}}</a>
+                                {{/if}}
+                            </div>
+                        {{/if}}
+                    {{/foreach}}
+                </div>
+            {{/if}}
+        </div>
+
+        <!-- 手机端（H5） -->
+        <div class="mobile-iframe-content am-hide">
+            {{if empty($data['data']['h5_url'])}}
+                <div class="mobile-iframe am-radius preview-tips">
+                    <div class="am-padding-lg am-color-grey am-text-center">{{:MyLang('common_service.design.preview_url_tips')}}</div>
+                </div>
+            {{else /}}
+                <iframe src="{{$data.data.h5_url}}{{:strpos($data['data']['h5_url'], '?') === false ? '?' : '&'}}is_debug=1" class="mobile-iframe am-radius"></iframe>
+            {{/if}}
+            {{if !empty($data['data']['qrcode']) and is_array($data['data']['qrcode'])}}
+                <div class="qrcode-content am-background-white am-radius am-padding">
+                    {{foreach $data.data.qrcode as $v}}
+                        {{if $v.type neq 'pc'}}
+                            <div class="am-padding-horizontal-lg am-text-center">
+                                <img src="{{$v.qrcode}}" class="am-radius common-annex-view-event" width="100" data-value="{{$v.qrcode}}" data-is-download="1" data-download-name="{{$v.name}}" data-title="{{$v.name}}" data-class="am-padding-xl" />
+                            </div>
+                            <div class="am-margin-bottom-sm am-text-center">
+                                <span class="am-color-grey">{{$v.name}}</span>
+                                {{if !empty($v['url'])}}
+                                    <span class="text-copy-submit am-color-blue am-margin-left-xs" data-value="{{$v.url}}">{{:MyLang('copy_title')}}</span>
+                                    <a href="{{$v.url}}" target="_blank" rel="noopener noreferrer" class="am-color-blue am-margin-left-xs">{{:MyLang('view_title')}}</a>
+                                {{/if}}
+                            </div>
+                        {{/if}}
+                    {{/foreach}}
+                </div>
+            {{/if}}
+        </div>
+    {{else /}}
+        <div class="mobile-iframe am-radius preview-tips">
+            {{:ModuleInclude('public/not_data', ['msg'=>$data['msg']])}}
+        </div>
+    {{/if}}
+</div>
+<!-- content end  -->
+
+<!-- footer start -->
+{{:ModuleInclude('public/footer')}}

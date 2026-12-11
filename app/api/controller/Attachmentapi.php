@@ -34,6 +34,12 @@ class AttachmentApi extends Base
      */
     public function List()
     {
+        // 需登录：后台管理员或前台用户（含多商户）；列表数据范围在 AttachmentApiList 中区分
+        $auth = AttachmentApiService::AdminLoginCheck();
+        if($auth['code'] != 0)
+        {
+            return ApiService::ApiDataReturn($auth);
+        }
         return ApiService::ApiDataReturn(DataReturn('success', 0, FormModuleStructReturn($this->form_table_data, 'page_struct')));
     }
 

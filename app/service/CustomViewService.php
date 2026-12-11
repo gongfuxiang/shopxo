@@ -35,8 +35,8 @@ class CustomViewService
     public static function CustomViewList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : trim($params['order_by']);
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'CustomView');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'CustomView');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -230,7 +230,13 @@ class CustomViewService
         }
 
         // 数据更新
-        if(Db::name('CustomView')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'CustomView');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('CustomView')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
            return DataReturn(MyLang('edit_success'), 0);
         }

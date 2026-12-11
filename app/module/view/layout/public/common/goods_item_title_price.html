@@ -1,0 +1,95 @@
+{{php}}
+    // 商品标题+价格（售价/原价、对齐、上下位置）
+    // $module_data: g, config, link_mode(admin|view), currency_symbol
+    $__g = empty($module_data['g']) ? [] : $module_data['g'];
+    $__cfg = empty($module_data['config']) ? [] : $module_data['config'];
+    $__mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $__symbol = isset($module_data['currency_symbol']) ? $module_data['currency_symbol'] : '';
+
+    $__align = empty($__cfg['goods_price_align']) ? 'left' : $__cfg['goods_price_align'];
+    if(!in_array($__align, ['left', 'center', 'right'], true)) {
+        $__align = 'left';
+    }
+    $__price_top = !empty($__cfg['goods_is_price_top']);
+    $__show_orig = !empty($__cfg['goods_is_show_original_price']);
+    $__orig = isset($__g['original_price']) ? $__g['original_price'] : '';
+    $__show_orig = $__show_orig && $__orig !== '' && $__orig !== null && floatval($__orig) > 0;
+
+    $url = empty($__g['goods_url']) ? '' : $__g['goods_url'];
+    $title = empty($__g['title']) ? '' : $__g['title'];
+    if($__mode === 'admin') {
+        $href = 'href="'.htmlspecialchars($url).'" target="_blank" rel="noopener noreferrer"';
+    } else {
+        if($url === '') {
+            $href = 'href="javascript:;"';
+        } elseif(function_exists('IsUrl') && IsUrl($url)) {
+            $href = 'href="'.htmlspecialchars($url).'" target="_blank" rel="noopener noreferrer"';
+        } else {
+            $href = 'href="javascript:CustomUrlOpenHandle(\''.htmlspecialchars($url, ENT_QUOTES).'\');"';
+        }
+    }
+
+    $__text_style = function($size_key, $color_key) use ($__cfg) {
+        $defaults = [
+            'goods_price_font_size' => 14,
+            'goods_price_color' => '#E22C08',
+            'goods_price_symbol_font_size' => 14,
+            'goods_price_symbol_color' => '#E22C08',
+            'goods_original_price_font_size' => 12,
+            'goods_original_price_color' => '#999999',
+            'goods_original_price_symbol_font_size' => 12,
+            'goods_original_price_symbol_color' => '#999999',
+        ];
+        $style = '';
+        $size = isset($__cfg[$size_key]) ? intval($__cfg[$size_key]) : 0;
+        if($size <= 0 && isset($defaults[$size_key])) { $size = intval($defaults[$size_key]); }
+        if($size > 0)
+        {
+            if($size > 100) { $size = 100; }
+            $style .= 'font-size:'.$size.'px;';
+        }
+        $color = isset($__cfg[$color_key]) ? trim(strval($__cfg[$color_key])) : '';
+        if(!preg_match('/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/', $color) && isset($defaults[$color_key]))
+        {
+            $color = $defaults[$color_key];
+        }
+        if(preg_match('/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/', $color))
+        {
+            $style .= 'color:'.htmlspecialchars($color, ENT_QUOTES).';';
+        }
+        if($size_key === 'goods_price_font_size' && !empty($__cfg['goods_price_bold']))
+        {
+            $style .= 'font-weight:700;';
+        }
+        if(strpos($size_key, 'original_price') !== false || strpos($color_key, 'original_price') !== false)
+        {
+            $style .= 'text-decoration:line-through;';
+        }
+        return $style;
+    };
+    $__title_line = isset($__cfg['goods_title_line']) ? intval($__cfg['goods_title_line']) : 2;
+    if($__title_line !== 1) { $__title_line = 2; }
+    $__title_size = isset($__cfg['goods_title_font_size']) ? intval($__cfg['goods_title_font_size']) : 0;
+    $__title_class = 'module-title module-title-line-'.$__title_line.(($__title_size > 0) ? ' module-title-custom-size' : '');
+    $__title_align = isset($__cfg['goods_title_align']) ? $__cfg['goods_title_align'] : 'left';
+    if(!in_array($__title_align, ['left', 'center', 'right'], true)) { $__title_align = 'left'; }
+    $__title_size_style = 'text-align:'.htmlspecialchars($__title_align).';'.(($__title_size > 0) ? ('font-size:'.min($__title_size, 100).'px;') : '').(!empty($__cfg['goods_title_bold']) ? 'font-weight:700;' : '');
+    $__title_color_style = $__text_style('', 'goods_title_color');
+    $title_html = '<div class="'.$__title_class.'" style="'.$__title_size_style.'"><a '.$href.' style="'.$__title_color_style.'">'.htmlspecialchars($title).'</a></div>';
+    $__price_symbol_style = $__text_style('goods_price_symbol_font_size', 'goods_price_symbol_color');
+    $__price_style = $__text_style('goods_price_font_size', 'goods_price_color');
+    $__orig_symbol_style = $__text_style('goods_original_price_symbol_font_size', 'goods_original_price_symbol_color');
+    $__orig_style = $__text_style('goods_original_price_font_size', 'goods_original_price_color');
+    $__symbol_html = htmlspecialchars($__symbol);
+    $price_html = '<div class="module-price-box" style="text-align:'.htmlspecialchars($__align).';">';
+    $__sale = (isset($__g['min_price']) && $__g['min_price'] !== '' && $__g['min_price'] !== null) ? $__g['min_price'] : (isset($__g['price']) ? $__g['price'] : '');
+    $price_html .= '<span class="module-price"><span class="module-price-symbol" style="'.$__price_symbol_style.'">'.$__symbol_html.'</span><span class="module-price-num" style="'.$__price_style.'">'.htmlspecialchars($__sale).'</span></span>';
+    if($__show_orig) {
+        $__orig_margin = isset($__cfg['goods_original_price_margin']) && $__cfg['goods_original_price_margin'] !== '' ? intval($__cfg['goods_original_price_margin']) : 8;
+        if($__orig_margin < 0) { $__orig_margin = 0; }
+        if($__orig_margin > 100) { $__orig_margin = 100; }
+        $price_html .= '<span class="module-price-original" style="margin-left:'.$__orig_margin.'px;"><span class="module-price-symbol" style="'.$__orig_symbol_style.'">'.$__symbol_html.'</span><span class="module-price-num" style="'.$__orig_style.'">'.htmlspecialchars($__orig).'</span></span>';
+    }
+    $price_html .= '</div>';
+    echo $__price_top ? ($price_html.$title_html) : ($title_html.$price_html);
+{{/php}}

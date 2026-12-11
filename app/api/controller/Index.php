@@ -17,6 +17,7 @@ use app\service\SliderService;
 use app\service\AppHomeNavService;
 use app\service\BuyService;
 use app\service\LayoutService;
+use app\module\LayoutModule;
 use app\service\ArticleService;
 use app\service\MessageService;
 use app\service\AppService;
@@ -67,8 +68,10 @@ class Index extends Common
             // 数据模式（0自动模式, 1手动模式, 2拖拽模式, 3DIY模式）
             // 手机端是否DIY模式
             $data_list = DiyService::AppClientHomeDiyData();
+            $data_mode = 0;
             if(!empty($data_list))
             {
+                $data_mode = 3;
                 $result = DataReturn('success', 0, [
                     'data_mode'   => 3,
                     'data_list'   => $data_list,
@@ -106,7 +109,8 @@ class Index extends Common
             // 缓存数据、没有用户登录信息则存储缓存
             if(empty($this->user))
             {
-                MyCache($key, $result, 3600);
+                $expire = ($data_mode == 2) ? LayoutModule::ShowTimeCacheExpire() : 3600;
+                MyCache($key, $result, $expire);
             }
         } else {
             $result['data']['is_result_data_cache'] = 1;

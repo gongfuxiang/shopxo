@@ -1,66 +1,102 @@
 <!-- 侧边栏 - 模块配置 - 标题 -->
-<div id="offcanvas-module-config-title" class="am-offcanvas module-offcanvas-container">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-title" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-title-image-empty="{{:MyLang('layout.view_offcanvas_module_notice_title_image_message')}}" data-title-icon-empty="{{:MyLang('layout.view_offcanvas_module_notice_title_icon_choice')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-title" request-type="sync" request-value="FormBackModuleConfigTitle">
                 <!-- 主内容 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}</div>
                     <div class="am-panel-bd">
-                        <!-- 主标题 -->
+                        <!-- 标题类型 -->
                         <div class="am-form-group am-form-group-refreshing">
-                            <label>{{:MyLang('layout.view_offcanvas_module_title_main_title')}}<span class="am-form-group-label-tips-must">*</span></label>
-                            <div class="am-input-group am-input-group-sm am-flex am-gap-1-half  am-flex-items-center">
-                                <input type="text" placeholder="{{:MyLang('layout.view_offcanvas_module_title_main_title')}}" name="content_title" minlength="1" maxlength="160" data-validation-message="{{:MyLang('layout.view_offcanvas_module_title_main_title_message')}}" value="" class="am-form-field am-radius" required />
-                                <div class="colorpicker-container colorpicker-simple">
-                                    <input type="hidden" name="style_title_color" value="" />
-                                    <div class="colorpicker-submit" data-color="#333" data-input-tag="input[name='content_title']" data-color-tag="input[name='style_title_color']"></div>
-                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_notice_title_type')}}</label>
+                                <div class="layout-sides-radios">
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="content_title_type" value="text" data-am-ucheck checked /> {{:MyLang('layout.view_offcanvas_module_notice_title_type_text')}}
+                                    </label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="content_title_type" value="image" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_notice_title_type_image')}}
+                                    </label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="content_title_type" value="icon" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_notice_title_type_icon')}}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 主标题 - 文字 -->
+                        <div class="am-form-group am-form-group-refreshing module-title-text-config">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_title_main_title')}}<span class="am-form-group-label-tips-must">*</span></label>
+                                <input type="text" placeholder="{{:MyLang('layout.view_offcanvas_module_title_main_title')}}" name="content_title" data-i18n="1" data-i18n-field="design_layout_text" minlength="1" maxlength="160" data-validation-message="{{:MyLang('layout.view_offcanvas_module_title_main_title_message')}}" value="" class="am-form-field am-radius" required />
+                            </div>
+                        </div>
+                        <!-- 主标题 - 图片 -->
+                        <div class="am-form-group am-form-group-refreshing module-title-image-config am-hide">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_notice_title_type_image')}}<span class="am-form-group-label-tips-must">*</span></label>
+                                <div class="am-form-file-upload-container layout-notice-title-images">
+                                    <ul class="plug-file-upload-view am-cf module-title-main-images-view" data-form-name="content_title_images" data-max-number="1" data-delete="1" data-dialog-type="images" data-is-eye="1">
+                                        <li class="plug-file-upload-submit" data-view-tag="ul.module-title-main-images-view">
+                                            <input type="text" name="content_title_images" data-validation-message="{{:MyLang('layout.view_offcanvas_module_notice_title_image_message')}}" value="" />
+                                            <i class="iconfont icon-add"></i>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 主标题 - 图标 -->
+                        <div class="am-form-group am-form-group-refreshing module-title-icon-config am-hide">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_notice_title_type_icon')}}<span class="am-form-group-label-tips-must">*</span></label>
+                                <div class="layout-notice-title-icon-row">
+                                    <input type="hidden" name="content_title_icon" value="" />
+                                    <span class="layout-notice-title-icon-preview am-hide">
+                                        <i class="iconfont layout-notice-title-icon-font"></i>
+                                        <i class="iconfont icon-close layout-notice-title-icon-clear"></i>
+                                    </span>
+                                    <span class="business-operations-submit layout-title-icon-choice">{{:MyLang('layout.view_offcanvas_module_notice_title_icon_select')}}</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- 副标题 -->
                         <div class="am-form-group am-form-group-refreshing">
-                            <label>{{:MyLang('layout.view_offcanvas_module_title_vice_title')}}</label>
-                            <div class="am-input-group am-input-group-sm am-flex am-gap-1-half  am-flex-items-center">
-                                <input type="text" placeholder="{{:MyLang('layout.view_offcanvas_module_title_vice_title')}}" name="content_title_vice" minlength="0" maxlength="230" data-validation-message="{{:MyLang('layout.view_offcanvas_module_title_vice_title_message')}}" value="" class="am-form-field am-radius" />
-                                <div class="colorpicker-container colorpicker-simple">
-                                    <input type="hidden" name="style_title_vice_color" value="" />
-                                    <div class="colorpicker-submit" data-color="#333" data-input-tag="input[name='content_title_vice']" data-color-tag="input[name='style_title_vice_color']"></div>
-                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
-                                </div>
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_title_vice_title')}}</label>
+                                <input type="text" placeholder="{{:MyLang('layout.view_offcanvas_module_title_vice_title')}}" name="content_title_vice" data-i18n="1" data-i18n-field="design_layout_text" minlength="0" maxlength="230" data-validation-message="{{:MyLang('layout.view_offcanvas_module_title_vice_title_message')}}" value="" class="am-form-field am-radius" />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 右侧按钮 -->
+                <!-- 右侧更多按钮 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_offcanvas_module_title_right')}}<span class="am-form-group-label-tips">{{:MyLang('layout.view_offcanvas_module_title_right_tips')}}</span></div>
                     <div class="am-panel-bd">
-                        <!-- 右侧按钮名称 -->
+                        <!-- 按钮名称 -->
                         <div class="am-form-group am-form-group-refreshing">
-                            <label>{{:MyLang('layout.view_offcanvas_module_title_right_name')}}</label>
-                            <div class="am-input-group am-input-group-sm am-flex am-gap-1-half  am-flex-items-center">
-                                <input type="text" placeholder="{{:MyLang('layout.view_offcanvas_module_title_right_name')}}" name="content_title_more" minlength="0" maxlength="80" data-validation-message="{{:MyLang('layout.view_offcanvas_module_title_right_name_message')}}" value="" class="am-form-field am-radius" />
-                                <div class="colorpicker-container colorpicker-simple">
-                                    <input type="hidden" name="style_title_more_color" value="" />
-                                    <div class="colorpicker-submit" data-color="#333" data-input-tag="input[name='content_title_more']" data-color-tag="input[name='style_title_more_color']"></div>
-                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
-                                </div>
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_title_right_name')}}</label>
+                                <input type="text" placeholder="{{:MyLang('layout.view_offcanvas_module_title_right_name')}}" name="content_title_more" data-i18n="1" data-i18n-field="design_layout_text" minlength="0" maxlength="80" data-validation-message="{{:MyLang('layout.view_offcanvas_module_title_right_name_message')}}" value="" class="am-form-field am-radius" />
                             </div>
                         </div>
 
-                        <!-- 右侧按钮链接 -->
+                        <!-- 链接地址 -->
                         <div class="am-form-group am-form-group-refreshing">
-                            <label>{{:MyLang('layout.view_module_title_url')}}</label>
-                            <div class="form-view-choice-container am-margin-top-xs">
-                                <input type="hidden" name="content_to_type" value="" />
-                                <input type="hidden" name="content_to_name" value="" />
-                                <input type="hidden" name="content_to_value" value="" />
-                                <div class="form-view-choice-container-content">
-                                    <a href="javascript:;" class="form-view-choice-container-submit">{{:MyLang('layout.view_module_title_url_message')}}</a>
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_title_url')}}</label>
+                                <div class="form-view-choice-container">
+                                    <input type="hidden" name="content_to_type" value="" />
+                                    <input type="hidden" name="content_to_name" value="" />
+                                    <input type="hidden" name="content_to_value" value="" />
+                                    <div class="form-view-choice-container-content">
+                                        <a href="javascript:;" class="form-view-choice-container-submit">{{:MyLang('layout.view_module_title_url_message')}}</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -69,10 +105,116 @@
 
                 <!-- 关键字 -->
                 <div class="am-panel am-panel-default am-radius">
-                    <div class="am-panel-hd">{{:MyLang('layout.view_module_title_keywords')}}<span class="am-form-group-label-tips">{{:MyLang('layout.view_module_title_keywords_tips')}}</span></div>
+                    <div class="am-panel-hd">{{:MyLang('layout.view_module_title_keywords')}}</div>
                     <div class="am-panel-bd">
-                        <ul class="am-list am-list-static am-list-border config-title-container"></ul>
-                        <div class="business-operations-submit am-text-center am-block config-title-item-add">+ {{:MyLang('layout.view_module_title_keywords_add')}}</div>
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_title_keywords_drop')}}</label>
+                                <input name="content_keywords_drop" value="1" type="checkbox" data-off-text="{{:MyLang('no_title')}}" data-on-text="{{:MyLang('yes_title')}}" data-size="xs" data-on-color="success" data-off-color="default" data-handle-width="50" data-am-switch />
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_title_keywords_icon')}}</label>
+                                <div class="layout-notice-title-icon-row layout-keywords-icon-row" data-icon-field="content_keywords_icon" data-color-field="style_keywords_icon_color">
+                                    <input type="hidden" name="content_keywords_icon" value="more-o" />
+                                    <span class="layout-notice-title-icon-preview">
+                                        <i class="iconfont layout-notice-title-icon-font icon-more-o"></i>
+                                        <i class="iconfont icon-close layout-keywords-icon-clear"></i>
+                                    </span>
+                                    <span class="business-operations-submit layout-keywords-icon-choice">{{:MyLang('layout.view_offcanvas_module_notice_title_icon_select')}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="am-list am-list-static am-list-border am-radius config-title-container"></ul>
+                        <div class="am-text-right">
+                            <span class="business-operations-submit config-title-item-add"><i class="iconfont icon-add"></i> {{:MyLang('layout.view_module_title_keywords_add')}}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 内容样式 -->
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_style_content')}}</div>
+                    <div class="am-panel-bd">
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_title_main_title')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="style_title_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="layout-text-align-icons">
+                                    <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_left')}}">
+                                        <input type="radio" name="style_title_align" value="left" checked />
+                                        <i class="iconfont icon-left"></i>
+                                    </label>
+                                    <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_center')}}">
+                                        <input type="radio" name="style_title_align" value="center" />
+                                        <i class="iconfont icon-center"></i>
+                                    </label>
+                                    <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_right')}}">
+                                        <input type="radio" name="style_title_align" value="right" />
+                                        <i class="iconfont icon-right"></i>
+                                    </label>
+                                </div>
+                                <label class="layout-price-bold" title="{{:MyLang('layout.view_offcanvas_module_goods_price_bold')}}">
+                                    <input type="checkbox" name="style_title_bold" value="1" />
+                                    <span>B</span>
+                                </label>
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="style_title_color" value="" />
+                                    <div class="colorpicker-submit" data-input-tag="input[name='content_title']" data-color-tag="input[name='style_title_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_title_vice_title')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="style_title_vice_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="style_title_vice_color" value="" />
+                                    <div class="colorpicker-submit" data-input-tag="input[name='content_title_vice']" data-color-tag="input[name='style_title_vice_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_title_right_name')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="style_title_more_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="style_title_more_color" value="" />
+                                    <div class="colorpicker-submit" data-input-tag="input[name='content_title_more']" data-color-tag="input[name='style_title_more_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_title_keywords')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="style_keywords_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="style_keywords_text_color" value="" />
+                                    <div class="colorpicker-submit" data-color-tag="input[name='style_keywords_text_color']"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                            <div class="layout-sides-unified">
+                                <label class="layout-sides-label">{{:MyLang('layout.view_module_title_keywords_icon')}}</label>
+                                <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="style_keywords_icon_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                    <input type="hidden" name="style_keywords_icon_color" value="" />
+                                    <div class="colorpicker-submit" data-color-tag="input[name='style_keywords_icon_color']" data-color-style="color" data-input-tag=".layout-keywords-icon-row .layout-notice-title-icon-font"></div>
+                                    <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -82,6 +224,7 @@
                     <div class="am-panel-bd">
                         <!-- 背景色 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
 
                         <!-- 圆角 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
@@ -100,8 +243,16 @@
                     </div>
                 </div>
 
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade,up,left,right',
+                    'hover' => 'color,underline,float',
+                    'loop'  => 'float,swing',
+                    'enter_scope' => 'module,title,vice',
+                    'hover_scope' => 'title,vice,module',
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>

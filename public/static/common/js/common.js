@@ -1079,8 +1079,9 @@ function VideoFileUploadShow (class_name, show_video, default_video) {
  * @param   {[string]}  on_close	  [关闭监听方法]
  * @param   {[string]}  offcanvas     [侧边栏弹窗 top/bottom/left/right]
  * @param   {[int]}     close_via_dimmer [是否允许点击遮罩关闭 默认1允许、0禁止]
+ * @param   {[int]}     z_index       [自定义弹窗层级，0或不传则用默认；遮罩为 z_index-1]
  */
-function ModalLoad (url, title, class_tag, full = 0, full_max = 0, full_max_size = '', on_open = '', on_close = '', offcanvas = '', close_via_dimmer = 1) {
+function ModalLoad (url, title, class_tag, full = 0, full_max = 0, full_max_size = '', on_open = '', on_close = '', offcanvas = '', close_via_dimmer = 1, z_index = 0) {
     // class 定义
     var ent = 'popup-iframe';
 
@@ -1115,6 +1116,7 @@ function ModalLoad (url, title, class_tag, full = 0, full_max = 0, full_max_size
         content: '<iframe src="' + RequestUrlHandle(url) + '" width="100%" height="100%" class="am-block" id="' + iframe_id + '"></iframe>',
         class: ent,
         closeViaDimmer: !(close_via_dimmer === 0 || close_via_dimmer === false || close_via_dimmer === '0'),
+        zIndex: parseInt(z_index, 10) || 0,
         onOpen: function () {
             // 子页面样式处理
             IframeSubpageStyleHandle(iframe_id, 'iframe-popup-page');
@@ -3781,28 +3783,35 @@ function DataPrintHandle (e = null, is_pdf = 0, index = null) {
     // 是否数组
     if(Array.isArray(print_template)) {
         var items = [];
-        print_template.forEach(v => {
+        var has_default = false;
+        print_template.forEach(function (v, i) {
             if((v.name || null) != null) {
-                items.push({content: v.name});
+                var selected = parseInt(v.is_default || 0) === 1;
+                if(selected) {
+                    has_default = true;
+                }
+                items.push({content: v.name, index: i, selected: selected});
             }
         });
         // 只有一条模板或指定模板
         if(items.length == 1 || index !== null) {
-            print_template = print_template[parseInt(index || 0)]['config'] || null;
+            var use_index = index !== null ? parseInt(index) : parseInt(items[0].index || 0);
+            print_template = (print_template[use_index] || {})['config'] || null;
             if (print_template == null) {
                 Prompt(window['lang_operate_params_error'] || '操作参数有误');
                 return false;
             }
         } else {
-            // 多条的时候选择模板打印
+            // 多条的时候选择模板打印；有默认模板时先选中，点打印直接用选中项
             AMUI.dialog.actions({
                 title: '',
                 config: {
                     closeViaDimmer: false
                 },
                 items: items,
-                onSelected: function (index, obj, modal) {
-                    DataPrintHandle(e, is_pdf, index);
+                confirmText: has_default ? (window['lang_print_title'] || '打印') : '',
+                onSelected: function (pick_index, obj, modal) {
+                    DataPrintHandle(e, is_pdf, pick_index);
                     modal.modal('close');
                 }
             });
@@ -3925,9 +3934,9 @@ function InputClearOutHandle (e) {
                 if (!e.next().is('a.input-clearout-submit')) {
                     e.after('<a href="javascript:;" class="input-clearout-submit"><i>&times;</i></a>');
                 }
-                // 清除按钮位置处理
+                // 清除按钮位置：top = 输入框顶 + (输入框高度 - 圆圈高度) / 2
                 var scroll_top = $(document).scrollTop();
-                var top = e.offset().top - scroll_top - 3;  // 解决清除按钮位置偏下的问题
+                var input_top = e.offset().top - scroll_top;
                 var left = e.offset().left;
                 var width = e.innerWidth();
                 var height = e.innerHeight();
@@ -3935,24 +3944,30 @@ function InputClearOutHandle (e) {
                 // 存在popup弹窗则减去弹窗的外边距
                 if (e.parents('.am-popup').length > 0) {
                     var offset = e.parents('.am-popup').offset();
-                    top -= offset.top - scroll_top;
+                    input_top -= offset.top - scroll_top;
                     left -= offset.left;
                 }
                 // 存在modal弹窗则减去弹窗的外边距
                 if (e.parents('.am-modal').length > 0) {
                     var offset = e.parents('.am-modal .am-modal-dialog').offset();
-                    top -= offset.top - scroll_top;
+                    input_top -= offset.top - scroll_top;
                     left -= offset.left;
                 }
                 // 存在tabs
                 if (e.parents('.am-tab-panel').length > 0) {
                     var offset = e.parents('.am-tab-panel').offset();
                     left -= offset.left;
-                    top = (scroll_top > 0) ? (scroll_top + top) - offset.top : top - offset.top;
+                    input_top = (scroll_top > 0) ? (scroll_top + input_top) - offset.top : input_top - offset.top;
                 }
 
-                // 设置位置
-                e.next().css({ 'left': (left + width - 23) + 'px', 'top': (top + 4) + 'px', 'padding': (((height - 14) / 2) - 0.5) + 'px 4px' });
+                var root_size = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 10;
+                var icon_size = 1.6 * root_size;
+                var pad = 1;
+                e.next().css({
+                    'left': (left + width - icon_size - pad - 3) + 'px',
+                    'padding': pad + 'px',
+                    'top': (input_top + (height - icon_size) / 2 - pad) + 'px'
+                });
                 e.addClass('input-clearout-element');
 
                 return false;
@@ -3993,6 +4008,32 @@ function ColorPickerApplyStyle (tag, style_value) {
 }
 
 /**
+ * 颜色选择器绑定的隐藏域（仅当前表单，避免同名串改）
+ */
+function ColorPickerBoundInput ($submit) {
+    var $input = $submit.parent().find('input').first();
+    if ($input.length > 0) {
+        return $input;
+    }
+    var tag = $submit.data('color-tag');
+    if (!tag) {
+        return $();
+    }
+    var $form = $submit.closest('form');
+    if ($form.length > 0) {
+        var $scoped = $form.find(tag);
+        if ($scoped.length > 0) {
+            return $scoped.first();
+        }
+        var name_match = String(tag).match(/name=['"]([^'"]+)['"]/);
+        if (name_match) {
+            return $form.find('input[name="' + name_match[1] + '"]').first();
+        }
+    }
+    return $(tag).first();
+}
+
+/**
  * 颜色选择器初始化
  * @author  Devil
  * @blog    http://gong.gg/
@@ -4003,25 +4044,34 @@ function ColorPickerApplyStyle (tag, style_value) {
 function ColorPickerInit () {
     // 颜色选择器
     if ($('.colorpicker-container .colorpicker-submit').length > 0) {
-        // 初始化
+        // 初始化（已有表单值优先，禁止用 data-color / 全局选择器覆盖 FormDataFill）
         $('.colorpicker-container .colorpicker-submit').each(function (k, v) {
-            // 初始化颜色
-            var init_color = $(this).attr('data-color') || $(this).parent().find('input').val() || '';
+            var $el = $(this);
+            var $input = ColorPickerBoundInput($el);
+            // 有隐藏域则只用其值（含空）；无隐藏域才回退 data-color
+            var init_color = ($input.length > 0) ? ($input.val() || '') : ($el.attr('data-color') || '');
             // css样式
-            var color_style = $(this).attr('data-color-style') || 'color';
+            var color_style = $el.attr('data-color-style') || 'color';
             var style_arr = color_style.split('|');
             var style_value = {};
             for (var i in style_arr) {
                 style_value[style_arr[i]] = init_color;
             }
-            // input 赋值
-            $($(this).data('color-tag')).val(init_color);
+            // 只写回当前绑定隐藏域，不全局同名赋值
+            if ($input.length > 0) {
+                $input.val(init_color);
+            }
             // 其他dom赋值（标题预览等，需 !important）
-            ColorPickerApplyStyle($(this).data('input-tag'), style_value);
-            // 当前元素初始背景
-            $(this).css('background', init_color);
-            // 当前元素已初始的组件背景
-            $(this).find('.fcolorpicker-curbox').css('background', init_color);
+            ColorPickerApplyStyle($el.data('input-tag'), style_value);
+            // 当前元素初始背景（空则透明棋盘）
+            if (init_color) {
+                $el.css('background', init_color);
+                $el.find('.fcolorpicker-curbox').css('background', init_color);
+            } else {
+                $el.css('background', '');
+                $el.find('.fcolorpicker-curbox').css('background', '');
+            }
+            $el.attr('data-color', init_color);
         });
 
         // 调用颜色组件
@@ -4030,8 +4080,9 @@ function ColorPickerInit () {
             if ($self[0] && $self.find('.fcolorpicker-curbox').length == 0) {
                 // 颜色格式
                 var color_format = $self.attr('data-color-format') || 'hex';
-                // 初始化颜色
-                var init_color = $self.attr('data-color') || $($self.data('color-tag')).val() || '';
+                // 初始化颜色：有绑定隐藏域只用其值（空=未设置），不回退 data-color
+                var $bound_input = ColorPickerBoundInput($self);
+                var init_color = ($bound_input.length > 0) ? ($bound_input.val() || '') : ($self.attr('data-color') || '');
                 // css样式
                 var color_style = $self.attr('data-color-style') || 'color';
                 var color_style_arr = color_style.split('|');
@@ -4043,9 +4094,10 @@ function ColorPickerInit () {
                     for (var i in color_style_arr) {
                         style_value[color_style_arr[i]] = '';
                     }
-                    $($self.data('color-tag')).val('');
+                    var $input = ColorPickerBoundInput($self);
+                    $input.val('');
                     ColorPickerApplyStyle($self.data('input-tag'), style_value);
-                    $($self.data('color-tag')).trigger('change');
+                    $input.trigger('change');
                     $self.css('background', '');
                     $self.find('.fcolorpicker-curbox').css('background', '');
                     $self.attr('data-color', '');
@@ -4074,55 +4126,43 @@ function ColorPickerInit () {
                     },
                     onChange: function (color) {
                         var style_value = {};
+                        var $input = ColorPickerBoundInput($self);
+                        var color_val = '';
                         if (color.colorType === 'linear-gradient' || color.colorType === 'radial-gradient') {
                             // 只适用于背景色
-                            for (var i in color_style_arr) {
-                                style_value[color_style_arr[i]] = color.color.str;
-                            }
-                            // input 赋值
-                            $($self.data('color-tag')).val(color.color.str);
-                            $self.attr('data-color', color.color.str);
-                            // 当前自身按钮背景色
-                            $self.css('background', color.color.str);
+                            color_val = color.color.str;
                         } else {
-                            for (var i in color_style_arr) {
-                                style_value[color_style_arr[i]] = color.color[color_format];
-                            }
-                            // input 赋值
-                            $($self.data('color-tag')).val(color.color[color_format]);
-                            $self.attr('data-color', color.color[color_format]);
-                            // 当前自身按钮背景色
-                            $self.css('background', color.color[color_format]);
+                            color_val = color.color[color_format];
                         }
+                        for (var i in color_style_arr) {
+                            style_value[color_style_arr[i]] = color_val;
+                        }
+                        $input.val(color_val);
+                        $self.attr('data-color', color_val);
+                        $self.css('background', color_val);
                         // 其他dom赋值
                         ColorPickerApplyStyle($self.data('input-tag'), style_value);
-                        $($self.data('color-tag')).trigger('change');
+                        $input.trigger('change');
                     },
                     onConfirm: function (color) {
                         var style_value = {};
+                        var $input = ColorPickerBoundInput($self);
+                        var color_val = '';
                         if (color.colorType === 'linear-gradient' || color.colorType === 'radial-gradient') {
                             // 只适用于背景色
-                            for (var i in color_style_arr) {
-                                style_value[color_style_arr[i]] = color.color.str;
-                            }
-                            // input 赋值
-                            $($self.data('color-tag')).val(color.color.str);
-                            $self.attr('data-color', color.color.str);
-                            // 当前自身按钮背景色
-                            $self.css('background', color.color.str);
+                            color_val = color.color.str;
                         } else {
-                            for (var i in color_style_arr) {
-                                style_value[color_style_arr[i]] = color.color[color_format];
-                            }
-                            // input 赋值
-                            $($self.data('color-tag')).val(color.color[color_format]);
-                            $self.attr('data-color', color.color[color_format]);
-                            // 当前自身按钮背景色
-                            $self.css('background', color.color[color_format]);
+                            color_val = color.color[color_format];
                         }
+                        for (var i in color_style_arr) {
+                            style_value[color_style_arr[i]] = color_val;
+                        }
+                        $input.val(color_val);
+                        $self.attr('data-color', color_val);
+                        $self.css('background', color_val);
                         // 其他dom赋值
                         ColorPickerApplyStyle($self.data('input-tag'), style_value);
-                        $($self.data('color-tag')).trigger('change');
+                        $input.trigger('change');
                     }
                 });
                 // 面板追加独立「清除」按钮；并将「取消」改为「关闭」（autoConfirm 下取消仅关面板）
@@ -4523,6 +4563,104 @@ function FormTableContentModuleResponseHandle (result) {
 }
 
 /**
+ * 公告跑马灯：按恒定像素速度计算一轮时间（文案长短只影响时长，不影响快慢观感）
+ */
+function ModuleNoticeMarqueePxPerSec (speed) {
+    speed = Math.max(1, Math.min(10, parseInt(speed, 10) || 3));
+    var map = {1: 15, 2: 25, 3: 40, 4: 55, 5: 75, 6: 95, 7: 120, 8: 150, 9: 180, 10: 220};
+    return map[speed] || 40;
+}
+
+function ModuleNoticeMarqueeInit ($scope) {
+    ($scope || $(document)).find('.module-notice-content .notice-marquee').each(function () {
+        var $mq = $(this);
+        var $track = $mq.find('.notice-marquee-track');
+        var $text = $track.find('.notice-marquee-text').first();
+        if ($track.length <= 0 || $text.length <= 0) {
+            return;
+        }
+        var speed = parseInt($mq.attr('data-speed'), 10) || 3;
+        var px = parseFloat($mq.attr('data-px-per-sec'));
+        if (isNaN(px) || px <= 0) {
+            px = ModuleNoticeMarqueePxPerSec(speed);
+        }
+        var w = 0;
+        try {
+            w = $text[0].getBoundingClientRect().width;
+        } catch (e) {}
+        if (!w) {
+            w = $text.outerWidth() || 0;
+        }
+        if (w <= 0) {
+            w = 120;
+        }
+        var sec = Math.max(0.8, w / px);
+        var anim = 'notice-marquee-scroll ' + sec + 's linear infinite';
+        $track.css({'animation': 'none', '-webkit-animation': 'none'});
+        if ($track[0]) {
+            $track[0].offsetWidth;
+        }
+        $track.css({'animation': anim, '-webkit-animation': anim});
+    });
+}
+
+/**
+ * 公告模块滚动初始化（纵向上滑 / 横向左滑）
+ */
+function ModuleNoticeScrollInit ($scope) {
+    ($scope || $(document)).find('.module-notice-content .notice-swiper[data-interval]').each(function () {
+        var $box = $(this);
+        var timer = $box.data('notice-timer');
+        if (timer) {
+            clearInterval(timer);
+            $box.removeData('notice-timer');
+        }
+        var anim_timer = $box.data('notice-anim-timer');
+        if (anim_timer) {
+            clearTimeout(anim_timer);
+            $box.removeData('notice-anim-timer');
+        }
+        var direction = ($box.attr('data-direction') === 'horizontal') ? 'horizontal' : 'vertical';
+        var $items = $box.find('.notice-item');
+        $box.removeClass('notice-dir-vertical notice-dir-horizontal is-ready')
+            .addClass('notice-dir-' + direction);
+        $items.removeClass('am-hide is-active is-out is-prep');
+        if ($items.length <= 0) {
+            return;
+        }
+        $items.eq(0).addClass('is-active');
+        $box.addClass('is-ready');
+        if ($items.length <= 1) {
+            return;
+        }
+        var idx = 0;
+        var interval = Math.max(1, parseInt($box.attr('data-interval'), 10) || 3) * 1000;
+        timer = setInterval(function () {
+            if (!$box.closest('body').length) {
+                clearInterval(timer);
+                return;
+            }
+            var next = (idx + 1) % $items.length;
+            var $cur = $items.eq(idx);
+            var $nxt = $items.eq(next);
+            // 下一帧先放到入场起点，再切到 active 形成滑动
+            $nxt.addClass('is-prep');
+            // 强制回流，确保 is-prep 生效后再过渡
+            $nxt[0] && $nxt[0].offsetWidth;
+            $cur.removeClass('is-active is-prep').addClass('is-out');
+            $nxt.removeClass('is-prep').addClass('is-active');
+            anim_timer = setTimeout(function () {
+                $cur.removeClass('is-out');
+                $box.removeData('notice-anim-timer');
+            }, 450);
+            $box.data('notice-anim-timer', anim_timer);
+            idx = next;
+        }, interval);
+        $box.data('notice-timer', timer);
+    });
+}
+
+/**
  * 初始化生成滚动箭头
  * @author  Devil
  * @blog    http://gong.gg/
@@ -4598,6 +4736,131 @@ function CommonFormUploadEditorSingleBackHandle (params) {
     } else {
         Prompt(params.msg);
     }
+}
+
+/**
+ * 替换上传地址中的 path_type（与 UEditor actionUrlPathTypeReplace 一致）
+ * @author  Devil
+ * @blog    http://gong.gg/
+ * @version 1.0.0
+ * @date    2026-11-11
+ * @desc    description
+ * @param   {[string]}        url   [上传地址]
+ * @param   {[string]}        value [path_type]
+ */
+function CommonFormUploadEditorPathTypeReplace (url, value) {
+    url = url || '';
+    value = value || '';
+    if (url === '' || value === '') {
+        return url;
+    }
+    if (url.indexOf('path_type') != -1) {
+        var arr = url.split('path_type');
+        var ds = arr[1].substr(0, 1);
+        var temp = arr[1].substr(1);
+        var last = '';
+        var loc = temp.indexOf('.');
+        if (loc == -1) {
+            loc = temp.indexOf('?');
+            if (loc == -1) {
+                loc = temp.indexOf('&');
+            }
+        }
+        if (loc != -1) {
+            last = temp.substr(loc);
+        }
+        return arr[0] + 'path_type' + ds + value + last;
+    }
+    return url + (url.indexOf('?') == -1 ? '?' : '&') + 'path_type=' + encodeURIComponent(value);
+}
+
+/**
+ * 按容器 data-path-type 同步直传表单 / 编辑器上传地址
+ * @author  Devil
+ * @blog    http://gong.gg/
+ * @version 1.0.0
+ * @date    2026-11-11
+ * @desc    避免页面默认 path_type（如 common、user-id）覆盖业务目录
+ * @param   {[object]}        $view_tag [上传容器]
+ */
+function CommonFormUploadEditorApplyPathType ($view_tag) {
+    if (!$view_tag || !$view_tag.length) {
+        return '';
+    }
+    var path_type = $view_tag.attr('data-path-type') || '';
+    if (!path_type) {
+        return '';
+    }
+    var $form = $('form.form-validation-common-upload-editor-single');
+    if ($form.length) {
+        var action = $form.attr('action') || '';
+        if (action) {
+            $form.attr('action', CommonFormUploadEditorPathTypeReplace(action, path_type));
+        }
+    }
+    var $editor = $('#upload-editor-view');
+    if ($editor.length) {
+        var data_url = $editor.attr('data-url') || '';
+        if (data_url) {
+            $editor.attr('data-url', CommonFormUploadEditorPathTypeReplace(data_url, path_type));
+        }
+    }
+    if (typeof upload_editor == 'object' && upload_editor && typeof upload_editor.getOpt === 'function' && typeof upload_editor.setOpt === 'function') {
+        try {
+            var server_url = upload_editor.getOpt('serverUrl') || '';
+            if (server_url) {
+                upload_editor.setOpt({ serverUrl: CommonFormUploadEditorPathTypeReplace(server_url, path_type) });
+            }
+        } catch (e) {}
+    }
+    return path_type;
+}
+
+/**
+ * 公共直传多文件串行上传（配合容器 data-is-multiple=1）
+ * @author  Devil
+ * @blog    http://gong.gg/
+ * @version 1.0.0
+ * @date    2026-11-11
+ * @desc    description
+ * @param   {[object]}        $form [上传表单]
+ * @param   {[array]}         files [File 列表]
+ * @param   {[int]}           index [当前下标]
+ */
+function CommonFormUploadEditorMultiFilesUpload ($form, files, index) {
+    files = files || [];
+    index = parseInt(index || 0) || 0;
+    if (!$form || !$form.length || index >= files.length) {
+        if ($form && $form.length) {
+            $form.find('button[type="reset"]').trigger('click');
+            $form.find('input[name="upfile"]').val('');
+            $form.removeData('upload-multiple').removeData('upload-remain');
+        }
+        return;
+    }
+    var fd = new FormData();
+    fd.append('upfile', files[index]);
+    fd.append('action', $form.find('input[name="action"]').val() || 'uploadimage');
+    $.ajax({
+        url: $form.attr('action'),
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (params) {
+            if (params && params.code == 0) {
+                CommonFormUploadEditorDataViewHandle([params.data], $($('body').attr('view-tag')).attr('data-dialog-type') || $('body').attr('dialog-type') || 'images');
+            } else if (params && params.msg) {
+                Prompt(params.msg);
+            }
+            CommonFormUploadEditorMultiFilesUpload($form, files, index + 1);
+        },
+        error: function () {
+            Prompt(window['lang_error_text'] || window['lang_network_error'] || '网络错误');
+            CommonFormUploadEditorMultiFilesUpload($form, files, index + 1);
+        }
+    });
 }
 
 /**
@@ -5069,35 +5332,209 @@ function VoiceNotice (mp3) {
 function AnnexView (type, value, obj) {
     if ((value || null) != null) {
         var title = (typeof (obj) == 'object') ? (obj.attr('data-title') || null) : null;
-        var html = null;
-        var style = 'max-width:100%; max-height:calc(90vh - 4.5rem); margin: 0 auto;';
-        switch (type) {
-            case 'video':
-                title = title || window['lang_video_preview_title'] || '视频预览';
-                html = '<video src="' + value + '" style="' + style + '" controls autoplay>your browser does not support the video tag</video>';
-                break;
-            default:
-                title = title || window['lang_images_preview_title'] || '图片预览';
-                html = '<img src="' + value + '" class="am-block" style="' + style + '" />';
-        }
-        // 是否存在元素对象
-        if (typeof (obj) == 'object') {
-            // 是否开启下载
-            if (parseInt(obj.attr('data-is-download') || 0) == 1) {
-                html += '<button type="button" class="am-btn am-btn-primary am-btn-xs am-radius am-animation-slide-bottom btn-loading-example common-annex-download-event" data-value="' + value + '" data-name="' + (obj.attr('data-download-name') || '') + '" data-am-loading="{spinner: \'circle-o-notch\', loadingText:\'\'}" style="position: absolute;left: calc(50% - 2rem);bottom: 1rem;height: 2.2rem;line-height: 2.2rem;"><i class="iconfont icon-download-b-line"></i></button>';
+        var list = [];
+        var index = 0;
+        var is_switch = false;
+        var is_download = false;
+        var download_name = '';
+        var data_class = '';
+
+        // 是否开启左右切换（data-view-switch="1"），同容器内多图/视频可切换
+        // 注意：不能用 closest 取容器——点击元素自身若也带该属性会命中自己，find 不到兄弟项
+        if (typeof (obj) == 'object' && obj.length) {
+            data_class = obj.attr('data-class') || '';
+            is_download = parseInt(obj.attr('data-is-download') || 0) == 1;
+            download_name = obj.attr('data-download-name') || '';
+            is_switch = parseInt(obj.attr('data-view-switch') || 0) == 1 || obj.parents('[data-view-switch="1"]').length > 0;
+            if (is_switch) {
+                var $scope = obj.parents('[data-view-switch="1"]').first();
+                if ($scope.length == 0) {
+                    $scope = obj.parent();
+                }
+                $scope.find('.common-annex-view-event').each(function () {
+                    var $el = $(this);
+                    if ($el.attr('data-view-switch') === '0') {
+                        return;
+                    }
+                    var item_type = $el.attr('data-type') || 'images';
+                    var item_value = $el.attr('data-value') || $el.attr('src') || '';
+                    if ((item_value || null) == null || item_value == '') {
+                        return;
+                    }
+                    if (item_value == value) {
+                        index = list.length;
+                    }
+                    list.push({
+                        type: item_type,
+                        value: item_value,
+                        title: $el.attr('data-title') || ''
+                    });
+                });
+                // 切换容器内即使只有1张也走全屏层（不回落系统 pureview/弹窗）；仅无有效媒体时关闭
+                if (list.length == 0) {
+                    is_switch = false;
+                }
             }
         }
-        if (html != null) {
+
+        // 非切换容器：仍走系统框架弹窗（不改弹窗结构，保留圆角）
+        if (!is_switch) {
+            window.__AnnexViewSwitchState = null;
+            var single_style = 'max-width:100%; max-height:calc(90vh - 4.5rem); margin: 0 auto;';
+            var single_html = '';
+            if (type == 'video') {
+                single_html = '<video src="' + value + '" style="' + single_style + '" controls autoplay>your browser does not support the video tag</video>';
+            } else {
+                single_html = '<img src="' + value + '" class="am-block" style="' + single_style + '" />';
+            }
+            if (is_download) {
+                single_html += '<button type="button" class="am-btn am-btn-primary am-btn-xs am-radius am-animation-slide-bottom btn-loading-example common-annex-download-event" data-value="' + value + '" data-name="' + download_name + '" data-am-loading="{spinner: \'circle-o-notch\', loadingText:\'\'}" style="position: absolute;left: calc(50% - 2rem);bottom: 1rem;height: 2.2rem;line-height: 2.2rem;"><i class="iconfont icon-download-b-line"></i></button>';
+            }
+            var single_title = title || ((type == 'video') ? (window['lang_video_preview_title'] || '视频预览') : (window['lang_images_preview_title'] || '图片预览'));
             AMUI.dialog.alert({
-                title: title,
+                title: single_title,
                 isClose: true,
-                config: {},
-                style: 'max-width: 80%; max-height: 90%; left: auto; min-width: 12rem;',
-                content_style: 'padding: 0; border-bottom: 0;',
-                content: '<div class="'+((typeof (obj) == 'object') ? (obj.attr('data-class') || '') : '')+'">'+html+'</div>',
+                content: single_html
             });
+            return;
         }
+
+        // 切换模式：自定义全屏层，不使用框架预览弹窗
+        AnnexViewClose();
+        var current = list[index] || { type: type, value: value, title: title || '' };
+        var show_nav = list.length > 1;
+        var media_html = AnnexViewSwitchMediaHtml(current, is_download, download_name);
+        var fs_html = '';
+        fs_html += '<div class="common-annex-view-fullscreen ' + data_class + '" data-index="' + index + '">';
+        fs_html += '<a href="javascript:;" class="common-annex-view-close" title="' + (window['lang_close_title'] || '关闭') + '">&times;</a>';
+        fs_html += '<div class="common-annex-view-stage"><div class="common-annex-view-media">' + media_html + '</div></div>';
+        if (show_nav) {
+            fs_html += '<a href="javascript:;" class="common-annex-view-arrow common-annex-view-prev" title="' + (window['lang_operate_before_title'] || '上一个') + '">&#10094;</a>';
+            fs_html += '<a href="javascript:;" class="common-annex-view-arrow common-annex-view-next" title="' + (window['lang_operate_after_title'] || '下一个') + '">&#10095;</a>';
+            fs_html += '<div class="common-annex-view-index">' + (index + 1) + '/' + list.length + '</div>';
+        }
+        fs_html += '</div>';
+
+        window.__AnnexViewSwitchState = {
+            list: list,
+            index: index,
+            is_download: is_download,
+            download_name: download_name,
+            mode: 'fullscreen'
+        };
+        var $body = $('body');
+        if (!$body.attr('data-annex-overflow')) {
+            $body.attr('data-annex-overflow', $body.css('overflow') || '');
+        }
+        $body.append(fs_html).css('overflow', 'hidden');
     }
+}
+
+/**
+ * 切换预览媒体 HTML
+ */
+function AnnexViewSwitchMediaHtml (item, is_download, download_name) {
+    var html = '';
+    if ((item.type || '') == 'video') {
+        html = '<video src="' + item.value + '" controls autoplay>your browser does not support the video tag</video>';
+    } else {
+        html = '<img src="' + item.value + '" alt="" />';
+    }
+    if (is_download) {
+        html += '<button type="button" class="am-btn am-btn-primary am-btn-xs am-radius btn-loading-example common-annex-download-event" data-value="' + item.value + '" data-name="' + (download_name || '') + '" data-am-loading="{spinner: \'circle-o-notch\', loadingText:\'\'}"><i class="iconfont icon-download-b-line"></i></button>';
+    }
+    return html;
+}
+
+/**
+ * 关闭全屏附件预览
+ */
+function AnnexViewClose () {
+    var $fs = $('.common-annex-view-fullscreen');
+    if ($fs.length) {
+        $fs.remove();
+    }
+    window.__AnnexViewSwitchState = null;
+    var $body = $('body');
+    if ($body.attr('data-annex-overflow') !== undefined) {
+        $body.css('overflow', $body.attr('data-annex-overflow') || '');
+        $body.removeAttr('data-annex-overflow');
+    }
+}
+
+/**
+ * 视频缩略图加载首帧
+ * @author  Devil
+ * @blog    http://gong.gg/
+ * @version 1.0.0
+ * @date    2026-11-06
+ * @desc    给 video.sns-moment-video-poster / [data-video-poster="1"] 定位到首帧
+ * @param   {[object]}        scope [可选，限定范围 jQuery对象或选择器]
+ */
+function VideoPosterFrameInit (scope) {
+    var $list = $(scope || document).find('video.sns-moment-video-poster, video[data-video-poster="1"]');
+    if ($list.length == 0) {
+        return;
+    }
+    $list.each(function () {
+        var video = this;
+        if (video.getAttribute('data-poster-inited') == '1') {
+            return;
+        }
+        video.setAttribute('data-poster-inited', '1');
+        video.muted = true;
+        video.playsInline = true;
+        var seekFrame = function () {
+            try {
+                if (video.readyState >= 1) {
+                    // 取接近开头的一帧，避免纯黑
+                    var t = 0.1;
+                    if (!isNaN(video.duration) && video.duration > 0) {
+                        t = Math.min(0.5, Math.max(0.05, video.duration * 0.05));
+                    }
+                    if (Math.abs((video.currentTime || 0) - t) > 0.01) {
+                        video.currentTime = t;
+                    }
+                }
+            } catch (e) {}
+        };
+        video.addEventListener('loadedmetadata', seekFrame);
+        video.addEventListener('loadeddata', seekFrame);
+        // 已缓存时主动触发
+        if (video.readyState >= 1) {
+            seekFrame();
+        } else {
+            try { video.load(); } catch (e) {}
+        }
+    });
+}
+
+/**
+ * 公共附件预览左右切换
+ * @author  Devil
+ * @blog    http://gong.gg/
+ * @version 1.0.0
+ * @date    2026-11-06
+ * @desc    data-view-switch="1" 时可用
+ * @param   {[int]}           step [步进 -1|1]
+ */
+function AnnexViewSwitch (step) {
+    var state = window.__AnnexViewSwitchState || null;
+    if (state == null || !state.list || state.list.length <= 1) {
+        return;
+    }
+    var len = state.list.length;
+    var index = (parseInt(state.index || 0) + parseInt(step || 0) + len) % len;
+    state.index = index;
+    var item = state.list[index];
+    var $fs = $('.common-annex-view-fullscreen');
+    if ($fs.length == 0) {
+        return;
+    }
+    // 只替换中间媒体，左右按钮/页码容器固定，避免操作区抖动
+    $fs.attr('data-index', index);
+    $fs.find('.common-annex-view-media').html(AnnexViewSwitchMediaHtml(item, state.is_download, state.download_name));
+    $fs.find('.common-annex-view-index').text((index + 1) + '/' + len);
 }
 
 /**
@@ -5589,6 +6026,10 @@ $(function () {
     // 表格初始化
     FormTableContainerInit();
 
+    // 公告列表滚动 + 文本跑马灯
+    ModuleNoticeScrollInit();
+    ModuleNoticeMarqueeInit();
+
     // 颜色选择器初始化
     ColorPickerInit();
 
@@ -5603,6 +6044,17 @@ $(function () {
 
     // highlight代码高亮初始化
     HighlightInit();
+
+    // 视频缩略图首帧
+    VideoPosterFrameInit();
+    // 异步渲染后补充首帧（如表格翻页）
+    var video_poster_timer = null;
+    $(document).ajaxComplete(function () {
+        clearTimeout(video_poster_timer);
+        video_poster_timer = setTimeout(function () {
+            VideoPosterFrameInit();
+        }, 200);
+    });
 
     // 隐藏播放器下载按钮和右击事件
     $('video').attr('controlslist', 'nodownload');
@@ -5762,6 +6214,25 @@ $(function () {
             });
         }
         return false;
+    });
+
+    // 表格公共批量下载（勾选 ids 后新窗口下载；多个由后端打成外层 zip）
+    $(document).on('click', '.form-table-operate-top-download-submit', function () {
+        var url = $(this).attr('data-url') || $(this).data('url') || null;
+        if (url == null) {
+            Prompt(window['lang_operate_params_error'] || 'url参数有误');
+            return false;
+        }
+        var form = $(this).attr('data-form') || $(this).data('form') || 'form_checkbox_value';
+        var values = FromTableCheckedValues(form, '.am-table-scrollable-horizontal');
+        if (values.length <= 0) {
+            Prompt(window['lang_before_choice_data_tips'] || '请先选择数据');
+            return false;
+        }
+        var key = $(this).attr('data-key') || $(this).data('key') || 'ids';
+        // 用 UrlFieldReplace 写入参数，避免手动拼在 .html 后被 RequestUrlHandle 丢掉
+        url = UrlFieldReplace(key, values.join(','), url);
+        window.open(RequestUrlHandle(url));
     });
 
     // 表格公共删除操作
@@ -6609,16 +7080,17 @@ $(function () {
         if($view_tag != null) {
             // 是否限制数量
             var max_number = $view_tag.attr('data-max-number') || 0;
+            var upload_count = 0;
             if (max_number > 0 && $view_tag.find('li').length > 0) {
-                var count = 0;
                 var remove_default_images = $view_tag.data('remove-default-images') || null;
                 $view_tag.find('li').each(function (k, v) {
                     // 默认图片项不参与数量计算、li是按钮则不参与计算
                     if ($(this).find('img').attr('src') != remove_default_images && !$(this).hasClass('plug-file-upload-submit')) {
-                        count++;
+                        upload_count++;
                     }
                 });
-                if (count > max_number) {
+                // 限 1 个时上传回调会先清空再写入，允许打开选择器做替换；多图才拦截
+                if (upload_count >= max_number && parseInt(max_number, 10) > 1) {
                     var temp_msg = window['lang_upload_annex_max_tips'] || '最多上传{value}个附件';
                     Prompt(temp_msg.replace('{value}', max_number));
                     return false;
@@ -6635,6 +7107,8 @@ $(function () {
             var dialog_type = $view_tag.attr('data-dialog-type');
         } else {
             var dialog_type = $(this).attr('data-dialog-type');
+            var upload_count = 0;
+            var max_number = 0;
         }
 
         // 加载组件类型
@@ -6671,14 +7145,36 @@ $(function () {
         $('body').attr('back-fun', $(this).attr('data-back-fun') || '');
         $('body').attr('back-mark', $(this).attr('data-back-mark') || '');
 
+        // 按容器 data-path-type 同步上传目录（与业务层声明一致）
+        if ($view_tag != null) {
+            CommonFormUploadEditorApplyPathType($view_tag);
+        }
+
         // 直接调用上传
         var is_direct = parseInt($(this).attr('data-is-direct') || 0);
 
-        // 是否单个上传
+        // 是否直传系统选择器（data-is-single / data-is-direct）；data-is-multiple=1 时图片可多选
         if (($view_tag != null && parseInt($view_tag.data('is-single') || 0) == 1) || is_direct == 1) {
             var $form = $('form.form-validation-common-upload-editor-single');
+            var $file = $form.find('input[name="upfile"]');
+            var is_multiple = ($view_tag != null && parseInt($view_tag.data('is-multiple') || 0) == 1 && form_action == 'uploadimage') ? 1 : 0;
+            var remain = 0;
+            if ($view_tag != null) {
+                max_number = parseInt($view_tag.attr('data-max-number') || 0, 10) || 0;
+                remain = max_number > 0 ? Math.max(0, max_number - (upload_count || 0)) : 0;
+            }
             $form.find('input[name="action"]').val(form_action);
-            $form.find('input[name="upfile"]').attr('accept', form_action == 'uploadimage' ? 'image/*' : (form_action == 'uploadvideo' ? 'video/*' : '')).trigger('click');
+            $file.attr('accept', form_action == 'uploadimage' ? 'image/*' : (form_action == 'uploadvideo' ? 'video/*' : ''));
+            if (is_multiple == 1) {
+                $file.attr('multiple', 'multiple');
+            } else {
+                $file.removeAttr('multiple');
+            }
+            $form.data('upload-multiple', is_multiple);
+            $form.data('upload-remain', remain);
+            // 清空以便重复选择同一批文件也能触发 change
+            $file.val('');
+            $file.trigger('click');
             return false;
         }
 
@@ -6688,9 +7184,29 @@ $(function () {
         dialog.open();
     });
 
-    // 公共单个文件上传表单
+    // 公共单个/多文件直传表单
     $('form.form-validation-common-upload-editor-single input[name="upfile"]').on('change', function () {
-        $(this).parents('form').find('button[type="submit"]').trigger('click');
+        var $input = $(this);
+        var $form = $input.parents('form');
+        var files = ($input.get(0) && $input.get(0).files) ? $input.get(0).files : null;
+        if (!files || !files.length) {
+            return;
+        }
+        var is_multiple = parseInt($form.data('upload-multiple') || 0) == 1;
+        if (!is_multiple || files.length <= 1) {
+            $form.find('button[type="submit"]').trigger('click');
+            return;
+        }
+        // 多选：按剩余名额截取后串行上传
+        var remain = parseInt($form.data('upload-remain') || 0, 10) || 0;
+        var list = Array.prototype.slice.call(files);
+        if (remain > 0 && list.length > remain) {
+            list = list.slice(0, remain);
+            var temp_msg = window['lang_upload_images_max_tips'] || '最多上传{value}张图片';
+            var max_number = $($('body').attr('view-tag')).attr('data-max-number') || remain;
+            Prompt(temp_msg.replace('{value}', max_number));
+        }
+        CommonFormUploadEditorMultiFilesUpload($form, list, 0);
     });
 
     // 删除容器中的内容（排除上传和查看icon）
@@ -6750,6 +7266,41 @@ $(function () {
         var type = $(this).attr('data-type') || 'images';
         var value = $(this).attr('data-value') || $(this).attr('src') || null;
         AnnexView(type, value, $(this));
+    });
+
+    // 公共附件预览左右切换（全屏层）
+    $(document).on('click', '.common-annex-view-fullscreen .common-annex-view-prev', function () {
+        AnnexViewSwitch(-1);
+        return false;
+    });
+    $(document).on('click', '.common-annex-view-fullscreen .common-annex-view-next', function () {
+        AnnexViewSwitch(1);
+        return false;
+    });
+    // 关闭全屏预览
+    $(document).on('click', '.common-annex-view-fullscreen .common-annex-view-close', function () {
+        AnnexViewClose();
+        return false;
+    });
+    $(document).on('click', '.common-annex-view-fullscreen', function (e) {
+        // 点空白遮罩关闭；点媒体/按钮不关
+        if ($(e.target).closest('.common-annex-view-media, .common-annex-view-arrow, .common-annex-view-close, .common-annex-download-event').length) {
+            return;
+        }
+        AnnexViewClose();
+    });
+    // 键盘左右切换 / Esc 关闭
+    $(document).on('keydown', function (e) {
+        if ($('.common-annex-view-fullscreen').length == 0 || window.__AnnexViewSwitchState == null) {
+            return;
+        }
+        if (e.keyCode == 37) {
+            AnnexViewSwitch(-1);
+        } else if (e.keyCode == 39) {
+            AnnexViewSwitch(1);
+        } else if (e.keyCode == 27) {
+            AnnexViewClose();
+        }
     });
 
     // 富文本图片预览
@@ -6865,9 +7416,11 @@ $(function () {
         if (close_via_dimmer == undefined) {
             close_via_dimmer = 1;
         }
+        // 自定义层级（嵌套弹窗场景用 data-z-index）
+        var z_index = parseInt($(this).attr('data-z-index'), 10) || 0;
 
         // 调用弹窗方法
-        ModalLoad(url, title, class_tag, full, full_max, full_max_size, on_open, on_close, offcanvas, close_via_dimmer);
+        ModalLoad(url, title, class_tag, full, full_max, full_max_size, on_open, on_close, offcanvas, close_via_dimmer, z_index);
     });
 
     // 加载 loading modal 弹层
@@ -8496,4 +9049,5 @@ $(function () {
         $parameters_table_use.find('tbody').html('');
         $parameters_table_custom.find('tbody').html('');
     });
+
 });

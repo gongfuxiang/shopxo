@@ -405,10 +405,8 @@ class PayEase
 
         $responseText = curl_exec($curl);
         if (curl_errno($curl) || $responseText === false) {
-            curl_close($curl);
             return DataReturn('请求错误', -1);
         }
-        curl_close($curl);
         preg_match_all('/(encryptKey|merchantId|data"):(\s+|")([^"\s]+)/s',$responseText,$m);
         list($encryptKey, $merchantId, $data) = $m[3];
         $responsedata = array("data" =>$data,"encryptKey"=>$encryptKey,"merchantId"=>$merchantId);

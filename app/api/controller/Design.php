@@ -12,6 +12,7 @@ namespace app\api\controller;
 
 use app\service\ApiService;
 use app\service\DesignService;
+use app\service\I18nService;
 use app\service\SystemBaseService;
 use app\module\LayoutModule;
 
@@ -37,7 +38,7 @@ class Design extends Common
     {
         if(!empty($this->data_request['id']))
         {
-            $key = 'api_design_data_'.intval($this->data_request['id']).'_'.SYSTEM_TYPE.'_'.APPLICATION_CLIENT_TYPE;
+            $key = 'api_design_data_'.intval($this->data_request['id']).'_'.SYSTEM_TYPE.'_'.APPLICATION_CLIENT_TYPE.'_'.I18nService::CurrentLang();
             $result = MyCache($key);
             if(empty($result) || (isset($this->data_request['is_cache']) && $this->data_request['is_cache'] == 0))
             {
@@ -62,7 +63,7 @@ class Design extends Common
                     DesignService::DesignAccessCountInc(['design_id'=>$data['id']]);
 
                     // 配置处理
-                    $layout_data = LayoutModule::ConfigHandle($data['config']);
+                    $layout_data = LayoutModule::ConfigHandle($data['config'], ['i18n_table'=>'design_layout', 'i18n_id'=>$data['id']]);
 
                     // 去除布局配置数据、避免很多配置数据造成带宽浪费
                     unset($data['config']);
@@ -77,7 +78,7 @@ class Design extends Common
                 // 缓存数据、没有用户登录信息则存储缓存
                 if(empty($this->user))
                 {
-                    MyCache($key, $result, 3600);
+                    MyCache($key, $result, LayoutModule::ShowTimeCacheExpire());
                 }
             } else {
                 $result['data']['is_result_data_cache'] = 1;

@@ -227,7 +227,6 @@ class Sms
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);
         $result = curl_exec($ch);
-        curl_close($ch);
         $result = json_decode($result, true);
         if(isset($result['Code']) && $result['Code'] == 'OK')
         {

@@ -411,6 +411,7 @@ return [
             'seo_title'         => 'SEO標題',
             'seo_keywords'      => 'SEO關鍵字',
             'seo_desc'          => 'SEO描述',
+            'share_images'      => '分享圖片',
             'add_time'          => '創建時間',
             'upd_time'          => '更新時間',
         ],
@@ -1316,6 +1317,8 @@ return [
         'no_data_store_to_text'                 => '到應用商店挑選挿件豐富網站>>',
         'plugins_category_title'                => '應用分類',
         'plugins_category_admin_title'          => '分類管理',
+'layout_card_title'                     => '卡片視圖',
+'layout_list_title'                     => '列表視圖',
         'plugins_menu_control_title'            => '左側選單',
     ],
 

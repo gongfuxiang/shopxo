@@ -398,12 +398,19 @@ class FileUtil
                 $value = @file_get_contents($value);
             }
 
-            // 包含php代码（<?php、短标签 <? 和 <?=，<?xml 不拦）。真实图片二进制里的 <? 字节不算
+            // 真实图片/音视频/PDF 二进制不做 HTML/PHP 特征拦截（压缩流里极易误命中 <?、src= 等）
+            // PDF 的 XMP 说明也固定带 <?xpacket，不是 PHP
+            if(self::IsImageBinary($value) || self::IsMediaBinary($value) || self::IsPdfBinary($value))
+            {
+                return DataReturn('success', 0);
+            }
+
+            // 包含php代码（<?php、短标签 <? 和 <?=，<?xml、PDF 的 <?xpacket 不拦）
             // 包含 script 脚本（含普通标签与 XML 命名空间形式如 <x:script>，防 ueditor catchfile 存 XSS）
             // 包含src引入文件
             // 包含href跳转地址
             // 包含iframe引入外部地址
-            if((!self::IsImageBinary($value) && preg_match('#<\?(?!xml\b)#i', $value))
+            if(preg_match('#<\?(?!xml\b|xpacket\b)#i', $value)
                 || preg_match('#<script\b#i', $value)
                 || preg_match('#<[a-z0-9_-]+:script\b#i', $value)
                 || preg_match('#src=#i', $value)
@@ -444,6 +451,75 @@ class FileUtil
             return !empty($info[2]) && $info[2] === IMAGETYPE_GIF;
         }
         return false;
+    }
+
+    /**
+     * 是否为音视频二进制（按文件头识别）
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-06
+     * @desc    mp4/mov/m4v（ftyp）、webm/mkv（EBML）、avi/wav（RIFF）、flv、ogg/ogv、mpeg-ts 等
+     * @param   [string]          $value [文件内容]
+     */
+    private static function IsMediaBinary($value)
+    {
+        if(!is_string($value) || strlen($value) < 12)
+        {
+            return false;
+        }
+        // ISO BMFF：mp4 / mov / m4v / 3gp 等（....ftyp....）
+        if(substr($value, 4, 4) === 'ftyp')
+        {
+            return true;
+        }
+        // Matroska / WebM
+        if(strncmp($value, "\x1A\x45\xDF\xA3", 4) === 0)
+        {
+            return true;
+        }
+        // RIFF：AVI / WAV（WEBP 已在图片识别）
+        if(strncmp($value, 'RIFF', 4) === 0)
+        {
+            $sub = substr($value, 8, 4);
+            if($sub === 'AVI ' || $sub === 'WAVE')
+            {
+                return true;
+            }
+        }
+        // FLV
+        if(strncmp($value, 'FLV', 3) === 0)
+        {
+            return true;
+        }
+        // Ogg（ogv/oga/ogg）
+        if(strncmp($value, 'OggS', 4) === 0)
+        {
+            return true;
+        }
+        // MPEG-PS / MPEG-TS 常见同步头
+        if(strncmp($value, "\x00\x00\x01\xBA", 4) === 0 || strncmp($value, "\x00\x00\x01\xB3", 4) === 0)
+        {
+            return true;
+        }
+        if($value[0] === "\x47" && strlen($value) >= 188)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 是否为 PDF（按文件头识别）
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-30
+     * @desc    电子发票等 PDF 的压缩流和 XMP 会带 <?xpacket、偶然的 <? 字节，不能按文本规则拦截
+     * @param   [string]          $value [文件内容]
+     */
+    private static function IsPdfBinary($value)
+    {
+        return is_string($value) && strncmp($value, '%PDF-', 5) === 0;
     }
 
     /**

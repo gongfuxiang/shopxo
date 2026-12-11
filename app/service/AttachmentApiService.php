@@ -14,6 +14,7 @@ use app\service\UeditorService;
 use app\service\AttachmentService;
 use app\service\AttachmentCategoryService;
 use app\service\AdminService;
+use app\service\UserService;
 
 /**
  * 附件api服务层
@@ -26,20 +27,46 @@ use app\service\AdminService;
 class AttachmentApiService
 {
     /**
-     * 校验后台管理员登录（附件写操作）
+     * 校验附件接口登录
+     * 后台管理员 或 前台用户（含多商户）任一即可
      * @author  Devil
      * @version 1.0.0
      * @date    2026-09-13
-     * @return  [array]  DataReturn；成功时 data 为管理员信息
+     * @return  [array]  DataReturn；data.auth_type=admin|user
      */
     private static function RequireAdmin()
     {
         $admin = AdminService::LoginInfo();
-        if(empty($admin))
+        if(!empty($admin))
         {
-            return DataReturn(MyLang('login_failure_tips'), -400);
+            return DataReturn('success', 0, [
+                'auth_type' => 'admin',
+                'admin'     => $admin,
+            ]);
         }
-        return DataReturn('success', 0, $admin);
+
+        $user = UserService::LoginUserInfo();
+        if(!empty($user['id']))
+        {
+            return DataReturn('success', 0, [
+                'auth_type' => 'user',
+                'user'      => $user,
+            ]);
+        }
+
+        return DataReturn(MyLang('login_failure_tips'), -400);
+    }
+
+    /**
+     * 附件接口登录校验（列表等）
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-17
+     * @return  [array]  DataReturn
+     */
+    public static function AdminLoginCheck()
+    {
+        return self::RequireAdmin();
     }
 
     /**
@@ -80,7 +107,17 @@ class AttachmentApiService
         {
             return $auth;
         }
-        $params['admin'] = $auth['data'];
+        // 前台用户只能改自己上传的附件
+        if(($auth['data']['auth_type'] ?? '') === 'user')
+        {
+            $own = AttachmentService::UserOwnAttachmentIds([isset($params['id']) ? $params['id'] : 0], $auth['data']['user']['id']);
+            if(empty($own))
+            {
+                return DataReturn(MyLang('no_power_tips'), -1);
+            }
+        } else {
+            $params['admin'] = $auth['data']['admin'];
+        }
         return AttachmentService::AttachmentSave($params);
     }
 
@@ -100,7 +137,23 @@ class AttachmentApiService
         {
             return $auth;
         }
-        $params['admin'] = $auth['data'];
+        // 前台用户只能删自己上传的附件
+        if(($auth['data']['auth_type'] ?? '') === 'user')
+        {
+            $ids = empty($params['ids']) ? (empty($params['id']) ? [] : $params['id']) : $params['ids'];
+            if(!is_array($ids))
+            {
+                $ids = explode(',', $ids);
+            }
+            $own = AttachmentService::UserOwnAttachmentIds($ids, $auth['data']['user']['id']);
+            if(empty($own) || count($own) != count(array_values(array_unique(array_filter(array_map('intval', (array) $ids))))))
+            {
+                return DataReturn(MyLang('no_power_tips'), -1);
+            }
+            $params['is_power_delete'] = 1;
+        } else {
+            $params['admin'] = $auth['data']['admin'];
+        }
         return AttachmentService::AttachmentDelete($params);
     }
 
@@ -217,6 +270,20 @@ class AttachmentApiService
         if($auth['code'] != 0)
         {
             return $auth;
+        }
+        // 前台用户只能移动自己上传的附件
+        if(($auth['data']['auth_type'] ?? '') === 'user')
+        {
+            $ids = empty($params['ids']) ? [] : $params['ids'];
+            if(!is_array($ids))
+            {
+                $ids = explode(',', $ids);
+            }
+            $own = AttachmentService::UserOwnAttachmentIds($ids, $auth['data']['user']['id']);
+            if(empty($own) || count($own) != count(array_values(array_unique(array_filter(array_map('intval', (array) $ids))))))
+            {
+                return DataReturn(MyLang('no_power_tips'), -1);
+            }
         }
         return AttachmentService::AttachmentMoveCategory($params);
     }

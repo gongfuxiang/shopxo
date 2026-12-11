@@ -1,0 +1,67 @@
+{{php}}
+    // 文章列表（文章模块渲染与文章选项卡共用）
+    $__al = empty($module_data['config']) ? [] : $module_data['config'];
+    $__al_mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $__al_show = empty($__al['view_list_show_style']) ? 'routine' : $__al['view_list_show_style'];
+    $__al_fc = empty($__al['frontend_config']) || !is_array($__al['frontend_config']) ? [] : $__al['frontend_config'];
+    $__al_list = empty($__al['data_list']) || !is_array($__al['data_list']) ? [] : $__al['data_list'];
+    $__al_item_style = empty($__al_fc['item_style']) ? '' : $__al_fc['item_style'];
+    $__al_list_ent = empty($__al_fc['list_ent']) ? '' : $__al_fc['list_ent'];
+    $__al_right = empty($__al_fc['item_right_style']) ? '' : $__al_fc['item_right_style'];
+    $__al_arr = empty($__al['view_list_show_style_value_arr']) || !is_array($__al['view_list_show_style_value_arr']) ? [] : $__al['view_list_show_style_value_arr'];
+    $__al_pack = \app\module\LayoutModule::CarouselNavPack($__al_arr);
+    $__al_nav = $__al_pack['class'];
+    $__al_nav_css = $__al_pack['css'];
+    $__al_item_width = empty($__al_arr['item_width']) ? 200 : intval($__al_arr['item_width']);
+    $__al_item_margin = empty($__al_arr['item_margin']) ? 0 : intval($__al_arr['item_margin']);
+    $__al_slideshow = (empty($__al_arr) || !isset($__al_arr['is_auto_play']) || $__al_arr['is_auto_play'] == 0) ? 'false' : 'true';
+    $__al_speed = empty($__al_arr['auto_play_interval']) ? 3000 : intval($__al_arr['auto_play_interval']) * 1000;
+    $__al_control = $__al_pack['control'] ? 'true' : 'false';
+    $__al_flex = '{itemWidth: '.$__al_item_width.', itemMargin: '.$__al_item_margin.', slideshow: '.$__al_slideshow.', slideshowSpeed: '.$__al_speed.', controlNav: '.$__al_control.'}';
+{{/php}}
+{{if !empty($__al_list)}}
+    {{if $__al_show eq 'rolling'}}
+        <div class="am-slider am-slider-default am-slider-carousel module-article-content {{$__al_nav}}" style="{{$__al_nav_css}}" data-am-flexslider="{{$__al_flex}}">
+            <div class="am-viewport">
+                <ul class="am-slides module-list-content">
+                    {{foreach $__al_list as $a}}
+                        <li>
+                            <div class="module-item" style="{{$__al_item_style}}">
+                                {{:ModuleInclude('../../../module/view/layout/public/common/article_item_cover', ['a' => $a, 'config' => $__al, 'frontend_config' => $__al_fc, 'link_mode' => $__al_mode])}}
+                                <div class="item-bottom">
+                                    {{:ModuleInclude('../../../module/view/layout/public/common/article_item_title', ['a' => $a, 'config' => $__al, 'link_mode' => $__al_mode])}}
+                                </div>
+                            </div>
+                        </li>
+                    {{/foreach}}
+                </ul>
+            </div>
+        </div>
+    {{elseif $__al_show eq 'leftright'}}
+        <ul class="module-article-content module-list-content is-leftright {{$__al_list_ent}}">
+            {{foreach $__al_list as $a}}
+                <li>
+                    <div class="module-item" style="{{$__al_item_style}}">
+                        {{:ModuleInclude('../../../module/view/layout/public/common/article_item_cover', ['a' => $a, 'config' => $__al, 'frontend_config' => $__al_fc, 'link_mode' => $__al_mode, 'extra_class' => 'am-fl'])}}
+                        <div class="am-fl" style="{{$__al_right}}">
+                            {{:ModuleInclude('../../../module/view/layout/public/common/article_item_title', ['a' => $a, 'config' => $__al, 'link_mode' => $__al_mode])}}
+                        </div>
+                    </div>
+                </li>
+            {{/foreach}}
+        </ul>
+    {{else /}}
+        <ul class="module-article-content module-list-content {{$__al_list_ent}}">
+            {{foreach $__al_list as $a}}
+                <li>
+                    <div class="module-item" style="{{$__al_item_style}}">
+                        {{:ModuleInclude('../../../module/view/layout/public/common/article_item_cover', ['a' => $a, 'config' => $__al, 'frontend_config' => $__al_fc, 'link_mode' => $__al_mode])}}
+                        <div class="item-bottom">
+                            {{:ModuleInclude('../../../module/view/layout/public/common/article_item_title', ['a' => $a, 'config' => $__al, 'link_mode' => $__al_mode])}}
+                        </div>
+                    </div>
+                </li>
+            {{/foreach}}
+        </ul>
+    {{/if}}
+{{/if}}

@@ -126,13 +126,13 @@
     <!-- 是否设计模式 -->
     {{if isset($is_design) and $is_design eq 1}}
         <div class="am-padding-sm am-background-white am-margin-top-sm">
-            <div class="layout-operate-container am-fr" data-save-url="{{$layout_save_url}}">
-                <a href="{{$home_url}}" class="am-btn am-btn-warning am-btn-xs am-radius">
-                    <i class="am-icon-close"></i>
+            <div class="layout-operate-container am-fr" data-save-url="{{$layout_save_url}}" data-save-success="view">
+                <a href="{{$home_url}}" class="am-btn am-btn-primary-plain am-btn-xs am-radius">
+                    <i class="iconfont icon-close-line"></i>
                     <span>{{:MyLang('cancel_title')}}</span>
                 </a>
-                <button type="button" class="am-btn am-btn-success am-btn-xs am-radius am-margin-left-sm" data-am-loading="{spinner: 'circle-o-notch', loadingText:'{{:MyLang('save_title')}}'}">
-                    <i class="am-icon-check"></i>
+                <button type="button" class="am-btn am-btn-primary am-btn-xs am-radius am-margin-left-sm" data-am-loading="{spinner: 'circle-o-notch', loadingText:'{{:MyLang('save_title')}}'}">
+                    <i class="iconfont icon-check"></i>
                     <span>{{:MyLang('save_title')}}</span>
                 </button>
             </div>

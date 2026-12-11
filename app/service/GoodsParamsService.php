@@ -252,7 +252,7 @@ class GoodsParamsService
             return DataReturn(MyLang('operate_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -303,7 +303,7 @@ class GoodsParamsService
             return DataReturn(MyLang('delete_success'), 0);
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -344,7 +344,13 @@ class GoodsParamsService
         }
 
         // 数据更新
-        if(Db::name('GoodsParamsTemplate')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'GoodsParamsTemplate');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('GoodsParamsTemplate')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
             return DataReturn(MyLang('operate_success'), 0);
         }

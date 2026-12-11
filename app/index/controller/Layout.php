@@ -71,5 +71,58 @@ class Layout extends Common
         $params['user'] = $this->user;
         return ApiService::ApiDataReturn(LayoutModule::GoodsDataList($params));
     }
+
+    /**
+     * 商品选项卡数据
+     */
+    public function GoodsTabsData()
+    {
+        $params = $this->data_request;
+        $params['user'] = $this->user;
+        return ApiService::ApiDataReturn(LayoutModule::GoodsTabsDataList($params));
+    }
+
+    /**
+     * 文章搜索
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-03-19
+     * @desc    description
+     */
+    public function ArticleSearch()
+    {
+        $params = $this->data_request;
+        $params['user'] = $this->user;
+        $ret = LayoutModule::ArticleSearchList($params);
+        if($ret['code'] == 0)
+        {
+            MyViewAssign('data', $ret['data']['data']);
+            $ret['data']['data'] = MyView('../../../module/view/layout/public/common/articlesearch');
+        }
+        return ApiService::ApiDataReturn($ret);
+    }
+
+    /**
+     * 文章数据
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-03-19
+     * @desc    description
+     */
+    public function ArticleTabsData()
+    {
+        $params = $this->data_request;
+        $params['user'] = $this->user;
+        return ApiService::ApiDataReturn(LayoutModule::ArticleTabsDataList($params));
+    }
+
+    public function ArticleData()
+    {
+        $params = $this->data_request;
+        $params['user'] = $this->user;
+        return ApiService::ApiDataReturn(LayoutModule::ArticleDataList($params));
+    }
 }
 ?>

@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK ]
 // +----------------------------------------------------------------------
-// | Copyright (c) 2006~2023 http://thinkphp.cn All rights reserved.
+// | Copyright (c) 2006~2025 http://thinkphp.cn All rights reserved.
 // +----------------------------------------------------------------------
 // | Licensed ( http://www.apache.org/licenses/LICENSE-2.0 )
 // +----------------------------------------------------------------------
@@ -43,7 +43,7 @@ class App extends Container
      * 核心框架版本 
      * @deprecated 已经废弃 请改用version()方法
      */    
-    const VERSION = '8.0.0';
+    public const VERSION = '8.0.0';
 
     /**
      * 应用调试模式
@@ -71,7 +71,7 @@ class App extends Container
 
     /**
      * 应用内存初始占用
-     * @var integer
+     * @var int
      */
     protected $beginMem;
 
@@ -427,7 +427,7 @@ class App extends Container
     /**
      * 获取应用初始内存占用
      * @access public
-     * @return integer
+     * @return int
      */
     public function getBeginMem(): int
     {
@@ -458,9 +458,8 @@ class App extends Container
     public function initialize()
     {
         $this->initialized = true;
-
-        $this->beginTime = microtime(true);
-        $this->beginMem  = memory_get_usage();
+        $this->beginTime   = microtime(true);
+        $this->beginMem    = memory_get_usage();
 
         // 加载环境变量
         if ($this->baseEnvName) {
@@ -540,16 +539,10 @@ class App extends Container
 
         include_once $this->thinkPath . 'helper.php';
 
-        $configPath = $this->getConfigPath();
-
-        $files = [];
-
-        if (is_dir($configPath)) {
-            $files = glob($configPath . '*' . $this->configExt);
-        }
-
-        foreach ($files as $file) {
-            $this->config->load($file, pathinfo($file, PATHINFO_FILENAME));
+        if (is_file($this->runtimePath . 'config.php')) {
+            $this->config->set(include $this->runtimePath . 'config.php');
+        } else {
+            $this->loadConfig();
         }
 
         if (is_file($appPath . 'event.php')) {
@@ -561,6 +554,24 @@ class App extends Container
             foreach ($services as $service) {
                 $this->register($service);
             }
+        }
+    }
+
+    /**
+     * 加载配置文件
+     * @return void
+     */
+    public function loadConfig()
+    {
+        $configPath = $this->getConfigPath();
+        $files      = [];
+
+        if (is_dir($configPath)) {
+            $files = glob($configPath . '*' . $this->configExt);
+        }
+
+        foreach ($files as $file) {
+            $this->config->load($file, pathinfo($file, PATHINFO_FILENAME));
         }
     }
 

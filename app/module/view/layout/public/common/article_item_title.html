@@ -1,0 +1,85 @@
+{{php}}
+    // 文章标题 + 时间/浏览数
+    // $module_data: a, config, link_mode(admin|view)
+    $__a = empty($module_data['a']) ? [] : $module_data['a'];
+    $__cfg = empty($module_data['config']) ? [] : $module_data['config'];
+    $__mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $url = empty($__a['article_url']) ? '' : $__a['article_url'];
+    $title = empty($__a['title']) ? '' : $__a['title'];
+    $title_color = empty($__a['title_color']) ? '' : $__a['title_color'];
+    $add_time = empty($__a['add_time']) ? '' : $__a['add_time'];
+    $access_count = isset($__a['access_count']) ? intval($__a['access_count']) : 0;
+    // 开关控制是否与标题同行；勾选控制是否展示
+    $show_info = !empty($__cfg['article_is_show_info']);
+    $show_time = !empty($__cfg['article_is_show_time']);
+    $show_access = !empty($__cfg['article_is_show_access']);
+    $has_meta = $show_time || $show_access;
+
+    if($__mode === 'admin') {
+        $href = empty($url) ? 'href="javascript:;"' : ('href="'.htmlspecialchars($url).'" target="_blank" rel="noopener noreferrer"');
+    } else {
+        if($url === '') {
+            $href = 'href="javascript:;"';
+        } elseif(function_exists('IsUrl') && IsUrl($url)) {
+            $href = 'href="'.htmlspecialchars($url).'" target="_blank" rel="noopener noreferrer"';
+        } else {
+            $href = 'href="javascript:CustomUrlOpenHandle(\''.htmlspecialchars($url, ENT_QUOTES).'\');"';
+        }
+    }
+
+    $__text_style = function($size_key, $color_key) use ($__cfg) {
+        $style = '';
+        $size = isset($__cfg[$size_key]) ? intval($__cfg[$size_key]) : 0;
+        if($size > 0)
+        {
+            if($size > 100) { $size = 100; }
+            $style .= 'font-size:'.$size.'px;line-height:1.4;';
+        }
+        $color = isset($__cfg[$color_key]) ? trim(strval($__cfg[$color_key])) : '';
+        if(preg_match('/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/', $color))
+        {
+            $style .= 'color:'.htmlspecialchars($color, ENT_QUOTES).';';
+        }
+        return $style;
+    };
+    $__color_ok = function($color) {
+        $color = trim(strval($color));
+        return preg_match('/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/', $color) ? $color : '';
+    };
+    $title_line = isset($__cfg['article_title_line']) ? intval($__cfg['article_title_line']) : 1;
+    if($title_line !== 2) { $title_line = 1; }
+    $title_size = isset($__cfg['article_title_font_size']) ? intval($__cfg['article_title_font_size']) : 0;
+    $title_class = 'module-article-title '.(($title_line === 2) ? 'module-article-title-line-2' : 'am-text-truncate');
+    if($title_size > 0) { $title_class .= ' module-article-title-custom-size'; }
+    $title_align = isset($__cfg['article_title_align']) ? $__cfg['article_title_align'] : 'left';
+    if(!in_array($title_align, ['left', 'center', 'right'], true)) { $title_align = 'left'; }
+    $title_size_style = 'text-align:'.htmlspecialchars($title_align).';'.(($title_size > 0) ? ('font-size:'.min($title_size, 100).'px;line-height:1.4;') : '').(!empty($__cfg['article_title_bold']) ? 'font-weight:700;' : '');
+    $title_color_style = $__text_style('', 'article_title_color');
+    if(strpos($title_color_style, 'color:') === false)
+    {
+        $fallback_color = $__color_ok($title_color);
+        if($fallback_color !== '')
+        {
+            $title_color_style .= 'color:'.htmlspecialchars($fallback_color, ENT_QUOTES).';';
+        }
+    }
+    $time_style = $__text_style('article_time_font_size', 'article_time_color');
+    $access_style = $__text_style('article_access_font_size', 'article_access_color');
+    $meta_class = 'module-article-meta';
+    if($has_meta) {
+        $meta_class .= $show_info ? ' module-article-meta-with-info' : ' module-article-meta-info-alone';
+    }
+    echo '<div class="'.$meta_class.'">';
+    echo '<p class="'.$title_class.'" style="'.$title_size_style.'"><a '.$href.' style="'.$title_color_style.'">'.htmlspecialchars($title).'</a></p>';
+    if($has_meta) {
+        echo '<div class="module-article-meta-row">';
+        if($show_time) {
+            echo '<span class="module-article-time" style="'.$time_style.'">'.htmlspecialchars($add_time).'</span>';
+        }
+        if($show_access) {
+            echo '<span class="module-article-access" style="'.$access_style.'"><i class="iconfont icon-eye" style="'.$access_style.'"></i><em style="'.$access_style.'">'.$access_count.'</em></span>';
+        }
+        echo '</div>';
+    }
+    echo '</div>';
+{{/php}}

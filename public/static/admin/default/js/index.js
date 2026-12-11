@@ -23,6 +23,85 @@ function LayerPagesLevelHandle (key) {
 }
 
 /**
+ * 独立窗口打开位置：相对最高层级窗口右下对角错开约 2rem，空间不够则循环换方向
+ * @param   {[object]}        $exclude [排除的当前层]
+ * @param   {[number]}        width    [窗口宽]
+ * @param   {[number]}        height   [窗口高]
+ */
+function GetAloneLayerOpenPosition ($exclude, width, height) {
+    var gap = (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 10) * 2;
+    var $content = $('#ifcontent');
+    var header_height = $('header.admin-header').outerHeight() || 0;
+    var menu_width = parseInt($content.css('padding-left') || 0) || 0;
+    var min_left = menu_width + gap;
+    var min_top = header_height + gap;
+    var max_left = $(window).width() - width - gap;
+    var max_top = $(window).height() - height - gap;
+    if (max_left < min_left) {
+        max_left = min_left;
+    }
+    if (max_top < min_top) {
+        max_top = min_top;
+    }
+
+    var $topmost = null;
+    var max_z = -1;
+    $('#ifcontent .window-layer-alone-layer').each(function () {
+        if ($exclude && this === $exclude[0]) {
+            return;
+        }
+        var z = parseInt($(this).css('z-index') || 0, 10);
+        if (z >= max_z) {
+            max_z = z;
+            $topmost = $(this);
+        }
+    });
+
+    // 没有已有独立窗：居中
+    if (!$topmost || $topmost.length === 0) {
+        return {
+            left: Math.floor((min_left + max_left) / 2),
+            top: Math.floor((min_top + max_top) / 2)
+        };
+    }
+
+    var base_left = parseInt($topmost.css('left'), 10);
+    var base_top = parseInt($topmost.css('top'), 10);
+    if (isNaN(base_left)) {
+        base_left = min_left;
+    }
+    if (isNaN(base_top)) {
+        base_top = min_top;
+    }
+
+    // 优先右下对角，不够则按右/下/左上/左/上/右上/左下循环试探
+    var dirs = [
+        [gap, gap],
+        [gap, 0],
+        [0, gap],
+        [-gap, -gap],
+        [-gap, 0],
+        [0, -gap],
+        [gap, -gap],
+        [-gap, gap]
+    ];
+    for (var step = 1; step <= 30; step++) {
+        for (var i = 0; i < dirs.length; i++) {
+            var left = base_left + dirs[i][0] * step;
+            var top = base_top + dirs[i][1] * step;
+            if (left >= min_left && left <= max_left && top >= min_top && top <= max_top) {
+                return { left: left, top: top };
+            }
+        }
+    }
+    // 兜底居中
+    return {
+        left: Math.floor((min_left + max_left) / 2),
+        top: Math.floor((min_top + max_top) / 2)
+    };
+}
+
+/**
  * 展开菜单
  * @author  kevin
  * @blog    http://gong.gg/
@@ -86,7 +165,7 @@ function CloseMenu () {
  * @desc    description
  */
 function IframeCloseNavTabsRightTools () {
-    $('.tabs-list .tabs-tool').dropdown('close');
+    $('.tabs-list .tabs-pages, .tabs-list .tabs-tool').dropdown('close');
 }
 
 /**
@@ -300,9 +379,9 @@ $(function () {
         var key = $parent.data('key');
         $parent.remove();
         $('#ifcontent .iframe-item-key-' + key).remove();
-        // 当tabs没有了时，工具箱隐藏
+        // 当tabs没有了时，工具箱/已打开列表隐藏
         if ($('.header-menu-open-pages-list ul li').length == 0) {
-            $('.tabs-tool').addClass('am-hide')
+            $('.tabs-pages, .tabs-tool').addClass('am-hide');
         }
         // 当前没有选中的导航则模拟点击最后一个选中
         if ($('.header-menu-open-pages-list ul li.am-active').length == 0) {
@@ -347,6 +426,7 @@ $(function () {
                 }
             });
             if ($('.header-menu-open-pages-list ul li').length == 0) {
+                $('.tabs-pages, .tabs-tool').addClass('am-hide');
                 $('.menu-list').find('a').removeClass('common-left-menu-active');
                 $('.menu-home').addClass('common-left-menu-active');
                 CloseMenu();
@@ -364,6 +444,7 @@ $(function () {
             $nav_list.each((k, v) => {
                 $(v).find('a').click();
             });
+            $('.tabs-pages, .tabs-tool').addClass('am-hide');
             $('.menu-list').find('a').removeClass('common-left-menu-active');
             $('.menu-home').addClass('common-left-menu-active');
             CloseMenu();
@@ -390,13 +471,60 @@ $(function () {
         })
     });
 
+    // 已打开 tabs 下拉：打开时同步列表（样式对齐顶部搜索面板）
+    $('.tabs-pages').on('open.dropdown.amui', function () {
+        var $ul = $(this).find('.tabs-pages-list');
+        $ul.empty();
+        $('.header-menu-open-pages-list ul li').each(function () {
+            var key = $(this).data('key');
+            var name = $(this).data('name') || $(this).children('span').text() || '';
+            var active = $(this).hasClass('am-active') ? 'am-active' : '';
+            $ul.append('<li class="' + active + '" data-key="' + key + '"><a href="javascript:;"><span class="name">' + name + '</span></a></li>');
+        });
+    });
+    // 已打开 tabs 下拉：点击切换并滚到可视区
+    $(document).on('click', '.tabs-pages .tabs-pages-list li a', function () {
+        var key = $(this).parent().data('key');
+        var $tab = $('.header-menu-open-pages-list ul li.nav-item-key-' + key);
+        if ($tab.length == 0) {
+            return false;
+        }
+        $tab.trigger('click');
+        var $list = $('.header-menu-open-pages-list');
+        var left = $tab.position().left + $list.scrollLeft() - 20;
+        $list.stop(true).animate({ scrollLeft: Math.max(0, left) }, 200);
+        $(this).parents('.tabs-pages').dropdown('close');
+        return false;
+    });
+
     // 双击为独立窗口
     $(document).on('dblclick', '.header-menu-open-pages-list ul li', function () {
         var key = $(this).data('key') || null;
         // 判断是否为首页
         if (key != '-') {
-            // 增加独立窗口类
-            $('.iframe-item-key-' + key).addClass('window-layer-alone-layer').show();
+            var $layer = $('.iframe-item-key-' + key);
+            // 已是独立窗口：只置顶，不再重新定位
+            if ($layer.hasClass('window-layer-alone-layer')) {
+                $layer.show();
+                LayerPagesLevelHandle(key);
+                return;
+            }
+            var $content = $('#ifcontent');
+            var header_height = $('header.admin-header').outerHeight() || 0;
+            var menu_width = parseInt($content.css('padding-left') || 0);
+            var avail_width = Math.max(320, $(window).width() - menu_width - 20);
+            var avail_height = Math.max(240, $(window).height() - header_height - 20);
+            var width = Math.min(800, avail_width);
+            var height = Math.min(500, avail_height);
+            var pos = GetAloneLayerOpenPosition($layer, width, height);
+            // 首次独立：相对最高层右下错开，空间不够则换方向
+            $layer.addClass('window-layer-alone-layer').css({
+                width: width + 'px',
+                height: height + 'px',
+                left: pos.left + 'px',
+                top: pos.top + 'px',
+                margin: 0
+            }).show();
             // 设置层级
             LayerPagesLevelHandle(key);
         }
@@ -445,6 +573,7 @@ $(function () {
         }
         // 无页面则添加默认初始化页面
         if ($('.header-menu-open-pages-list ul li').length == 0) {
+            $('.tabs-pages, .tabs-tool').addClass('am-hide');
             $('#ifcontent .window-layer').show();
         }
         return false;

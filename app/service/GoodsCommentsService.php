@@ -196,8 +196,8 @@ class GoodsCommentsService
     public static function GoodsCommentsList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : $params['order_by'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'GoodsComments');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'GoodsComments');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -753,9 +753,16 @@ class GoodsCommentsService
             return DataReturn($ret, -1);
         }
 
+        // 操作字段白名单（与上方 in 校验双保险）
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'GoodsComments');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+
         // 数据更新
         $data = [
-            $params['field']    => intval($params['state']),
+            $safe_field         => intval($params['state']),
             'upd_time'          => time(),
         ];
         if(Db::name('GoodsComments')->where(['id'=>intval($params['id'])])->update($data))

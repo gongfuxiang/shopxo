@@ -1,26 +1,36 @@
 <!-- 侧边栏 - 模块配置 - 视频 -->
-<div id="offcanvas-module-config-video" class="am-offcanvas module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images-mini.png')}}">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-video" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images.png')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-video" request-type="sync" request-value="FormBackModuleConfigVideo">
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}</div>
                     <div class="am-panel-bd">
                         <div class="am-form-group am-form-file am-form-group-refreshing">
                             <label class="am-block">{{:MyLang('video_title')}}<span class="am-form-group-label-tips-must">*</span></label>
-                            <ul class="plug-file-upload-view am-cf plug-file-upload-view-video module-video-type-view-video" data-form-name="content_video" data-max-number="1" data-dialog-type="video" data-delete="0">
-                                <li>
-                                    <input type="text" name="content_video" data-validation-message="{{:MyLang('form_upload_video_message')}}" value="" required />
-                                    <video src="" controls>your browser does not support the video tag</video>
-                                </li>
-                            </ul>
-                            <div class="plug-file-upload-submit" data-view-tag="ul.module-video-type-view-video">+ {{:MyLang('form_upload_video_title')}}</div>
+                            <div class="am-form-file-upload-container">
+                                <ul class="plug-file-upload-view am-cf plug-file-upload-view-video module-video-type-view-video" data-form-name="content_video" data-max-number="1" data-dialog-type="video" data-delete="1" data-is-eye="1">
+                                    <li class="plug-file-upload-submit" data-view-tag="ul.module-video-type-view-video">
+                                        <input type="text" name="content_video" data-validation-message="{{:MyLang('form_upload_video_message')}}" value="" required />
+                                        <i class="iconfont icon-add"></i>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
 
                         <div class="am-form-group am-form-file am-form-group-refreshing">
                             <label class="am-block">{{:MyLang('layout.view_offcanvas_module_video_images')}}</label>
-                            <ul class="plug-file-upload-view am-cf module-video-type-view-images" data-form-name="content_images" data-max-number="1" data-dialog-type="images"></ul>
-                            <div class="plug-file-upload-submit" data-view-tag="ul.module-video-type-view-images">+ {{:MyLang('form_upload_images_title')}}</div>
+                            <div class="am-form-file-upload-container">
+                                <ul class="plug-file-upload-view am-cf module-video-type-view-images" data-form-name="content_images" data-max-number="1" data-dialog-type="images" data-delete="1" data-is-eye="1">
+                                    <li class="plug-file-upload-submit" data-view-tag="ul.module-video-type-view-images">
+                                        <i class="iconfont icon-add"></i>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -29,6 +39,10 @@
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_style_setup')}}</div>
                     <div class="am-panel-bd">
+                        <!-- 背景色 -->
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
+
                         <!-- 圆角 -->
                         {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
 
@@ -46,20 +60,29 @@
                     </div>
                 </div>
 
-                <!-- 视频固定 -->
+                <!-- 视频样式：保留铺满/宽高100%/居中等，不单独填容器宽高数字 -->
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_style_content')}}</div>
                     <div class="am-panel-bd">
                         {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', [
-                            'key'   => '_media_fixed',
+                            'key'       => '_media_fixed',
+                            'hide_size' => 1,
                         ])}}
                     </div>
                 </div>
 
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade',
+                    'hover' => '',
+                    'loop'  => 'breath',
+                    'scope' => 0,
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>
     </div>
 </div>
+

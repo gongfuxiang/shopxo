@@ -390,8 +390,8 @@ return [
     'design'                => [
         'nav_store_design_name'                 => '更多设计模板下载',
         'upload_list_tips'                      => [
-            '1. 选择已下载的页面设计zip包',
-            '2. 导入将自动新增一条数据',
+            '1. 选择已下载的页面设计zip包（可含多个设计包的批量zip）',
+            '2. 导入将自动新增对应数据',
         ],
         'operate_sync_tips'                     => '数据同步到首页拖拽可视化中、之后再修改数据不受影响、但是不要删除相关附件',
         // 动态表格
@@ -406,6 +406,7 @@ return [
             'seo_title'         => 'SEO标题',
             'seo_keywords'      => 'SEO关键字',
             'seo_desc'          => 'SEO描述',
+            'share_images'      => '分享图片',
             'add_time'          => '创建时间',
             'upd_time'          => '更新时间',
         ],
@@ -1311,6 +1312,8 @@ return [
         'no_data_store_to_text'                 => '到应用商店挑选插件丰富站点 >>',
         'plugins_category_title'                => '应用分类',
         'plugins_category_admin_title'          => '分类管理',
+'layout_card_title'                     => '卡片视图',
+'layout_list_title'                     => '列表视图',
         'plugins_menu_control_title'            => '左侧菜单',
     ],
 

@@ -1,0 +1,13 @@
+<div class="am-form-group am-form-group-refreshing">
+    <div class="layout-sides-unified">
+        <label class="layout-sides-label">{{:MyLang('layout.view_show_model_title')}}</label>
+        <div class="config-view-show-style">
+            {{foreach $article_view_list_show_style as $k=>$v}}
+                <label class="am-radio-inline">
+                    <input type="radio" name="view_list_show_style" value="{{$k}}" data-am-ucheck  {{if $k eq 'routine'}}checked{{/if}} /> {{$v}}
+                </label>
+            {{/foreach}}
+            <input type="hidden" name="view_list_show_style_value" value="" />
+        </div>
+    </div>
+</div>

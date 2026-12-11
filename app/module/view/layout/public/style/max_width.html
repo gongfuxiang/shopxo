@@ -1,7 +1,7 @@
-<div class="am-form-group am-form-group-refreshing">
-    <label>{{:MyLang('layout.view_media_fixed_max_width_title')}}</label>
-    <div class="am-input-group am-input-group-sm">
-        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_max_width_title')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_max_width" min="0" max="6000" data-validation-message="{{:MyLang('layout.view_media_fixed_max_width_message')}}" value="" class="am-form-field am-radius" {{if !empty($module_data['required'])}}required{{/if}} />
-        <span class="am-input-group-label am-radius">px</span>
+<div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="6000">
+    <div class="layout-sides-unified">
+        <label class="layout-sides-label">{{:MyLang('layout.view_media_fixed_max_width_title')}}</label>
+        <input type="range" class="layout-slider-range" min="0" max="6000" value="0" />
+        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_max_width_placeholder')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_max_width" min="0" max="6000" data-validation-message="{{:MyLang('layout.view_media_fixed_max_width_message')}}" value="" class="am-form-field am-radius layout-slider-input" {{if !empty($module_data['required'])}}required{{/if}} />
     </div>
 </div>

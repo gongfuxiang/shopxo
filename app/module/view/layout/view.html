@@ -2,8 +2,9 @@
     {{if !empty($layout_data) and is_array($layout_data)}}
         {{foreach $layout_data as $k=>$v}}
             {{if !empty($v['value']) and !empty($v['children']) and is_array($v['children']) and !empty($v['value_arr']) and count($v['children']) eq count($v['value_arr']) and $v['status'] eq 1}}
-                <div class="layout-view">
-                    <div class="layout-content-children {{if !empty($v['config']) and !empty($v['config']['frontend_config'])}}{{$v.config.frontend_config.ent}}{{/if}}" style="{{if !empty($v['config']) and !empty($v['config']['frontend_config'])}}{{$v.config.frontend_config.style}}{{/if}}{{if !empty($v['config']['style_background_images'])}}background-image:url({{$v.config.style_background_images}});{{/if}}">
+                <div class="layout-view {{if !empty($v['config']['frontend_config']['outer_ent'])}}{{$v.config.frontend_config.outer_ent}}{{/if}}" style="{{if !empty($v['config']['frontend_config']['bg_color_style'])}}{{$v.config.frontend_config.bg_color_style}}{{/if}}{{if !empty($v['config']['frontend_config']['outer_style'])}}{{$v.config.frontend_config.outer_style}}{{/if}}">
+                    <div class="layout-bg-image-layer" style="{{if !empty($v['config']['frontend_config']['bg_image_style'])}}{{$v.config.frontend_config.bg_image_style}}{{/if}}"></div>
+                    <div class="layout-content-children {{if !empty($v['config']['frontend_config']['ent'])}}{{$v.config.frontend_config.ent}}{{/if}}" style="{{if !empty($v['config']['frontend_config']['style'])}}{{$v.config.frontend_config.style}}{{/if}}">
                         {{foreach $v.children as $ks=>$vs}}
                             {{if count($v['value_arr']) eq 1}}
                                 {{:ModuleInclude('../../../module/view/layout/public/common/module_view', [
@@ -13,7 +14,7 @@
                                     'vs'  => $vs,
                                 ])}}
                             {{else /}}
-                                <div class="am-u-md-{{$v['value_arr'][$ks]}}">
+                                <div class="am-u-md-{{$v['value_arr'][$ks]}}{{if (isset($v['config']['is_mobile_no_stack']) and $v['config']['is_mobile_no_stack'] eq 1) or (isset($v['config']['is_mobile_stack']) and $v['config']['is_mobile_stack'] eq 0)}} am-u-sm-{{$v['value_arr'][$ks]}}{{/if}}">
                                     {{:ModuleInclude('../../../module/view/layout/public/common/module_view', [
                                         'k'   => $k,
                                         'v'   => $v,
@@ -29,3 +30,4 @@
         {{/foreach}}
     {{/if}}
 </div>
+{{:ModuleInclude('../../../module/view/layout/public/modal/modal_layout_title_keywords')}}

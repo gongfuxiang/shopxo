@@ -24,6 +24,19 @@ use app\service\UserService;
 class IntegralService
 {
     /**
+     * 业务类型名称
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-12
+     * @desc    站内信 business_type 统一用英文 key
+     */
+    public static function BusinessTypeName()
+    {
+        return 'integral';
+    }
+
+    /**
      * 用户积分更新
      * @author   Devil
      * @blog     http://gong.gg/
@@ -104,7 +117,7 @@ class IntegralService
             $lang = MyLang('common_service.integral.add_message_data');
             $type_msg = MyConst('common_integral_log_operation_type_list')[$operation_type]['name'];
             $detail = $msg.'[ '.$field_type.$lang['title'].$type_msg.$operation_integral.' ]';
-            MessageService::MessageAdd($user_id, $lang['desc'], $detail, $lang['title'], $log_id);
+            MessageService::MessageAdd($user_id, $lang['desc'], $detail, self::BusinessTypeName(), $log_id);
             return true;
         }
         return false;
@@ -122,8 +135,8 @@ class IntegralService
     public static function IntegralLogList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : $params['order_by'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'UserIntegralLog');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'UserIntegralLog');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 

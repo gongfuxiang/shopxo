@@ -571,7 +571,6 @@ class AlipayScanQrcode
                 return DataReturn('http请求错误['.$httpStatusCode.']', -1);
             }
         }
-        curl_close($ch);
         return DataReturn('success', 0, json_decode($reponse, true));
     }
 

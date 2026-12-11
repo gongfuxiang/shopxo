@@ -1,8 +1,25 @@
-<div class="am-form-group am-form-group-refreshing am-flex am-flex-col">
-    <label>{{:MyLang('form_bg_color_title')}}</label>
-    <div class="colorpicker-container">
-        <input type="hidden" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_color" data-validation-message="{{:MyLang('form_bg_color_message')}}" value="" {{if !empty($module_data['required'])}}required{{/if}} />
-        <div class="colorpicker-submit" data-color-tag="input[name='style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_color']"  data-color-style="background-color"></div>
-        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+<div class="am-form-group am-form-group-refreshing layout-background-color-group" data-style-key="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_">
+    <div class="layout-sides-unified layout-sides-bg-color">
+        <label class="layout-sides-label">{{if !empty($module_data['title'])}}{{$module_data.title}}{{else /}}{{:MyLang('form_bg_color_title')}}{{/if}}</label>
+        <div class="layout-background-color-content">
+            <div class="layout-bg-direction-list">
+                <label class="am-radio-inline">
+                    <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_direction" value="180deg" data-am-ucheck /> {{:MyLang('layout.view_background_direction_vertical')}}
+                </label>
+                <label class="am-radio-inline">
+                    <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_direction" value="90deg" data-am-ucheck checked /> {{:MyLang('layout.view_background_direction_horizontal')}}
+                </label>
+                <label class="am-radio-inline">
+                    <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_direction" value="45deg" data-am-ucheck /> {{:MyLang('layout.view_background_direction_left_oblique')}}
+                </label>
+                <label class="am-radio-inline">
+                    <input type="radio" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_direction" value="315deg" data-am-ucheck /> {{:MyLang('layout.view_background_direction_right_oblique')}}
+                </label>
+            </div>
+            <div class="layout-bg-color-list"></div>
+            <button type="button" class="am-btn am-btn-default am-radius am-btn-xs layout-bg-color-add"><i class="iconfont icon-add"></i></button>
+            <input type="hidden" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_color_list" value="" />
+            <input type="hidden" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_background_color" data-validation-message="{{:MyLang('form_bg_color_message')}}" value="" {{if !empty($module_data['required'])}}required{{/if}} />
+        </div>
     </div>
 </div>

@@ -1,0 +1,112 @@
+{{php}}
+    // 商品列表（商品模块 / 商品选项卡共用）
+    // $module_data: config, link_mode(admin|view), currency_symbol
+    $__gl = empty($module_data['config']) ? [] : $module_data['config'];
+    $__gl_mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $__gl_symbol = isset($module_data['currency_symbol']) ? $module_data['currency_symbol'] : '';
+    $__gl_show = empty($__gl['view_list_show_style']) ? 'routine' : $__gl['view_list_show_style'];
+    $__gl_fc = empty($__gl['frontend_config']) || !is_array($__gl['frontend_config']) ? [] : $__gl['frontend_config'];
+    $__gl_list = empty($__gl['data_list']) || !is_array($__gl['data_list']) ? [] : $__gl['data_list'];
+    $__gl_mf = empty($__gl_fc['media_fixed']) || !is_array($__gl_fc['media_fixed']) ? [] : $__gl_fc['media_fixed'];
+    $__gl_mc_ent = empty($__gl_mf['media_container_ent']) ? '' : $__gl_mf['media_container_ent'];
+    $__gl_mc_style = empty($__gl_mf['media_container_style']) ? '' : $__gl_mf['media_container_style'];
+    $__gl_m_ent = empty($__gl_mf['media_ent']) ? '' : $__gl_mf['media_ent'];
+    $__gl_item_style = empty($__gl_fc['item_style']) ? '' : $__gl_fc['item_style'];
+    $__gl_list_ent = empty($__gl_fc['list_ent']) ? '' : $__gl_fc['list_ent'];
+    $__gl_right = empty($__gl_fc['item_right_style']) ? '' : $__gl_fc['item_right_style'];
+    $__gl_arr = empty($__gl['view_list_show_style_value_arr']) || !is_array($__gl['view_list_show_style_value_arr']) ? [] : $__gl['view_list_show_style_value_arr'];
+    $__gl_pack = \app\module\LayoutModule::CarouselNavPack($__gl_arr);
+    $__gl_nav = $__gl_pack['class'];
+    $__gl_nav_css = $__gl_pack['css'];
+    $__gl_item_width = empty($__gl_arr['item_width']) ? 200 : intval($__gl_arr['item_width']);
+    $__gl_item_margin = empty($__gl_arr['item_margin']) ? 0 : intval($__gl_arr['item_margin']);
+    $__gl_slideshow = (empty($__gl_arr) || !isset($__gl_arr['is_auto_play']) || $__gl_arr['is_auto_play'] == 0) ? 'false' : 'true';
+    $__gl_speed = empty($__gl_arr['auto_play_interval']) ? 3000 : intval($__gl_arr['auto_play_interval']) * 1000;
+    $__gl_control = $__gl_pack['control'] ? 'true' : 'false';
+    $__gl_flex = '{itemWidth: '.$__gl_item_width.', itemMargin: '.$__gl_item_margin.', slideshow: '.$__gl_slideshow.', slideshowSpeed: '.$__gl_speed.', controlNav: '.$__gl_control.'}';
+{{/php}}
+{{if !empty($__gl_list)}}
+    {{if $__gl_show eq 'rolling'}}
+        <div class="am-slider am-slider-default am-slider-carousel module-goods-content {{$__gl_nav}}" style="{{$__gl_nav_css}}" data-am-flexslider="{{$__gl_flex}}">
+            <div class="am-viewport">
+                <ul class="am-slides module-list-content">
+                    {{foreach $__gl_list as $g}}
+                        <li>
+                            <div class="module-item" style="{{$__gl_item_style}}">
+                                {{if $__gl_mode eq 'admin'}}
+                                    <a href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer" class="{{$__gl_mc_ent}}" style="{{$__gl_mc_style}}">
+                                        <img src="{{$g.images}}" alt="{{$g.title}}" class="{{$__gl_m_ent}}" style="{{$__gl_mc_style}}" />
+                                    </a>
+                                {{else /}}
+                                    <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}} class="{{$__gl_mc_ent}}" style="{{$__gl_mc_style}}">
+                                        <img src="{{$g.images}}" alt="{{$g.title}}" class="{{$__gl_m_ent}}" style="{{$__gl_mc_style}}" />
+                                    </a>
+                                {{/if}}
+                                <div class="item-bottom">
+                                    {{:ModuleInclude('../../../module/view/layout/public/common/goods_item_title_price', [
+                                        'g' => $g,
+                                        'config' => $__gl,
+                                        'link_mode' => $__gl_mode,
+                                        'currency_symbol' => $__gl_symbol,
+                                    ])}}
+                                </div>
+                            </div>
+                        </li>
+                    {{/foreach}}
+                </ul>
+            </div>
+        </div>
+    {{elseif $__gl_show eq 'leftright' /}}
+        <ul class="module-goods-content module-list-content is-leftright {{$__gl_list_ent}}">
+            {{foreach $__gl_list as $g}}
+                <li>
+                    <div class="module-item" style="{{$__gl_item_style}}">
+                        {{if $__gl_mode eq 'admin'}}
+                            <a href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer" class="am-fl {{$__gl_mc_ent}}" style="{{$__gl_mc_style}}">
+                                <img src="{{$g.images}}" class="{{$__gl_m_ent}}" style="{{$__gl_mc_style}}" />
+                            </a>
+                        {{else /}}
+                            <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}} class="am-fl {{$__gl_mc_ent}}" style="{{$__gl_mc_style}}">
+                                <img src="{{$g.images}}" class="{{$__gl_m_ent}}" style="{{$__gl_mc_style}}" />
+                            </a>
+                        {{/if}}
+                        <div class="am-fl" style="{{$__gl_right}}">
+                            {{:ModuleInclude('../../../module/view/layout/public/common/goods_item_title_price', [
+                                'g' => $g,
+                                'config' => $__gl,
+                                'link_mode' => $__gl_mode,
+                                'currency_symbol' => $__gl_symbol,
+                            ])}}
+                        </div>
+                    </div>
+                </li>
+            {{/foreach}}
+        </ul>
+    {{else /}}
+        <ul class="module-goods-content module-list-content {{$__gl_list_ent}}">
+            {{foreach $__gl_list as $g}}
+                <li>
+                    <div class="module-item" style="{{$__gl_item_style}}">
+                        {{if $__gl_mode eq 'admin'}}
+                            <a href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer" class="{{$__gl_mc_ent}}" style="{{$__gl_mc_style}}">
+                                <img src="{{$g.images}}" alt="{{$g.title}}" class="{{$__gl_m_ent}}" style="{{$__gl_mc_style}}" />
+                            </a>
+                        {{else /}}
+                            <a {{if empty($g['goods_url'])}}href="javascript:;"{{else /}}{{if IsUrl($g['goods_url'])}}href="{{$g.goods_url}}" target="_blank" rel="noopener noreferrer"{{else /}}href="javascript:CustomUrlOpenHandle('{{$g.goods_url}}');"{{/if}}{{/if}} class="{{$__gl_mc_ent}}" style="{{$__gl_mc_style}}">
+                                <img src="{{$g.images}}" alt="{{$g.title}}" class="{{$__gl_m_ent}}" style="{{$__gl_mc_style}}" />
+                            </a>
+                        {{/if}}
+                        <div class="item-bottom">
+                            {{:ModuleInclude('../../../module/view/layout/public/common/goods_item_title_price', [
+                                'g' => $g,
+                                'config' => $__gl,
+                                'link_mode' => $__gl_mode,
+                                'currency_symbol' => $__gl_symbol,
+                            ])}}
+                        </div>
+                    </div>
+                </li>
+            {{/foreach}}
+        </ul>
+    {{/if}}
+{{/if}}

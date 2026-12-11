@@ -1,7 +1,30 @@
-<div class="am-form-group am-form-group-refreshing">
-    <label>{{:MyLang('layout.view_media_fixed_border_radius_title')}}</label>
-    <div class="am-input-group am-input-group-sm">
-        <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_border_radius_title')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_border_radius" min="0" max="1000" data-validation-message="{{:MyLang('layout.view_media_fixed_border_radius_title')}}" value="" class="am-form-field am-radius" {{if !empty($module_data['required'])}}required{{/if}} />
-        <span class="am-input-group-label am-radius">px</span>
+<div class="am-form-group am-form-group-refreshing layout-sides-style" data-sides-type="radius" data-sides-mode="margin">
+    <div class="layout-sides-unified">
+        <label class="layout-sides-label">{{:MyLang('layout.view_media_fixed_border_radius_title')}}</label>
+        <input type="range" class="layout-sides-range" min="0" max="1000" value="0" />
+        <input type="number" class="am-form-field am-radius layout-sides-unified-input" data-is-clearout="0" min="0" max="1000" value="0" placeholder="{{:MyLang('layout.view_media_fixed_border_radius_placeholder')}}" />
+        <a href="javascript:;" class="layout-sides-toggle">
+            <i class="iconfont icon-alone"></i>
+        </a>
+    </div>
+    <!-- 兼容旧数据/布局尺寸 class 的统一圆角字段 -->
+    <input type="hidden" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_border_radius" value="" class="layout-sides-legacy-input" />
+    <div class="layout-sides-grid">
+        <div class="layout-sides-item">
+            <i class="iconfont icon-radius-l-t"></i>
+            <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_four_corners_top_left')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_border_radius_top_left" min="0" max="1000" data-validation-message="{{:MyLang('layout.view_media_fixed_border_radius_message')}}" value="" class="am-form-field am-radius layout-sides-input" data-side="top_left" />
+        </div>
+        <div class="layout-sides-item">
+            <i class="iconfont icon-radius-r-t"></i>
+            <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_four_corners_top_right')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_border_radius_top_right" min="0" max="1000" data-validation-message="{{:MyLang('layout.view_media_fixed_border_radius_message')}}" value="" class="am-form-field am-radius layout-sides-input" data-side="top_right" />
+        </div>
+        <div class="layout-sides-item">
+            <i class="iconfont icon-radius-l-b"></i>
+            <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_four_corners_bottom_left')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_border_radius_bottom_left" min="0" max="1000" data-validation-message="{{:MyLang('layout.view_media_fixed_border_radius_message')}}" value="" class="am-form-field am-radius layout-sides-input" data-side="bottom_left" />
+        </div>
+        <div class="layout-sides-item">
+            <i class="iconfont icon-radius-r-b"></i>
+            <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_media_fixed_four_corners_bottom_right')}}" name="style{{if isset($module_data['key'])}}{{$module_data.key}}{{/if}}_border_radius_bottom_right" min="0" max="1000" data-validation-message="{{:MyLang('layout.view_media_fixed_border_radius_message')}}" value="" class="am-form-field am-radius layout-sides-input" data-side="bottom_right" />
+        </div>
     </div>
 </div>

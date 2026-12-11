@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK ]
 // +----------------------------------------------------------------------
-// | Copyright (c) 2006~2023 http://thinkphp.cn All rights reserved.
+// | Copyright (c) 2006~2025 http://thinkphp.cn All rights reserved.
 // +----------------------------------------------------------------------
 // | Licensed ( http://www.apache.org/licenses/LICENSE-2.0 )
 // +----------------------------------------------------------------------
@@ -65,10 +65,10 @@ class Error
     /**
      * Error Handler
      * @access public
-     * @param integer $errno   错误编号
-     * @param string  $errstr  详细错误信息
-     * @param string  $errfile 出错的文件
-     * @param integer $errline 出错行号
+     * @param int    $errno   错误编号
+     * @param string $errstr  详细错误信息
+     * @param string $errfile 出错的文件
+     * @param int    $errline 出错行号
      * @throws ErrorException
      */
     public function appError(int $errno, string $errstr, string $errfile = '', int $errline = 0): void

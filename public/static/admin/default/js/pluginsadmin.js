@@ -140,6 +140,9 @@ $(function () {
         $('.plugins-data-list > ul > li').removeClass('setup');
         $('.plugins-data-list > ul > li .plugins-setup-container').addClass('am-hide');
     });
+    // 拖拽保存请求句柄（新请求发出前取消上一个未完成的请求，避免连续拖拽时请求堆积卡住）
+    var setup_save_xhr = null;
+
     $(document).on('click', '.submit-move-setup-save', function () {
         var json = {};
         $('.plugins-data-list > ul > li').each(function (k, v) {
@@ -164,9 +167,12 @@ $(function () {
             return false;
         }
 
-        // ajax请求
+        // ajax请求（存在未完成的上一个保存请求则先取消）
+        if (setup_save_xhr != null && setup_save_xhr.readyState != 4) {
+            setup_save_xhr.abort();
+        }
         $.AMUI.progress.start();
-        $.ajax({
+        setup_save_xhr = $.ajax({
             url: RequestUrlHandle($('.plugins-data-list ul').data('setup-save-url')),
             type: 'POST',
             dataType: 'json',
@@ -193,6 +199,10 @@ $(function () {
             },
             error: function (xhr, type) {
                 $.AMUI.progress.done();
+                // 主动取消的请求不提示
+                if (type == 'abort') {
+                    return;
+                }
                 Prompt(HtmlToString(xhr.responseText) || (window['lang_error_text'] || '异常错误'), null, 30);
             }
         });
@@ -219,4 +229,26 @@ $(function () {
         // 搜索
         PluginsSearch();
     });
+
+    // 卡片/列表视图切换（默认卡片，localStorage记忆）
+    $(document).on('click', '.plugins-layout-styles', function () {
+        var value = ($(this).data('value') || 0) == 1 ? 0 : 1;
+        PluginsLayoutSet(value);
+    });
+
+    // 初始化布局（还原上次选择）
+    var layout_value = parseInt(window.localStorage.getItem('plugins_admin_view_layout') || 0);
+    if (layout_value == 1) {
+        PluginsLayoutSet(1);
+    }
 });
+
+// 布局设置（value: 0卡片 1列表）
+function PluginsLayoutSet (value) {
+    var $btn = $('.plugins-layout-styles');
+    $btn.data('value', value);
+    $btn.find('i').attr('class', 'iconfont ' + (value == 1 ? 'icon-table-list' : 'icon-table-grid'));
+    $btn.find('.plugins-layout-text').text(value == 1 ? $btn.data('text-card') : $btn.data('text-list'));
+    $('.plugins-data-list').toggleClass('list-mode', value == 1);
+    window.localStorage.setItem('plugins_admin_view_layout', value);
+}

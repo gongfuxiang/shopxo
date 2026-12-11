@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK ]
 // +----------------------------------------------------------------------
-// | Copyright (c) 2006~2023 http://thinkphp.cn All rights reserved.
+// | Copyright (c) 2006~2025 http://thinkphp.cn All rights reserved.
 // +----------------------------------------------------------------------
 // | Licensed ( http://www.apache.org/licenses/LICENSE-2.0 )
 // +----------------------------------------------------------------------
@@ -28,9 +28,9 @@ class Config
 
     /**
      * 注册配置获取器
-     * @var Closure
+     * @var Closure[]
      */
-    protected $hook;
+    protected $hook = [];
 
     /**
      * 构造方法
@@ -122,11 +122,12 @@ class Config
      * 注册配置获取器
      * @access public
      * @param  Closure $callback
+     * @param  string|null $key
      * @return void
      */
-    public function hook(Closure $callback)
+    public function hook(Closure $callback, ?string $key = null)
     {
-        $this->hook = $callback;
+        $this->hook[$key ?? 'global'] = $callback;
     }
 
     /**
@@ -172,14 +173,22 @@ class Config
      * @param  mixed   $default 默认值
      * @return mixed
      */
-    protected function lazy(?string $name, $value = null, $default = null)
+    protected function lazy(string $name, $value = null, $default = null)
     {
         // 通过获取器返回
-        $result = call_user_func_array($this->hook, [$name, $value]);
-        if (is_null($result)) {
-            return $default;
+        $key = strpos($name, '.') ? strstr($name, '.', true) : $name;
+        if (isset($this->hook[$key])) {
+            $call = $this->hook[$key];
+        } elseif (isset($this->hook['global'])) {
+            $call = $this->hook['global'];
         }
-        return $result;
+        if (isset($call)) {
+            $result = call_user_func_array($call, [$name, $value]);
+            if (is_null($result)) {
+                return $default;
+            }
+        }
+        return $result ?? ($value ?: $default);
     }
 
     /**

@@ -214,7 +214,6 @@ class HupijiaoWxPay {
         $output = curl_exec($ch);
         $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);    // 获取响应状态码
         $error = curl_error($ch);
-        curl_close($ch);
         if ($http_code != 200) {
             exit("error:{$error}");
         }

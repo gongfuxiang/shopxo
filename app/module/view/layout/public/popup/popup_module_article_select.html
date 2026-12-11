@@ -1,0 +1,51 @@
+<!-- 文章选择 -->
+<div class="am-popup am-radius" id="popup-module-article-select">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('layout.view_offcanvas_module_article_tabs_article_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
+            <form class="am-form am-form-popup-fixed layout-forth-selection-container" action="false">
+                <!-- 搜索 -->
+                <div class="forth-selection-container am-padding-sm" data-search-url="{{:MyUrl('index/layout/articlesearch')}}" data-data-url="{{:MyUrl('index/layout/articledata')}}">
+                    <select class="am-radius chosen-select forth-selection-form-category" data-placeholder="{{:MyLang('form_article_category_placeholder')}}" data-validation-message="{{:MyLang('form_article_category_message')}}">
+                        <option value="">{{:MyLang('form_article_category_placeholder')}}</option>
+                        {{if !empty($layout_article_category)}}
+                            {{foreach $layout_article_category as $v}}
+                                <option value="{{$v.id}}">{{$v.name}}</option>
+                            {{/foreach}}
+                        {{/if}}
+                    </select>
+                    <input type="text" placeholder="{{:MyLang('article_name')}}" class="am-radius forth-selection-form-keywords" />
+                    <button type="button" class="am-btn am-btn-primary-light am-radius am-btn-xs btn-loading-example search-submit" data-am-loading="{spinner: 'circle-o-notch', loadingText: ' {{:MyLang('search_title')}}'}">
+                        <i class="iconfont icon-search"></i>
+                        <span>{{:MyLang('search_title')}}</span>
+                    </button>
+                </div>
+
+                <!-- 文章列表（一行一条） -->
+                <div class="am-scrollable-vertical am-margin-horizontal-sm article-list-container am-radius am-padding-sm" data-loading-msg="{{:MyLang('searching_tips')}}">
+                    <ul class="am-list am-list-border article-select-list am-margin-0">
+                        <div class="table-no"><i class="am-icon-warning"></i> {{:MyLang('layout.view_popup_article_search_choice_init_tips')}}</div>
+                    </ul>
+                </div>
+
+                <!-- 分页 -->
+                <div class="am-margin-top-sm am-text-center article-page-container"></div>
+
+                <!-- 操作 -->
+                <div class="am-form-popup-submit article-bottom-operate-container">
+                    <button type="button" class="am-btn am-btn-warning am-radius am-btn-xs" data-am-modal-close>
+                        <i class="am-icon-paint-brush"></i>
+                        <span>{{:MyLang('cancel_title')}}</span>
+                    </button>
+                    <button type="button" class="am-btn am-btn-primary am-radius am-btn-xs btn-loading-example confirm-submit" data-am-loading="{spinner: 'circle-o-notch', loadingText:'{{:MyLang('confirm_title')}}'}">
+                        <i class="am-icon-check"></i>
+                        <span>{{:MyLang('confirm_title')}}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

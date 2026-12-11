@@ -875,9 +875,13 @@ class SearchService
                 $order_by = $fields[$temp[0]].' '.$temp[1];
             }
         } else {
-            if(!empty($params['order_by_type']) && !empty($params['order_by_field']) && $params['order_by_field'] != 'default')
+            // 兼容旧参数：仅允许白名单字段与排序方向
+            $allow_order_fields = ['sales_count', 'access_count', 'min_price', 'id', 'price', 'sort_level'];
+            $order_by_field = empty($params['order_by_field']) ? '' : trim($params['order_by_field']);
+            $order_by_type = empty($params['order_by_type']) ? '' : strtolower(trim($params['order_by_type']));
+            if($order_by_field != '' && $order_by_field != 'default' && in_array($order_by_field, $allow_order_fields, true) && in_array($order_by_type, ['asc', 'desc'], true))
             {
-                $order_by = 'g.'.$params['order_by_field'].' '.$params['order_by_type'];
+                $order_by = ResourcesService::DbOrderBySafeHandle('g.'.$order_by_field.' '.$order_by_type, ['g' => 'Goods'], $order_by);
             }
         }
 

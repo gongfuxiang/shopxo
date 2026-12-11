@@ -333,6 +333,37 @@ class UeditorService
     public static function DeleteFile()
     {
         $params = input();
+        // 前台可传 url：解析为当前用户自己上传的附件 id（发布页叉掉未入库图）
+        if(empty($params['ids']) && empty($params['id']) && !empty($params['url']))
+        {
+            $user = UserService::LoginUserInfo();
+            if(!empty($user['id']))
+            {
+                $urls = is_array($params['url']) ? $params['url'] : explode(',', $params['url']);
+                $paths = [];
+                foreach($urls as $u)
+                {
+                    $u = is_string($u) ? trim($u) : '';
+                    if($u !== '')
+                    {
+                        $paths[] = ResourcesService::AttachmentPathHandle($u);
+                    }
+                }
+                $paths = array_values(array_unique(array_filter($paths)));
+                if(!empty($paths))
+                {
+                    $ids = \think\facade\Db::name('Attachment')->where([
+                        ['url', 'in', $paths],
+                        ['upload_source', '=', 1],
+                        ['upload_user_id', '=', intval($user['id'])],
+                    ])->column('id');
+                    if(!empty($ids))
+                    {
+                        $params['ids'] = $ids;
+                    }
+                }
+            }
+        }
         // 删除鉴权：后台走原权限；前台只能删自己上传的附件；扫码会话可删本次刚传的
         $allow_delete = false;
         if(RequestModule() === 'admin')

@@ -1,0 +1,86 @@
+<!-- 侧边栏 - 模块配置 - 热区 -->
+<div id="offcanvas-module-config-hot-zone" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images.png')}}" data-hot-zone-tips="{{:MyLang('layout.view_offcanvas_module_hot_zone_tips')}}" data-hot-zone-empty="{{:MyLang('layout.view_offcanvas_module_hot_zone_empty')}}" data-hot-zone-del="{{:MyLang('layout.view_offcanvas_module_hot_zone_del')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
+            <form class="am-form form-validation-module-offcanvas-hot-zone" request-type="sync" request-value="FormBackModuleConfigHotZone">
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}<span class="am-form-group-label-tips">{{:MyLang('layout.view_offcanvas_module_hot_zone_tips')}}</span></div>
+                    <div class="am-panel-bd">
+                        <div class="am-form-group am-form-file am-form-group-refreshing">
+                            <label class="am-block">{{:MyLang('layout.view_offcanvas_module_images')}}<span class="am-form-group-label-tips-must">*</span></label>
+                            <div class="am-form-file-upload-container">
+                                <ul class="plug-file-upload-view am-cf module-hot-zone-images-view" data-form-name="content_images" data-max-number="1" data-delete="1" data-dialog-type="images" data-is-eye="1">
+                                    <li class="plug-file-upload-submit" data-view-tag="ul.module-hot-zone-images-view">
+                                        <input type="text" name="content_images" data-validation-message="{{:MyLang('form_upload_images_message')}}" value="" required />
+                                        <i class="iconfont icon-add"></i>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="layout-hot-zone-preview-wrap am-margin-top-sm">
+                            <div class="layout-hot-zone-editor am-hide">
+                                <img src="" alt="" />
+                                <div class="layout-hot-zone-layer"></div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="hot_zone_data_json" value="" />
+                        <div class="layout-hot-zone-link-panel am-hide">
+                            <div class="am-form-group am-form-group-refreshing">
+                                <label>
+                                    {{:MyLang('layout.view_offcanvas_module_hot_zone_link')}}
+                                    <a href="javascript:;" class="am-text-danger layout-hot-zone-item-del am-fr">{{:MyLang('layout.view_offcanvas_module_hot_zone_del')}}</a>
+                                </label>
+                                <div class="form-view-choice-container" data-key="hotzone">
+                                    <input type="hidden" name="content_to_type_hotzone" value="" />
+                                    <input type="hidden" name="content_to_name_hotzone" value="" />
+                                    <input type="hidden" name="content_to_value_hotzone" value="" />
+                                    <div class="form-view-choice-container-content">
+                                        <a href="javascript:;" class="form-view-choice-container-submit">{{:MyLang('layout.view_module_title_url_message')}}</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_style_setup')}}</div>
+                    <div class="am-panel-bd">
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_style_4')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color_4')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/margin_4')}}
+                        {{:ModuleInclude('../../../module/view/layout/public/style/padding_4')}}
+                    </div>
+                </div>
+
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_style_images')}}</div>
+                    <div class="am-panel-bd">
+                        {{:ModuleInclude('../../../module/view/layout/public/style/border_radius', [
+                            'key' => '_images',
+                        ])}}
+                    </div>
+                </div>
+
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade',
+                    'hover' => 'border',
+                    'loop'  => 'breath',
+                    'enter_scope' => 'module,item',
+                    'hover_scope' => 'item',
+                ])}}
+
+                <div class="form-submit-container">
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK IT ]
 // +----------------------------------------------------------------------
-// | Copyright (c) 2006-2021 http://thinkphp.cn All rights reserved.
+// | Copyright (c) 2006-2025 http://thinkphp.cn All rights reserved.
 // +----------------------------------------------------------------------
 // | Licensed ( http://www.apache.org/licenses/LICENSE-2.0 )
 // +----------------------------------------------------------------------
@@ -229,7 +229,7 @@ class Handle
         ];
     }
 
-    protected function isJson(Request $request, Throwable $exception)
+    protected function isJson(Request $request)
     {
         return $request->isJson();
     }
@@ -241,7 +241,7 @@ class Handle
      */
     protected function convertExceptionToResponse(Request $request, Throwable $exception): Response
     {
-        if ($this->isJson($request, $exception)) {
+        if ($this->isJson($request)) {
             $response = Response::create($this->convertExceptionToArray($exception), 'json');
         } else {
             $response = Response::create($this->renderExceptionContent($exception));
@@ -270,7 +270,7 @@ class Handle
      * ErrorException则使用错误级别作为错误编码
      * @access protected
      * @param Throwable $exception
-     * @return integer                错误编码
+     * @return int                错误编码
      */
     protected function getCode(Throwable $exception)
     {

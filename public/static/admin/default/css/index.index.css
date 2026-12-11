@@ -90,6 +90,15 @@ html body .must-menu-list .admin-sidebar-list > li {
 .child-menu-scroll {
     overflow-y: auto;
     height: calc(100% - 4.6rem);
+    /* 隐藏滚动条占位，避免 Win 下滚动条挤占文字宽度 */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.must-menu-scroll::-webkit-scrollbar,
+.child-menu-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
 }
 .must-menu-scroll .must-menu-list-am-active {
     position: absolute;
@@ -210,6 +219,12 @@ html body .child-menu-list .admin-sidebar-sub li {
     .must-menu-list {
         width: 8rem;
     }
+    /* 选中条在底板后面，底板保持透明才能看见主题色 */
+    html body .must-menu-list .am-offcanvas-bar,
+    html body .must-menu-list .admin-offcanvas-bar {
+        background: transparent !important;
+        background-color: transparent !important;
+    }
     .must-menu-list:not(.zh, .cht) li a  {
         padding-left: 0.6rem;
     }
@@ -262,18 +277,35 @@ html body .child-menu-list .admin-sidebar-sub li {
     align-items: center;
 }
 
+.tabs-pages,
 .tabs-tool {
-    margin-right: 1rem;
-    padding: 0 1rem 0 1rem;
-    /* width: 0; */
-    flex: 1;
+    flex: 0 0 auto;
+    padding: 0;
     color: var(--color-main);
 }
 
+.tabs-tool {
+    margin-right: 1rem;
+}
+
+.tabs-pages .am-dropdown-toggle,
 .tabs-tool .am-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.8rem;
+    height: 2.8rem;
     color: var(--text-muted-color, #666);
 }
 
+.tabs-pages .am-dropdown-toggle .iconfont,
+.tabs-tool .am-dropdown-toggle .iconfont {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.tabs-pages.am-active .am-dropdown-toggle,
+.tabs-pages .am-dropdown-toggle:hover,
 .tabs-tool.am-active .am-dropdown-toggle,
 .tabs-tool .am-dropdown-toggle:hover {
     color: var(--color-main);
@@ -283,7 +315,58 @@ html body .child-menu-list .admin-sidebar-sub li {
     font-size: 1.2rem;
 }
 
+.tabs-pages .tabs-pages-panel.am-dropdown-content {
+    right: 0;
+    left: auto;
+    padding: 0;
+    line-height: normal;
+    background: var(--surface-elevated, #ffffff);
+    color: var(--text-color, #333);
+}
+
+/* 箭头对准右侧触发图标，勿用 overflow:hidden 裁切箭头 */
+.tabs-pages .tabs-pages-panel.am-dropdown-content:before,
+.tabs-pages .tabs-pages-panel.am-dropdown-content:after {
+    left: auto;
+    right: 1rem;
+}
+
+.tabs-pages-list {
+    max-height: 46rem;
+    overflow-y: auto;
+    margin: 0;
+    border-radius: inherit;
+}
+
+.tabs-pages-panel .tabs-pages-list.am-list,
+.tabs-pages-panel .tabs-pages-list.am-list > li {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+.tabs-pages-list li {
+    border: 0;
+    padding: 0;
+}
+
+.tabs-pages-list li a {
+    display: block;
+    padding: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-color, #333);
+}
+
+.tabs-pages-list li a:hover,
+.tabs-pages-list li.am-active > a {
+    background: var(--hover-bg-color, rgba(0, 0, 0, 0.04));
+    color: var(--color-main);
+}
+
 .header-menu-open-pages-list {
+    flex: 1;
+    min-width: 0;
     max-width: 100%;
     scrollbar-width: none;
     margin-top: 1rem;
@@ -374,16 +457,20 @@ html body .child-menu-list .admin-sidebar-sub li {
         overflow: visible;
     }
 
+    header.admin-header .tabs-pages.am-active,
     header.admin-header .tabs-tool.am-active {
         z-index: 1200;
     }
 
+    header.admin-header .tabs-pages .am-dropdown-content,
     header.admin-header .tabs-tool .am-dropdown-content {
         z-index: 1200;
         left: auto;
         right: 0;
     }
 
+    header.admin-header .tabs-pages .am-dropdown-content:before,
+    header.admin-header .tabs-pages .am-dropdown-content:after,
     header.admin-header .tabs-tool .am-dropdown-content:before,
     header.admin-header .tabs-tool .am-dropdown-content:after {
         left: auto;
@@ -397,10 +484,12 @@ html body .child-menu-list .admin-sidebar-sub li {
         margin-top: 0;
     }
 
+    header.admin-header .tabs-pages,
     header.admin-header .tabs-tool {
         flex: 0 0 auto;
     }
 
+    header.admin-header .tabs-list .tabs-pages.am-hide-sm-only:not(.am-hide),
     header.admin-header .tabs-list .tabs-tool.am-hide-sm-only:not(.am-hide) {
         display: block !important;
     }
@@ -450,9 +539,12 @@ html body .window-layer {
     display: none;
 }
 
-.window-layer-alone-layer {
+/* 提高优先级，覆盖 html body .window-layer 的 100% 宽高，避免 fixed 后超出页面 */
+html body .window-layer.window-layer-alone-layer {
     width: 80rem;
     height: 50rem;
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
     box-shadow: rgb(0 0 0 / 30%) 0.1rem 0.1rem 2.4rem;
     border: 0.1rem solid #d4d4d4;
 }

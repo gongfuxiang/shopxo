@@ -1,18 +1,30 @@
 <!-- 侧边栏 - 模块配置 - 自定义代码 -->
-<div id="offcanvas-module-config-custom" class="am-offcanvas module-offcanvas-container">
-    <div class="am-offcanvas-bar">
-        <div class="am-offcanvas-content am-padding-0">
+<div id="offcanvas-module-config-custom" class="am-popup am-popup-offcanvas-left module-offcanvas-container">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
             <form class="am-form form-validation-module-offcanvas-custom" request-type="sync" request-value="FormBackModuleConfigCustom">
                 <div class="am-panel am-panel-default am-radius">
                     <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}</div>
                     <div class="am-panel-bd">
-                        <textarea name="custom" rows="35" placeholder="{{:MyLang('layout.view_content_custom_html')}}" class="am-radius"></textarea>
+                        <textarea name="custom" rows="35" data-is-clearout="0" data-i18n="1" data-i18n-field="design_layout_html" placeholder="{{:MyLang('layout.view_content_custom_html')}}" class="am-radius config-custom-textarea"></textarea>
                     </div>
                 </div>
+                {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                    'enter' => 'fade',
+                    'hover' => '',
+                    'loop'  => 'breath',
+                    'scope' => 0,
+                ])}}
+
                 <div class="form-submit-container">
-                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{loadingText: '{{:MyLang('processing_tips')}}'}">{{:MyLang('confirm_title')}}</button>  
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>  
                 </div>
             </form>
         </div>
     </div>
 </div>
+

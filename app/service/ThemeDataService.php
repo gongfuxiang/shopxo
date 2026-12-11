@@ -1002,7 +1002,7 @@ class ThemeDataService
 
             return DataReturn(MyLang('operate_success'), 0, $data_id);
         } catch(\Exception $e) {
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
     }
 
@@ -1097,7 +1097,13 @@ class ThemeDataService
         }
 
         // 数据更新
-        if(Db::name('ThemeData')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'ThemeData');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('ThemeData')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
             return DataReturn(MyLang('operate_success'), 0);
         }

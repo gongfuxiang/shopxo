@@ -1,0 +1,299 @@
+<!-- 侧边栏 - 模块配置 - 数据魔方 -->
+<div id="offcanvas-module-config-data-magic-cube" class="am-popup am-popup-offcanvas-left module-offcanvas-container" data-default-images="{{:StaticAttachmentUrl('default-images.png')}}" data-block-tips="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_tips')}}" data-block-empty="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_empty')}}" data-delete-block="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_delete_block')}}" data-type-images="{{:MyLang('layout.view_base_module_list')['images']}}" data-type-video="{{:MyLang('layout.view_base_module_list')['video']}}" data-type-goods="{{:MyLang('layout.view_base_module_list')['goods']}}" data-type-article="{{:MyLang('layout.view_base_module_list')['article']}}" data-type-rich-text="{{:MyLang('layout.view_base_module_list')['rich-text']}}" data-type-custom="{{:MyLang('layout.view_base_module_list')['custom']}}" data-video-label="{{:MyLang('video_title')}}" data-cover-label="{{:MyLang('layout.view_offcanvas_module_video_images')}}" data-show-style="{{:MyLang('layout.view_show_model_title')}}" data-style-routine="{{:MyLang('layout.goods_view_list_show_style')['routine']}}" data-style-leftright="{{:MyLang('layout.goods_view_list_show_style')['leftright']}}" data-style-rolling="{{:MyLang('layout.goods_view_list_show_style')['rolling']}}" data-choice-goods="{{:MyLang('layout.view_offcanvas_module_goods_not_choice')}}" data-choice-article="{{:MyLang('layout.view_offcanvas_module_article_not_choice')}}" data-row-number="{{:MyLang('layout.view_show_row_number_title')}}" data-row-sm="{{:MyLang('layout.view_show_row_number_sm_placeholder')}}" data-row-md="{{:MyLang('layout.view_show_row_number_md_placeholder')}}" data-row-lg="{{:MyLang('layout.view_show_row_number_lg_placeholder')}}" data-row-unit="个" data-content-empty="{{:MyLang('layout.view_content_setup')}}" data-state-done="{{:MyLang('layout.view_offcanvas_module_data_magic_state_done')}}" data-state-empty="{{:MyLang('layout.view_offcanvas_module_data_magic_state_empty')}}" data-state-video-empty="{{:MyLang('layout.view_offcanvas_module_data_magic_state_video_empty')}}">
+    <div class="am-popup-inner">
+        <div class="am-popup-hd">
+            <h4 class="am-popup-title">{{:MyLang('setup_title')}}</h4>
+            <span data-am-modal-close class="am-close">&times;</span>
+        </div>
+        <div class="am-popup-bd am-padding-0">
+            <form class="am-form form-validation-module-offcanvas-data-magic-cube" request-type="sync" request-value="FormBackModuleConfigDataMagicCube">
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_show_model_title')}}<span class="am-form-group-label-tips-must">*</span></div>
+                    <div class="am-panel-bd">
+                        {{:ModuleInclude('../../../module/view/layout/public/content/images_magic_cube_show_style', [
+                            'style_name' => 'dmc_view_list_show_style',
+                            'density_ui_name' => 'dmc_magic_cube_density_ui',
+                        ])}}
+                        <div class="layout-magic-cube-preview-wrap am-margin-top-sm">
+                            <div class="layout-magic-cube-preview" data-density="4"></div>
+                            <p class="am-text-grey am-text-sm am-margin-top-xs layout-magic-cube-preview-tips">{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_tips')}}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="am-panel am-panel-default am-radius">
+                    <div class="am-panel-hd">{{:MyLang('layout.view_content_setup')}}<span class="am-form-group-label-tips-must">*</span></div>
+                    <div class="am-panel-bd">
+                        <div class="config-images-magic-cube-container"></div>
+                        <div class="config-images-magic-cube-editor"></div>
+                        <p class="am-text-center am-padding-vertical-sm am-text-grey tips-msg">{{:MyLang('layout.view_show_model_not_choice_tips')}}</p>
+                    </div>
+                </div>
+
+                <div data-am-widget="tabs" class="am-tabs am-tabs-d2 am-radius am-margin-0 layout-dmc-style-tabs" data-am-tabs="{noSwipe: 1}">
+                    <ul class="am-tabs-nav am-cf">
+                        <li class="am-active"><a href="[data-tab-panel-dmc-data]">{{:MyLang('layout.view_offcanvas_module_data_magic_style_data')}}</a></li>
+                        <li><a href="[data-tab-panel-dmc-public]">{{:MyLang('layout.view_offcanvas_module_data_magic_style_public')}}</a></li>
+                    </ul>
+                    <div class="am-tabs-bd am-tabs-bd-ofv">
+                        <div data-tab-panel-dmc-data class="am-tab-panel am-padding-0 am-active">
+                            <p class="am-text-center am-padding-vertical-sm am-text-grey layout-dmc-data-style-empty">{{:MyLang('layout.view_offcanvas_module_images_magic_cube_block_empty')}}</p>
+                <div class="layout-dmc-type-style" data-type="images" style="display:none">
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_style_images')}}</div>
+                        <div class="am-panel-bd">
+                            {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', ['key' => '_dmc_img'])}}
+                        </div>
+                    </div>
+                    {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                        'enter' => 'fade',
+                        'hover' => 'zoom',
+                        'loop'  => 'breath',
+                        'enter_scope' => 'module,image',
+                        'hover_scope' => 'image,module',
+                        'prefix' => 'dmc_images_',
+                        'show_name' => 1,
+                    ])}}
+                </div>
+
+                <div class="layout-dmc-type-style" data-type="video" style="display:none">
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_style_content')}}</div>
+                        <div class="am-panel-bd">
+                            {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', [
+                                'key' => '_dmc_video',
+                                'hide_size' => 1,
+                            ])}}
+                        </div>
+                    </div>
+                    {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                        'enter' => 'fade',
+                        'hover' => '',
+                        'loop'  => 'breath',
+                        'scope' => 0,
+                        'prefix' => 'dmc_video_',
+                        'show_name' => 1,
+                    ])}}
+                </div>
+
+                <div class="layout-dmc-type-style" data-type="goods" style="display:none">
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_style_content')}}</div>
+                        <div class="am-panel-bd">
+                            {{:ModuleInclude('../../../module/view/layout/public/style/background_color', ['key' => '_dmc_gmod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/background_images', ['key' => '_dmc_gmod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_radius', ['key' => '_dmc_gmod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_style_4', ['key' => '_dmc_gmod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color_4', ['key' => '_dmc_gmod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/margin_4', ['key' => '_dmc_gmod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/padding_4', ['key' => '_dmc_gmod'])}}
+                        </div>
+                    </div>
+                    {{:ModuleInclude('../../../module/view/layout/public/content/goods_item_style', ['key' => '_dmc_gitem'])}}
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_style_images')}}</div>
+                        <div class="am-panel-bd">
+                            {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', ['key' => '_dmc_gmedia'])}}
+                        </div>
+                    </div>
+                    {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                        'enter' => 'fade',
+                        'hover' => 'zoom',
+                        'loop'  => 'breath',
+                        'enter_scope' => 'module,item,image,title',
+                        'hover_scope' => 'image,title,item,module',
+                        'prefix' => 'dmc_goods_',
+                        'show_name' => 1,
+                    ])}}
+                </div>
+
+                <div class="layout-dmc-type-style" data-type="article" style="display:none">
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_style_content')}}</div>
+                        <div class="am-panel-bd">
+                            {{:ModuleInclude('../../../module/view/layout/public/style/background_color', ['key' => '_dmc_amod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/background_images', ['key' => '_dmc_amod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_radius', ['key' => '_dmc_amod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_style_4', ['key' => '_dmc_amod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color_4', ['key' => '_dmc_amod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/margin_4', ['key' => '_dmc_amod'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/padding_4', ['key' => '_dmc_amod'])}}
+                        </div>
+                    </div>
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_offcanvas_module_article_style')}}</div>
+                        <div class="am-panel-bd">
+                            <div class="am-form-group am-form-group-refreshing">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_article_show_cover')}}</label>
+                                    <input name="article_is_show_cover" value="1" type="checkbox" checked data-off-text="{{:MyLang('no_title')}}" data-on-text="{{:MyLang('yes_title')}}" data-size="xs" data-on-color="success" data-off-color="default" data-handle-width="50" data-am-switch />
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing">
+                                <div class="layout-sides-unified layout-article-show-info">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_article_show_info')}}</label>
+                                    <span class="layout-article-show-info-switch" data-am-popover="{content: '{{:MyLang('layout.view_offcanvas_module_article_show_info_tips')}}', trigger: 'hover focus', theme: 'sm'}">
+                                        <input name="article_is_show_info" value="1" type="checkbox" data-off-text="{{:MyLang('no_title')}}" data-on-text="{{:MyLang('yes_title')}}" data-size="xs" data-on-color="success" data-off-color="default" data-handle-width="50" data-am-switch />
+                                    </span>
+                                    <div class="layout-sides-radios layout-article-show-info-options">
+                                        <label class="am-checkbox-inline">
+                                            <input type="checkbox" name="article_is_show_time" value="1" data-am-ucheck checked /> {{:MyLang('layout.view_offcanvas_module_article_show_time')}}
+                                        </label>
+                                        <label class="am-checkbox-inline">
+                                            <input type="checkbox" name="article_is_show_access" value="1" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_article_show_access')}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_title_line')}}</label>
+                                    <div class="layout-sides-radios">
+                                        <label class="am-radio-inline">
+                                            <input type="radio" name="article_title_line" value="1" data-am-ucheck /> {{:MyLang('layout.view_offcanvas_module_goods_title_line_1')}}
+                                        </label>
+                                        <label class="am-radio-inline">
+                                            <input type="radio" name="article_title_line" value="2" data-am-ucheck checked /> {{:MyLang('layout.view_offcanvas_module_goods_title_line_2')}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_goods_title')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                    <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="article_title_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                    <div class="layout-text-align-icons">
+                                        <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_left')}}">
+                                            <input type="radio" name="article_title_align" value="left" checked />
+                                            <i class="iconfont icon-left"></i>
+                                        </label>
+                                        <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_center')}}">
+                                            <input type="radio" name="article_title_align" value="center" />
+                                            <i class="iconfont icon-center"></i>
+                                        </label>
+                                        <label class="layout-text-align-icon-item" title="{{:MyLang('layout.align_right')}}">
+                                            <input type="radio" name="article_title_align" value="right" />
+                                            <i class="iconfont icon-right"></i>
+                                        </label>
+                                    </div>
+                                    <label class="layout-price-bold" title="{{:MyLang('layout.view_offcanvas_module_goods_price_bold')}}">
+                                        <input type="checkbox" name="article_title_bold" value="1" />
+                                        <span>B</span>
+                                    </label>
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="article_title_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='article_title_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_article_show_time')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                    <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="article_time_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="article_time_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='article_time_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="am-form-group am-form-group-refreshing layout-slider-style layout-border-width-color" data-slider-max="100">
+                                <div class="layout-sides-unified">
+                                    <label class="layout-sides-label">{{:MyLang('layout.view_offcanvas_module_article_show_access')}}</label>
+                                    <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                    <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_text_font_size')}}" name="article_access_font_size" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_goods_font_size_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                    <div class="colorpicker-container colorpicker-simple layout-sides-color">
+                                        <input type="hidden" name="article_access_color" value="" />
+                                        <div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name='article_access_color']"></div>
+                                        <img class="imitate-colorpicker-submit" src="{{:StaticAttachmentUrl('colorpicker.png')}}" width="24" height="24" />
+                                    </div>
+                                </div>
+                            </div>
+                            {{:ModuleInclude('../../../module/view/layout/public/style/background_color', ['key' => '_dmc_aitem'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_radius', ['key' => '_dmc_aitem'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_style', ['key' => '_dmc_aitem'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color', ['key' => '_dmc_aitem'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/margin_4', ['key' => '_dmc_aitem'])}}
+                            {{:ModuleInclude('../../../module/view/layout/public/style/padding_4', ['key' => '_dmc_aitem'])}}
+                        </div>
+                    </div>
+                    <div class="am-panel am-panel-default am-radius">
+                        <div class="am-panel-hd">{{:MyLang('layout.view_style_images')}}</div>
+                        <div class="am-panel-bd">
+                            {{:ModuleInclude('../../../module/view/layout/public/content/media_fixed', ['key' => '_dmc_amedia'])}}
+                        </div>
+                    </div>
+                    {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                        'enter' => 'fade',
+                        'hover' => 'zoom',
+                        'loop'  => 'breath',
+                        'enter_scope' => 'module,item,image,title',
+                        'hover_scope' => 'image,title,item,module',
+                        'prefix' => 'dmc_article_',
+                        'show_name' => 1,
+                    ])}}
+                </div>
+
+                <div class="layout-dmc-type-style" data-type="rich-text" style="display:none">
+                    {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                        'enter' => 'fade',
+                        'hover' => '',
+                        'loop'  => 'breath',
+                        'scope' => 0,
+                        'prefix' => 'dmc_rich_',
+                        'show_name' => 1,
+                    ])}}
+                </div>
+
+                <div class="layout-dmc-type-style" data-type="custom" style="display:none">
+                    {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                        'enter' => 'fade',
+                        'hover' => '',
+                        'loop'  => 'breath',
+                        'scope' => 0,
+                        'prefix' => 'dmc_custom_',
+                        'show_name' => 1,
+                    ])}}
+                </div>
+                        </div>
+                        <div data-tab-panel-dmc-public class="am-tab-panel am-padding-0">
+                            <div class="am-panel am-panel-default am-radius">
+                                <div class="am-panel-hd">{{:MyLang('layout.view_style_setup')}}</div>
+                                <div class="am-panel-bd">
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/background_color')}}
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/background_images')}}
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/border_radius')}}
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/border_style_4')}}
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/border_width_color_4')}}
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/margin_4')}}
+                                    {{:ModuleInclude('../../../module/view/layout/public/style/padding_4')}}
+                                    <div class="am-form-group am-form-group-refreshing layout-slider-style" data-slider-max="100">
+                                        <div class="layout-sides-unified">
+                                            <label class="layout-sides-label am-color-grey">{{:MyLang('layout.view_offcanvas_module_images_magic_cube_gap')}}</label>
+                                            <input type="range" class="layout-slider-range" min="0" max="100" value="0" />
+                                            <input type="number" data-is-clearout="0" placeholder="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_gap')}}" name="magic_cube_gap" min="0" max="100" data-validation-message="{{:MyLang('layout.view_offcanvas_module_images_magic_cube_gap_message')}}" value="" class="am-form-field am-radius layout-slider-input" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {{:ModuleInclude('../../../module/view/layout/public/style/animation', [
+                                'enter' => 'fade',
+                                'hover' => 'zoom',
+                                'loop'  => 'breath',
+                                'enter_scope' => 'module',
+                                'hover_scope' => 'module',
+                            ])}}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-submit-container">
+                    <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs am-btn-block" data-am-loading="{spinner: 'circle-o-notch', loadingText: '{{:MyLang('confirm_title')}}'}">{{:MyLang('confirm_title')}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

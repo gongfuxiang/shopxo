@@ -1267,12 +1267,10 @@ function GetHttpCode($url, $timeout = 5)
     if($result !== false)
     {
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         return DataReturn('success', 0, $code);
     } else { 
         $error_code = curl_errno($ch);
         $error_msg = curl_error($ch);
-        curl_close($ch);
         return DataReturn($error_msg.' ('.$error_code.')', -9999, $error_code);
     }
 }
@@ -1978,10 +1976,11 @@ function GoodsSalesModelType($site_type)
  * @version 1.0.0
  * @date    2020-07-02
  * @desc    description
- * @param   [int]          $site_type [商品类型]
+ * @param   [int]          $site_type       [商品类型]
+ * @param   [int]          $consistent_type [比对基准类型（默认取系统站点类型；业务上下文可指定，如收银台按订单类型映射）]
  * @return  [int]                     [一致 1 | 不一致 0]
  */
-function IsGoodsSiteTypeConsistent($site_type)
+function IsGoodsSiteTypeConsistent($site_type, $consistent_type = null)
 {
     // 是否已设置
     if($site_type == -1)
@@ -1989,21 +1988,25 @@ function IsGoodsSiteTypeConsistent($site_type)
         return 1;
     }
 
-    // 系统站点类型
+    // 比对基准类型（默认系统站点类型）
     static $static_common_consistent_site_type_value = null;
-    if($static_common_consistent_site_type_value === null)
+    if($consistent_type === null)
     {
-        $static_common_consistent_site_type_value = SystemBaseService::SiteTypeValue();
+        if($static_common_consistent_site_type_value === null)
+        {
+            $static_common_consistent_site_type_value = SystemBaseService::SiteTypeValue();
+        }
+        $consistent_type = $static_common_consistent_site_type_value;
     }
 
     // 是否一致
-    if($static_common_consistent_site_type_value == $site_type)
+    if($consistent_type == $site_type)
     {
         return 1;
     }
 
     // 系统是否为, 根据类型判断
-    switch($static_common_consistent_site_type_value)
+    switch($consistent_type)
     {
         // 快递+自提
         case 5 :
@@ -2043,7 +2046,7 @@ function IsGoodsSiteTypeConsistent($site_type)
     {
         // 快递+自提
         case 5 :
-            if(in_array($static_common_consistent_site_type_value, [0,2]))
+            if(in_array($consistent_type, [0,2]))
             {
                 return 1;
             }
@@ -2051,7 +2054,7 @@ function IsGoodsSiteTypeConsistent($site_type)
 
         // 同城+自提
         case 6 :
-            if(in_array($static_common_consistent_site_type_value, [1,2]))
+            if(in_array($consistent_type, [1,2]))
             {
                 return 1;
             }
@@ -2059,7 +2062,7 @@ function IsGoodsSiteTypeConsistent($site_type)
 
         // 快递+同城
         case 7 :
-            if(in_array($static_common_consistent_site_type_value, [0,1]))
+            if(in_array($consistent_type, [0,1]))
             {
                 return 1;
             }
@@ -2067,7 +2070,7 @@ function IsGoodsSiteTypeConsistent($site_type)
 
         // 快递+同城+自提
         case 8 :
-            if(in_array($static_common_consistent_site_type_value, [0,1,2]))
+            if(in_array($consistent_type, [0,1,2]))
             {
                 return 1;
             }
@@ -2302,7 +2305,7 @@ function FormModuleStructReturn($data, $data_type = '', $params = [])
                     'page_total'  => empty($data['page_total']) ? 0 : $data['page_total'],
                     'data_total'  => empty($data['data_total']) ? 0 : $data['data_total'],
                     'data_list'   => empty($data['data_list']) ? [] : $data['data_list'],
-                    'field_list'  => FormModuleFieldData($table),
+                    'field_list'  => FormModuleFieldData($table, $params),
                 ];
                 break;
 
@@ -2310,7 +2313,7 @@ function FormModuleStructReturn($data, $data_type = '', $params = [])
             case 'data_list' :
                 $result = [
                     'data_list'   => empty($data['data_list']) ? [] : $data['data_list'],
-                    'field_list'  => FormModuleFieldData($table),
+                    'field_list'  => FormModuleFieldData($table, $params),
                 ];
                 break;
 
@@ -2324,7 +2327,7 @@ function FormModuleStructReturn($data, $data_type = '', $params = [])
                 {
                     $result = [
                         'data'        => empty($result) ? null : $result,
-                        'field_list'  => FormModuleFieldData($table),
+                        'field_list'  => FormModuleFieldData($table, $params),
                     ];
                 }
         }
@@ -2378,14 +2381,44 @@ function FormModuleFieldData($form_data = [], $params = [])
     }
     if(!empty($form_data) && !empty($form_data['form']) && is_array($form_data['form']))
     {
-        $result = array_values(array_filter(array_map(function($v)
+        $key_field_default = empty($form_data['base']['key_field']) ? 'id' : $form_data['base']['key_field'];
+        $is_api = (strtolower((string) RequestModule()) === 'api');
+        $result = array_values(array_filter(array_map(function($v) use ($key_field_default, $is_api, $params)
         {
-            if(isset($v['view_type']) && in_array($v['view_type'], ['field', 'images', 'many_images']) && !empty($v['view_key']))
+            if(isset($v['view_type']) && in_array($v['view_type'], ['field', 'images', 'many_images', 'video', 'status']) && !empty($v['view_key']))
             {
                 $temp = ['name'=>$v['label'], 'field'=>$v['view_key'], 'type'=>$v['view_type']];
                 if(isset($v['is_copy']) && $v['is_copy'] == 1)
                 {
                     $temp['is_copy'] = 1;
+                }
+                // status：返回请求地址与参数（与 PC submit-state 一致：id/field/state）
+                if($v['view_type'] == 'status')
+                {
+                    $post_url = empty($v['post_url']) ? '' : $v['post_url'];
+                    if($is_api)
+                    {
+                        $plugins = empty($params['pluginsname']) ? input('pluginsname', '') : $params['pluginsname'];
+                        $control = empty($params['pluginscontrol']) ? input('pluginscontrol', '') : $params['pluginscontrol'];
+                        $action = 'statusupdate';
+                        if($post_url !== '' && preg_match('/pluginsaction=([a-zA-Z0-9_]+)/', $post_url, $m))
+                        {
+                            $action = $m[1];
+                        }
+                        if(!empty($plugins) && !empty($control))
+                        {
+                            $post_url = PluginsApiUrl($plugins, $control, $action);
+                        }
+                    }
+                    $temp['post_url'] = $post_url;
+                    $temp['key_field'] = empty($v['key_field']) ? $key_field_default : $v['key_field'];
+                    $temp['is_form_su'] = (isset($v['is_form_su']) && intval($v['is_form_su']) == 1) ? 1 : 0;
+                    // 请求体字段名
+                    $temp['request'] = [
+                        'id'    => 'id',
+                        'field' => 'field',
+                        'state' => 'state',
+                    ];
                 }
                 return $temp;
             }
@@ -2604,7 +2637,7 @@ function PathToParams($key = null, $default = null, $path = '')
         $path = !empty($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : (empty($_SERVER['REDIRECT_URL']) ? (empty($_SERVER['REQUEST_URI']) ? (empty($_SERVER['PATH_TRANSLATED']) ? '' : $_SERVER['PATH_TRANSLATED']) : $_SERVER['REQUEST_URI']) : $_SERVER['REDIRECT_URL']);
     }
 
-    if(!empty($path) && !array_key_exists($key, $data))
+    if(!empty($path) && ($key === null || !array_key_exists($key, $data)))
     {
         if(substr($path, 0, 1) == '/')
         {
@@ -3138,6 +3171,22 @@ function DataReturn($msg = '', $code = 0, $data = '')
     }
 
     return $result;
+}
+
+/**
+ * catch 内统一返回：数据库/系统异常写入后台错误日志后再 DataReturn
+ * @author  Devil
+ * @blog    http://gong.gg/
+ * @version 1.0.0
+ * @date    2026-03-26
+ * @desc    try/catch 吞掉的异常不会进 ExceptionHandle，业务 catch 请用本方法代替 DataReturn($e->getMessage(), -1)
+ * @param   [Throwable]    $e     [异常对象]
+ * @param   [int]          $code  [状态码]
+ * @param   [mixed]        $data  [返回数据]
+ */
+function ErrorExceptionDataReturn($e, $code = -1, $data = '')
+{
+    return \app\service\ErrorLogService::ErrorLogCatchReturn($e, $code, $data);
 }
 
 /**
@@ -3964,7 +4013,6 @@ function CurlGetSafeRemote($url, $timeout = 10, $max_redirects = 5)
         $resp = curl_exec($ch);
         $code = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
         $header_size = intval(curl_getinfo($ch, CURLINFO_HEADER_SIZE));
-        curl_close($ch);
         if($resp === false || $header_size <= 0)
         {
             return '';
@@ -4679,7 +4727,6 @@ function CurlGet($url, $timeout = 10, $request_type = '')
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $request_type);
     }
     $result = curl_exec($ch);
-    curl_close($ch);
     return $result;
 }
 
@@ -4754,12 +4801,10 @@ function CurlPost($url, $post, $data_type = 0, $timeout = 30, $request_type = ''
     $result = curl_exec($ch);
     if($result !== false)
     {
-        curl_close($ch);
         return DataReturn('success', 0, $result);
     } else { 
         $error_code = curl_errno($ch);
         $error_msg = curl_error($ch);
-        curl_close($ch);
         return DataReturn($error_msg.' ('.$error_code.')', -9999, $error_code);
     }
 }
@@ -5497,5 +5542,38 @@ if(!function_exists('str_ends_with'))
         $len = mb_strlen($needle, 'utf-8');
         return mb_substr($haystack, -1, $len, 'utf-8') === $needle;
     }
+}
+
+/**
+ * 轮播指示器 class（模板里不能写带反斜杠的命名空间）
+ */
+function LayoutCarouselNavClass($arr = [])
+{
+    return \app\module\LayoutModule::CarouselNavClass($arr);
+}
+
+function LayoutCarouselNavCss($arr = [])
+{
+    return \app\module\LayoutModule::CarouselNavCss($arr);
+}
+
+function LayoutCarouselBannerClass($config = [])
+{
+    return \app\module\LayoutModule::CarouselBannerClass($config);
+}
+
+function LayoutCarouselBannerCss($config = [])
+{
+    return \app\module\LayoutModule::CarouselBannerCss($config);
+}
+
+function LayoutCarouselBannerAnimation($config = [])
+{
+    return \app\module\LayoutModule::CarouselBannerAnimation($config);
+}
+
+function LayoutCarouselBannerOption($config = [])
+{
+    return \app\module\LayoutModule::CarouselBannerOption($config);
 }
 ?>

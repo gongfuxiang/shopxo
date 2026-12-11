@@ -359,7 +359,6 @@ class Payeco
             )
         );
         $reponse = curl_exec($ch);
-        curl_close($ch);
         if(!empty($reponse))
         {
             // 待签名字符串

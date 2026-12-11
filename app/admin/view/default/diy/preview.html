@@ -3,29 +3,35 @@
 <!-- content start  -->
 <div class="content-right">
     {{if $data.code eq 0}}
-        {{if empty($data['data']['h5_url'])}}
-            <div class="mobile-iframe am-padding-lg am-color-grey am-radius">{{:MyLang('common_service.diy.preview_url_tips')}}</div>
-        {{else /}}
-            <iframe src="{{$data.data.h5_url}}" class="mobile-iframe am-radius"></iframe>
-        {{/if}}
-        {{if !empty($data['data']['qrcode']) and is_array($data['data']['qrcode'])}}
-            <div class="qrcode-content am-background-white am-radius am-padding">
-                {{foreach $data.data.qrcode as $v}}
-                    <div class="am-padding-horizontal-lg">
-                        <img src="{{$v.qrcode}}" class="am-radius common-annex-view-event" width="100" data-value="{{$v.qrcode}}" data-is-download="1" data-download-name="{{$v.name}}" data-title="{{$v.name}}" data-class="am-padding-xl" />
-                    </div>
-                    <div class="am-margin-bottom-sm am-text-center">
-                        <span class="am-color-grey">{{$v.name}}</span>
-                        {{if !empty($v['url'])}}
-                            <span class="text-copy-submit am-color-blue am-margin-left-xs" data-value="{{$v.url}}">{{:MyLang('copy_title')}}</span>
-                            <a href="{{$v.url}}" target="_blank" rel="noopener noreferrer" class="am-color-blue am-margin-left-xs">{{:MyLang('view_title')}}</a>
-                        {{/if}}
-                    </div>
-                {{/foreach}}
-            </div>
-        {{/if}}
+        <div class="preview-phone-wrap">
+            {{if empty($data['data']['h5_url'])}}
+                <div class="mobile-iframe am-radius preview-tips">
+                    <div class="am-padding-lg am-color-grey am-text-center">{{:MyLang('common_service.diy.preview_url_tips')}}</div>
+                </div>
+            {{else /}}
+                <iframe src="{{$data.data.h5_url}}" class="mobile-iframe am-radius"></iframe>
+            {{/if}}
+            {{if !empty($data['data']['qrcode']) and is_array($data['data']['qrcode'])}}
+                <div class="qrcode-content am-background-white am-radius am-padding">
+                    {{foreach $data.data.qrcode as $v}}
+                        <div class="am-padding-horizontal-lg">
+                            <img src="{{$v.qrcode}}" class="am-radius common-annex-view-event" width="100" data-value="{{$v.qrcode}}" data-is-download="1" data-download-name="{{$v.name}}" data-title="{{$v.name}}" data-class="am-padding-xl" />
+                        </div>
+                        <div class="am-margin-bottom-sm am-text-center">
+                            <span class="am-color-grey">{{$v.name}}</span>
+                            {{if !empty($v['url'])}}
+                                <span class="text-copy-submit am-color-blue am-margin-left-xs" data-value="{{$v.url}}">{{:MyLang('copy_title')}}</span>
+                                <a href="{{$v.url}}" target="_blank" rel="noopener noreferrer" class="am-color-blue am-margin-left-xs">{{:MyLang('view_title')}}</a>
+                            {{/if}}
+                        </div>
+                    {{/foreach}}
+                </div>
+            {{/if}}
+        </div>
     {{else /}}
-        {{:ModuleInclude('public/not_data', ['msg'=>$data['msg']])}}
+        <div class="mobile-iframe am-radius preview-tips">
+            {{:ModuleInclude('public/not_data', ['msg'=>$data['msg']])}}
+        </div>
     {{/if}}
 </div>
 <!-- content end  -->

@@ -12,7 +12,8 @@
 
 - 基于 PHP`8.0+`重构
 - 升级`PSR`依赖
-- 依赖`think-orm`3.0 版本
+- 依赖`think-orm`3.0+ 版本
+- 全新的`think-dumper`支持远程调试
 - `6.0`/`6.1`无缝升级
 
 > ThinkPHP8 的运行环境要求 PHP8.0+
@@ -77,7 +78,7 @@ ThinkPHP 遵循 Apache2 开源协议发布，并提供免费使用。
 
 本项目包含的第三方源码和二进制文件之版权信息另行标注。
 
-版权所有 Copyright © 2006-2024 by ThinkPHP (http://thinkphp.cn) All rights reserved。
+版权所有 Copyright © 2006-2025 by ThinkPHP (http://thinkphp.cn) All rights reserved。
 
 ThinkPHP® 商标和著作权所有者为上海顶想信息科技有限公司。
 

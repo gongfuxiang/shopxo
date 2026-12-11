@@ -1,0 +1,388 @@
+{{php}}
+    // 商品选项卡外壳。每个选项卡的商品列表走 goods_list_render
+    $__gt = empty($module_data['config']) ? [] : $module_data['config'];
+    $__gt_mode = empty($module_data['link_mode']) ? 'view' : $module_data['link_mode'];
+    $__gt_symbol = isset($module_data['currency_symbol']) ? $module_data['currency_symbol'] : '';
+    $__gt_tabs = empty($__gt['tabs']) || !is_array($__gt['tabs']) ? [] : array_values($__gt['tabs']);
+    $__gt_style = empty($__gt['goods_tabs_style']) ? 'line' : $__gt['goods_tabs_style'];
+    if(!in_array($__gt_style, ['line', 'button', 'card', 'segment'], true))
+    {
+        $__gt_style = 'line';
+    }
+    $__gt_vars = '';
+    $__gt_color_map = [
+        'goods_tabs_border' => '--goods-tabs-border',
+        'goods_tabs_color' => '--goods-tabs-color',
+        'goods_tabs_active_color' => '--goods-tabs-active',
+        'goods_tabs_decor' => '--goods-tabs-decor',
+        'goods_tabs_decor_active' => '--goods-tabs-decor-active',
+    ];
+    $__gt_track = '';
+    if(isset($__gt['goods_tabs_track_background_color']) && $__gt['goods_tabs_track_background_color'] !== '')
+    {
+        $__gt_track = trim(strval($__gt['goods_tabs_track_background_color']));
+    }
+    else if(isset($__gt['goods_tabs_track_bg']))
+    {
+        $__gt_track = trim(strval($__gt['goods_tabs_track_bg']));
+    }
+    $__gt_track_ok = preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $__gt_track) || preg_match('/^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%\/%]+\)$/', $__gt_track);
+    if(!$__gt_track_ok && preg_match('/^linear-gradient\((90deg|180deg|45deg|315deg),/', $__gt_track) && substr($__gt_track, -1) === ')' && !preg_match('/[;{}]|url\(|expression\(|javascript:/i', $__gt_track) && strlen($__gt_track) <= 800)
+    {
+        $__gt_track_ok = true;
+    }
+    if($__gt_track_ok)
+    {
+        $__gt_vars .= '--goods-tabs-track-bg:'.$__gt_track.';';
+    }
+    $__gt_paint = function($keys) use ($__gt) {
+        $val = '';
+        foreach((array)$keys as $key)
+        {
+            if(isset($__gt[$key]) && $__gt[$key] !== '')
+            {
+                $val = trim(strval($__gt[$key]));
+                break;
+            }
+        }
+        $ok = preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $val) || preg_match('/^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%\/%]+\)$/', $val);
+        if(!$ok && preg_match('/^linear-gradient\((90deg|180deg|45deg|315deg),/', $val) && substr($val, -1) === ')' && !preg_match('/[;{}]|url\(|expression\(|javascript:/i', $val) && strlen($val) <= 800)
+        {
+            $ok = true;
+        }
+        return $ok ? $val : '';
+    };
+    $__gt_item_bg = $__gt_paint(['goods_tabs_bg_background_color', 'goods_tabs_bg']);
+    if($__gt_item_bg !== '')
+    {
+        $__gt_vars .= '--goods-tabs-bg:'.$__gt_item_bg.';';
+    }
+    $__gt_item_bg_active = $__gt_paint(['goods_tabs_bg_active_background_color', 'goods_tabs_bg_active']);
+    if($__gt_item_bg_active !== '')
+    {
+        $__gt_vars .= '--goods-tabs-bg-active:'.$__gt_item_bg_active.';';
+    }
+    if($__gt_style !== 'card')
+    {
+        unset($__gt_color_map['goods_tabs_border']);
+    }
+    if($__gt_style !== 'line')
+    {
+        unset($__gt_color_map['goods_tabs_decor'], $__gt_color_map['goods_tabs_decor_active']);
+    }
+    foreach($__gt_color_map as $__gt_key => $__gt_var)
+    {
+        $__gt_val = isset($__gt[$__gt_key]) ? trim(strval($__gt[$__gt_key])) : '';
+        if(preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $__gt_val) || preg_match('/^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%\/%]+\)$/', $__gt_val))
+        {
+            $__gt_vars .= $__gt_var.':'.$__gt_val.';';
+        }
+    }
+    $__gt_radius_css = function($prefix, $card_top) use ($__gt) {
+        $corners = ['top_left', 'top_right', 'bottom_right', 'bottom_left'];
+        $has = false;
+        $vals = [];
+        foreach($corners as $corner)
+        {
+            $raw = isset($__gt[$prefix.'_'.$corner]) ? $__gt[$prefix.'_'.$corner] : '';
+            $set = ($raw !== '' && is_numeric($raw));
+            if($set)
+            {
+                $has = true;
+                $n = (int)$raw;
+            }
+            else
+            {
+                $n = 0;
+            }
+            if($n < 0) { $n = 0; }
+            if($n > 1000) { $n = 1000; }
+            $vals[] = $n.'px';
+        }
+        if($has)
+        {
+            return implode(' ', $vals);
+        }
+        if(!isset($__gt[$prefix]) || $__gt[$prefix] === '' || !is_numeric($__gt[$prefix]))
+        {
+            return '';
+        }
+        $legacy = (int)$__gt[$prefix];
+        if($legacy < 0) { $legacy = 0; }
+        if($legacy > 1000) { $legacy = 1000; }
+        if($card_top)
+        {
+            return $legacy.'px '.$legacy.'px 0 0';
+        }
+        return $legacy.'px';
+    };
+    $__gt_radius = $__gt_radius_css('goods_tabs_radius', $__gt_style === 'card');
+    if($__gt_radius !== '')
+    {
+        $__gt_vars .= '--goods-tabs-radius:'.$__gt_radius.';';
+    }
+    $__gt_bar_radius = $__gt_radius_css('goods_tabs_bar_radius', false);
+    if($__gt_bar_radius !== '')
+    {
+        $__gt_vars .= '--goods-tabs-bar-radius:'.$__gt_bar_radius.';';
+    }
+    if($__gt_style !== 'segment' && isset($__gt['goods_tabs_gap']) && $__gt['goods_tabs_gap'] !== '' && is_numeric($__gt['goods_tabs_gap']))
+    {
+        $__gt_gap = (int)$__gt['goods_tabs_gap'];
+        if($__gt_gap < 0) { $__gt_gap = 0; }
+        if($__gt_gap > 100) { $__gt_gap = 100; }
+        $__gt_vars .= '--goods-tabs-gap:'.$__gt_gap.'px;';
+    }
+    if(isset($__gt['goods_tabs_font_size']) && $__gt['goods_tabs_font_size'] !== '' && is_numeric($__gt['goods_tabs_font_size']))
+    {
+        $__gt_font = (int)$__gt['goods_tabs_font_size'];
+        if($__gt_font > 0)
+        {
+            if($__gt_font > 100) { $__gt_font = 100; }
+            $__gt_vars .= '--goods-tabs-font-size:'.$__gt_font.'px;';
+        }
+    }
+    if($__gt_style === 'card')
+    {
+        $__gt_border_style = isset($__gt['goods_tabs_border_style']) ? $__gt['goods_tabs_border_style'] : '';
+        if(in_array($__gt_border_style, ['solid', 'dashed', 'dotted', 'double'], true))
+        {
+            $__gt_vars .= '--goods-tabs-border-style:'.$__gt_border_style.';';
+        }
+        if(isset($__gt['goods_tabs_border_width']) && $__gt['goods_tabs_border_width'] !== '' && is_numeric($__gt['goods_tabs_border_width']))
+        {
+            $__gt_border_width = (int)$__gt['goods_tabs_border_width'];
+            if($__gt_border_width < 0) { $__gt_border_width = 0; }
+            if($__gt_border_width > 100) { $__gt_border_width = 100; }
+            $__gt_vars .= '--goods-tabs-border-width:'.$__gt_border_width.'px;';
+        }
+        else if(isset($__gt['goods_tabs_border']) && preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%\/%]+\)$/', trim(strval($__gt['goods_tabs_border']))))
+        {
+            $__gt_vars .= '--goods-tabs-border-width:1px;';
+        }
+    }
+    $__gt_pad_css = function($prefix) use ($__gt) {
+        $sides = ['top', 'right', 'bottom', 'left'];
+        $has = false;
+        $vals = [];
+        foreach($sides as $side)
+        {
+            $raw = isset($__gt[$prefix.$side]) ? $__gt[$prefix.$side] : '';
+            $n = ($raw !== '' && is_numeric($raw)) ? (int)$raw : null;
+            if($n !== null)
+            {
+                $has = true;
+                if($n < 0) { $n = 0; }
+                if($n > 100) { $n = 100; }
+            }
+            $vals[] = ($n === null ? 0 : $n).'px';
+        }
+        return $has ? implode(' ', $vals) : '';
+    };
+    $__gt_pad = $__gt_pad_css('goods_tabs_pad_');
+    $__gt_data_pad = $__gt_pad_css('goods_tabs_data_pad_');
+    if($__gt_pad !== '')
+    {
+        $__gt_vars .= '--goods-tabs-bar-pad:'.$__gt_pad.';';
+    }
+    if($__gt_data_pad !== '')
+    {
+        $__gt_vars .= '--goods-tabs-item-pad:'.$__gt_data_pad.';';
+    }
+    // 模块外边距、背景在外层 module-*-container 上，这里只放选项卡颜色变量
+    $__gt_box_style = $__gt_vars;
+    $__gt_panels = [];
+    foreach($__gt_tabs as $__i => $__tab)
+    {
+        if(!is_array($__tab))
+        {
+            continue;
+        }
+        $__panel = $__gt;
+        $__panel['data_list'] = empty($__tab['data_list']) || !is_array($__tab['data_list']) ? [] : $__tab['data_list'];
+        $__gt_panels[] = [
+            'name'      => isset($__tab['name']) && $__tab['name'] !== '' ? $__tab['name'] : ('选项卡'.($__i + 1)),
+            'name_bold' => empty($__tab['name_bold']) ? 0 : 1,
+            'config'    => $__panel,
+        ];
+    }
+{{/php}}
+{{if !empty($__gt_panels)}}
+    <div class="module-goods-tabs module-goods-tabs-{{$__gt_style}}" style="{{$__gt_box_style}}">
+        <div class="module-goods-tabs-body">
+        <div class="module-goods-tabs-nav">
+            {{foreach $__gt_panels as $gt_i=>$gt_panel}}
+                <a href="javascript:;" class="{{if $gt_i eq 0}}active{{/if}}" data-index="{{$gt_i}}" onclick="return LayoutGoodsTabsNavClick(this);"{{if !empty($gt_panel.name_bold)}} style="font-weight:700;"{{/if}}>{{$gt_panel.name}}</a>
+            {{/foreach}}
+        </div>
+        <div class="module-goods-tabs-panels">
+            {{foreach $__gt_panels as $gt_i=>$gt_panel}}
+                <div class="module-goods-tabs-panel {{if $gt_i eq 0}}active{{/if}}">
+                    {{:ModuleInclude('../../../module/view/layout/public/common/goods_list_render', [
+                        'config' => $gt_panel['config'],
+                        'link_mode' => $__gt_mode,
+                        'currency_symbol' => $__gt_symbol,
+                    ])}}
+                </div>
+            {{/foreach}}
+        </div>
+        </div>
+    </div>
+    <script>
+        if (typeof window.LayoutGoodsTabsNavScroll !== 'function') {
+            window.LayoutGoodsTabsNavScroll = function (link) {
+                var nav = link && link.parentNode;
+                if (!nav || nav.scrollWidth <= nav.clientWidth + 1) {
+                    return;
+                }
+                var navRect = nav.getBoundingClientRect();
+                var linkRect = link.getBoundingClientRect();
+                var next = nav.scrollLeft + (linkRect.left + linkRect.width / 2) - (navRect.left + navRect.width / 2);
+                if (next < 0) {
+                    next = 0;
+                }
+                var max = nav.scrollWidth - nav.clientWidth;
+                if (next > max) {
+                    next = max;
+                }
+                var start = nav.scrollLeft;
+                var change = next - start;
+                if (Math.abs(change) < 1) {
+                    return;
+                }
+                if (nav._layoutTabsScroll) {
+                    cancelAnimationFrame(nav._layoutTabsScroll);
+                }
+                var duration = 300;
+                var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+                var step = function (now) {
+                    var t = ((now || Date.now()) - t0) / duration;
+                    if (t >= 1) {
+                        nav.scrollLeft = next;
+                        nav._layoutTabsScroll = 0;
+                        return;
+                    }
+                    var eased = 1 - Math.pow(1 - t, 3);
+                    nav.scrollLeft = start + change * eased;
+                    nav._layoutTabsScroll = requestAnimationFrame(step);
+                };
+                nav._layoutTabsScroll = requestAnimationFrame(step);
+            };
+        }
+        if (typeof window.LayoutGoodsTabsNavClick !== 'function') {
+            window.LayoutGoodsTabsNavClick = function (link) {
+                var box = link && link.closest ? link.closest('.module-goods-tabs') : null;
+                if (!box) {
+                    return false;
+                }
+                var links = box.querySelectorAll('.module-goods-tabs-nav > a');
+                var panels = box.querySelectorAll('.module-goods-tabs-panel');
+                var index = 0;
+                var i;
+                for (i = 0; i < links.length; i++) {
+                    if (links[i] === link) {
+                        index = i;
+                    }
+                    links[i].classList.toggle('active', links[i] === link);
+                }
+                for (i = 0; i < panels.length; i++) {
+                    panels[i].classList.toggle('active', i === index);
+                }
+                if (typeof window.LayoutGoodsTabsNavScroll === 'function') {
+                    window.LayoutGoodsTabsNavScroll(link);
+                }
+                var panel = panels[index];
+                if (panel && window.LayoutTabsSliderOpen) {
+                    window.LayoutTabsSliderOpen(window.jQuery(panel).find('.am-slider'));
+                }
+                return false;
+            };
+            window.LayoutTabsSliderOpen = function ($slider) {
+                if (!$slider || !$slider.length || !window.jQuery || !window.jQuery.fn.flexslider) {
+                    return;
+                }
+                $slider.each(function () {
+                    var $one = window.jQuery(this);
+                    var raw = String($one.attr('data-am-flexslider') || '');
+                    var num = function (key, def) {
+                        var m = raw.match(new RegExp(key + '\\s*:\\s*(-?\\d+)'));
+                        return m ? parseInt(m[1], 10) : def;
+                    };
+                    var flag = function (key) {
+                        var m = raw.match(new RegExp(key + '\\s*:\\s*(true|false)'));
+                        return !!(m && m[1] === 'true');
+                    };
+                    var option = {
+                        itemWidth: num('itemWidth', 200) || 200,
+                        itemMargin: num('itemMargin', 0),
+                        slideshow: flag('slideshow'),
+                        slideshowSpeed: num('slideshowSpeed', 3000) || 3000,
+                        controlNav: flag('controlNav')
+                    };
+                    if (!$one.data('flexslider')) {
+                        $one.flexslider(raw ? option : {});
+                    }
+                    var fs = $one.data('flexslider');
+                    if (!fs || typeof fs.doMath !== 'function') {
+                        return;
+                    }
+                    if (raw && fs.vars) {
+                        fs.vars.itemWidth = option.itemWidth;
+                        fs.vars.itemMargin = option.itemMargin;
+                    }
+                    fs.doMath();
+                    if (fs.slides && fs.computedW) {
+                        fs.slides.css('width', fs.computedW);
+                    }
+                    fs.doMath();
+                    if (fs.viewport) {
+                        var h = (fs.slides && fs.slides.length) ? fs.slides.first().outerHeight() : 0;
+                        if (h > 0) {
+                            fs.h = h;
+                            fs.viewport.height(h);
+                        }
+                    }
+                    if (typeof fs.setProps === 'function') {
+                        fs.setProps();
+                    }
+                });
+            };
+            window.LayoutTabsSlidersPrepare = function (root) {
+                var $ = window.jQuery;
+                if (!$ || !$.fn.flexslider) {
+                    return;
+                }
+                var $scope = root ? $(root) : $(document);
+                $scope.find('.module-goods-tabs').each(function () {
+                    var $box = $(this);
+                    var boxWidth = $box.innerWidth() || $box.width() || 0;
+                    $box.find('.module-goods-tabs-panel').each(function () {
+                        var $panel = $(this);
+                        var hidden = !$panel.hasClass('active');
+                        if (hidden) {
+                            $panel.css({ display: 'block', position: 'absolute', visibility: 'hidden', width: boxWidth > 0 ? (boxWidth + 'px') : '100%', left: '0', top: '0' });
+                        }
+                        window.LayoutTabsSliderOpen($panel.find('.am-slider'));
+                        if (hidden) {
+                            $panel.css({ display: '', position: '', visibility: '', width: '', left: '', top: '' });
+                        }
+                    });
+                });
+            };
+        }
+        if (!window.__layoutTabsBoot) {
+            window.__layoutTabsBoot = true;
+            var layoutTabsBoot = function () {
+                if (window.LayoutTabsSlidersPrepare) {
+                    window.LayoutTabsSlidersPrepare(document);
+                }
+            };
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', layoutTabsBoot);
+            } else {
+                layoutTabsBoot();
+            }
+            setTimeout(layoutTabsBoot, 400);
+        }
+    </script>
+{{/if}}

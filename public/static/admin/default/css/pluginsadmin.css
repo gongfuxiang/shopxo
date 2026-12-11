@@ -17,14 +17,14 @@
 }
 
 .plugins-data-list>ul>li .item {
-    height: 20.8rem;
+    height: 19rem;
     padding: 2rem;
     position: relative;
 }
 
 .plugins-data-list>ul>li .icon {
-    width: 10.8rem;
-    height: 10.8rem;
+    width: 9rem;
+    height: 9rem;
     border-radius: 1.2rem;
     box-shadow: 0px 1px 5px 0px rgba(0, 0, 0, 0.13);
 }
@@ -52,16 +52,16 @@
 
 .plugins-data-list>ul>li .base {
     position: absolute;
-    top: 3rem;
-    left: 15rem;
-    width: calc(100% - 18rem);
+    top: 2rem;
+    left: 12.5rem;
+    width: calc(100% - 14rem);
 }
 
 .plugins-data-list>ul>li .base h3 {
     font-weight: 700;
     color: var(--text-color, #333);
     font-size: 1.6rem;
-    margin: 0 0 1rem 0;
+    margin: 0 0 0.5rem 0;
 }
 
 .plugins-data-list>ul>li .base p,
@@ -86,9 +86,9 @@
     text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 2;
-    font-size: 1.4rem;
+    font-size: 1.2rem;
     -webkit-box-orient: vertical;
-    margin-top: 1.2rem;
+    margin-top: 0.5rem;
     color: var(--text-muted-color, #999);
     height: 4rem;
     line-height: 2rem;
@@ -110,7 +110,7 @@
 
 .plugins-data-list>ul .item .operation .am-btn {
     position: relative;
-    padding: 0.5em 2em;
+    padding: 0.5em 1.5em;
     z-index: 2;
 }
 
@@ -384,4 +384,108 @@
     background: var(--color-main-light);
     color: var(--color-main);
     border: 0;
+}
+/**
+ * 列表视图模式（卡片/列表切换，默认卡片）
+ */
+.plugins-data-list.list-mode>ul>li {
+    width: 100% !important;
+    padding: 0.6rem 1rem;
+}
+
+.plugins-data-list.list-mode>ul>li .item {
+    height: auto;
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    padding: 1.2rem 1.5rem;
+}
+
+.plugins-data-list.list-mode>ul>li .icon {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 0.8rem;
+    flex-shrink: 0;
+}
+
+.plugins-data-list.list-mode>ul>li .base {
+    position: static;
+    flex: 1;
+    min-width: 0;
+    margin-left: 1.2rem;
+    /* 名称与版本号等信息同行排列，压缩行高（列间距1rem，换行无行间距） */
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 2rem;
+}
+
+.plugins-data-list.list-mode>ul>li .base h3 {
+    font-size: 1.5rem;
+    margin: 0;
+    min-width: 0;
+}
+
+.plugins-data-list.list-mode>ul>li .base>div {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.plugins-data-list.list-mode>ul .desc {
+    -webkit-line-clamp: 1;
+    height: auto;
+    line-height: 1.8rem;
+    margin: 0;
+    flex-basis: 100%;
+}
+
+.plugins-data-list.list-mode>ul>li .operation {
+    flex-shrink: 0;
+    padding-top: 0;
+    margin-left: 1.5rem;
+    overflow: visible;
+}
+
+.plugins-data-list.list-mode>ul>li .operation a,
+.plugins-data-list.list-mode>ul>li .operation button {
+    flex-flow: row nowrap;
+    gap: 0.4rem;
+}
+
+/* 列表模式取消卡片下的固定窄宽，避免按钮内文字换行把容器撑出竖向滚动条 */
+.plugins-data-list.list-mode>ul>li .am-btn {
+    width: auto;
+    white-space: nowrap;
+}
+
+.plugins-data-list.list-mode>ul>li .plugins-setup-container {
+    position: static;
+    width: 100%;
+    flex-shrink: 0;
+    margin-top: 0.8rem;
+    border-radius: var(--border-radius-lg);
+}
+
+/* 列表模式-小屏：操作按钮独占一行，左右滚动查看（与卡片模式行为一致） */
+@media only screen and (max-width: 1024px) {
+    .plugins-data-list.list-mode>ul>li .operation {
+        flex-basis: 100%;
+        margin-left: 0;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 0.1rem dashed var(--border-color, #eee);
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+}
+
+/* 列表模式-拖拽占位容器与行同高（插件会把行高内联到占位li上） */
+.plugins-data-list.list-mode>ul>li[data-placeholder] {
+    padding: 0;
+}
+
+.plugins-data-list.list-mode>ul>li[data-placeholder]>.item.drag-sort-dotted {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 1.2rem 1.5rem;
 }

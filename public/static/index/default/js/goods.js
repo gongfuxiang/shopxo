@@ -787,7 +787,7 @@ $(function() {
                         $(this).find('ul li').each(function(ks, vs)
                         {
                             // 必须是可选和未选
-                            if(!status && !$(this).hasClass('sku-items-disabled') && !$(this).hasClass('sku-dont-choose') && temp_spec == $(this).attr('data-value'))
+                            if(!status && !$(this).hasClass('sku-items-disabled') && !$(this).hasClass('sku-dont-choose') && (temp_spec == $(this).attr('data-key') || temp_spec == $(this).attr('data-value')))
                             {
                                 $(this).trigger('click');
                                 status = true;

@@ -224,6 +224,15 @@ html[data-theme="dark"] .label-print-guide {
     white-space: nowrap;
     transform-origin: left top;
 }
+/* 开启“自动换行”的文本元素：允许折行，每行独占一行（覆盖上面的 nowrap） */
+.label-print-el.is-text.is-wrap .text-face {
+    display: block;
+    white-space: normal;
+}
+.label-print-el.is-text.is-wrap .text-face .text-line {
+    display: block;
+    white-space: nowrap;
+}
 .label-print-rot {
     position: absolute;
     left: 50%;

@@ -1,0 +1,203 @@
+{{php}}
+    $__anim = (empty($module_data) || !is_array($module_data)) ? [] : $module_data;
+    $__anim_split = function($key) use ($__anim) {
+        if(empty($__anim[$key]))
+        {
+            return [];
+        }
+        return array_values(array_filter(array_map('trim', explode(',', $__anim[$key]))));
+    };
+    $__enter = $__anim_split('enter');
+    $__hover = $__anim_split('hover');
+    $__loop = $__anim_split('loop');
+    $__enter_parts = $__anim_split('enter_scope');
+    $__hover_parts = $__anim_split('hover_scope');
+    if(empty($__enter_parts))
+    {
+        $__enter_parts = !empty($__anim['scope']) ? ['module', 'item', 'image', 'title'] : ['module'];
+    }
+    if(empty($__hover_parts))
+    {
+        $__hover_parts = !empty($__anim['scope']) ? ['module', 'item', 'image', 'title'] : ['module'];
+    }
+    $__hover_allow = [
+        'module' => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'shine'],
+        'item'   => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'shine', 'border'],
+        'image'  => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'shine'],
+        'title'  => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'underline', 'color'],
+        'desc'   => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'underline', 'color'],
+        'vice'   => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'underline', 'color'],
+        'button' => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'shine', 'border', 'color'],
+        'tab'    => ['zoom', 'zoomout', 'float', 'press', 'shake', 'rotate', 'flip', 'tilt', 'shine', 'underline', 'color', 'border'],
+    ];
+    if(!empty($__enter))
+    {
+        $__enter = ['fade', 'up', 'down', 'left', 'right', 'zoomin', 'zoomout', 'flip', 'bounce', 'unfold'];
+    }
+    $__hover_on = !empty($__hover);
+    if(!empty($__loop))
+    {
+        $__loop = ['breath', 'float', 'swing', 'shine'];
+    }
+    $__prefix = '';
+    if(!empty($__anim['prefix']) && is_string($__anim['prefix']))
+    {
+        $__prefix = preg_replace('/[^a-z0-9_]/', '', $__anim['prefix']);
+    }
+    $__anim_name = function($name) use ($__prefix) {
+        return $__prefix.$name;
+    };
+    $__panel_title = (!empty($__anim['title']) && is_string($__anim['title'])) ? $__anim['title'] : '';
+    $__bare = !empty($__anim['bare']);
+    $__module_label = (!empty($__anim['module_label']) && is_string($__anim['module_label'])) ? $__anim['module_label'] : '';
+    $__show_name = !empty($__anim['show_name']) || $__module_label !== '';
+    $__part_order = ['module', 'tab', 'item', 'image', 'title', 'desc', 'vice', 'button'];
+    $__part_rows = [];
+    foreach($__part_order as $__part)
+    {
+        $__part_enter = in_array($__part, $__enter_parts, true) ? $__enter : [];
+        $__part_hover = (in_array($__part, $__hover_parts, true) && $__hover_on && isset($__hover_allow[$__part])) ? $__hover_allow[$__part] : [];
+        if(!empty($__part_enter) || !empty($__part_hover) || ($__part === 'module' && !empty($__loop)))
+        {
+            $__part_rows[] = ['part' => $__part, 'enter' => $__part_enter, 'hover' => $__part_hover];
+        }
+    }
+    $__anim_show = !empty($__part_rows) || !empty($__loop);
+    if($__anim_show)
+    {
+    $__anim_label = function($group, $key) {
+        $text = MyLang('layout.view_anim_'.$group.'_'.$key);
+        if($text === null || $text === '' || $text === 'layout.view_anim_'.$group.'_'.$key)
+        {
+            return $key;
+        }
+        return $text;
+    };
+    $__anim_radios = function($name, $label, $items, $checked, $group_class = '') {
+        $html = '<div class="am-form-group am-form-group-refreshing'.($group_class === '' ? '' : ' '.$group_class).'">';
+        $html .= '<div class="layout-sides-unified">';
+        $html .= '<label class="layout-sides-label">'.htmlspecialchars($label).'</label>';
+        $html .= '<div class="layout-sides-radios">';
+        foreach($items as $item)
+        {
+            $on = ((string)$item[0] === (string)$checked) ? ' checked' : '';
+            $html .= '<label class="am-radio-inline"><input type="radio" name="'.htmlspecialchars($name).'" value="'.htmlspecialchars($item[0]).'" data-am-ucheck'.$on.' /> '.htmlspecialchars($item[1]).'</label>';
+        }
+        $html .= '</div></div></div>';
+        return $html;
+    };
+    $__anim_choice = function($name, $group, $keys) use ($__anim_label, $__anim_radios) {
+        $items = [['', MyLang('layout.view_anim_none')]];
+        foreach($keys as $key)
+        {
+            $items[] = [$key, $__anim_label($group, $key)];
+        }
+        return $__anim_radios($name, MyLang('layout.view_anim_'.$group), $items, '');
+    };
+    $__anim_speed_radios = function($name, $label, $group_class = '') use ($__anim_radios) {
+        return $__anim_radios($name, $label, [
+            ['slow', MyLang('layout.view_anim_speed_slow')],
+            ['mid', MyLang('layout.view_anim_speed_mid')],
+            ['fast', MyLang('layout.view_anim_speed_fast')],
+        ], 'mid', $group_class);
+    };
+    if(!$__bare)
+    {
+        echo '<div class="am-panel am-panel-default am-radius">';
+        echo '<div class="am-panel-hd">'.htmlspecialchars($__panel_title !== '' ? $__panel_title : MyLang('layout.view_anim_title')).'</div>';
+        echo '<div class="am-panel-bd">';
+        echo '<div class="am-form-group am-form-group-refreshing"><span class="am-text-xs am-color-grey">'.htmlspecialchars(MyLang('layout.view_anim_tips')).'</span></div>';
+    }
+    $__part_multi = count($__part_rows) > 1;
+    foreach($__part_rows as $__row)
+    {
+        $__part_cls = 'layout-anim-part'.($__bare ? ' layout-dmc-anim-whole' : '');
+        echo '<div class="'.$__part_cls.'" data-anim-part="'.htmlspecialchars($__row['part']).'">';
+        if($__part_multi || $__show_name)
+        {
+            $__part_labels = (!empty($__anim['labels']) && is_array($__anim['labels'])) ? $__anim['labels'] : [];
+            if(isset($__part_labels[$__row['part']]) && is_string($__part_labels[$__row['part']]) && $__part_labels[$__row['part']] !== '')
+            {
+                $__part_label = $__part_labels[$__row['part']];
+            }
+            elseif($__row['part'] === 'module' && $__module_label !== '')
+            {
+                $__part_label = $__module_label;
+            }
+            else
+            {
+                $__part_label = MyLang('layout.view_anim_scope_'.$__row['part']);
+            }
+            echo '<div class="layout-anim-part-name">'.htmlspecialchars($__part_label).'</div>';
+        }
+        if(!empty($__row['enter']))
+        {
+            echo $__anim_choice($__anim_name('anim_enter_'.$__row['part']), 'enter', $__row['enter']);
+            echo $__anim_speed_radios($__anim_name('anim_enter_speed_'.$__row['part']), MyLang('layout.view_anim_enter_speed'), 'layout-anim-enter-speed-row');
+        }
+        if(!empty($__row['hover']))
+        {
+            echo $__anim_choice($__anim_name('anim_hover_'.$__row['part']), 'hover', $__row['hover']);
+            echo $__anim_speed_radios($__anim_name('anim_hover_speed_'.$__row['part']), MyLang('layout.view_anim_hover_speed'), 'layout-anim-hover-speed-row');
+            $__anim_color_row = function($name, $label, $row_class, $with_input = true) {
+                $html = '<div class="am-form-group am-form-group-refreshing '.$row_class.' am-hide">';
+                $html .= '<div class="layout-sides-unified">';
+                $html .= '<label class="layout-sides-label">'.htmlspecialchars($label).'</label>';
+                $html .= '<div class="colorpicker-container colorpicker-simple layout-sides-color">';
+                if($with_input)
+                {
+                    $html .= '<input type="hidden" name="'.htmlspecialchars($name).'" value="" data-validation-message="'.htmlspecialchars(MyLang('layout.view_anim_color_message')).'" />';
+                }
+                $html .= '<div class="colorpicker-submit" data-color-style="background-color" data-color-tag="input[name=\''.$name.'\']"></div>';
+                $html .= '<img class="imitate-colorpicker-submit" src="'.htmlspecialchars(StaticAttachmentUrl('colorpicker.png')).'" width="24" height="24" />';
+                $html .= '</div></div></div>';
+                return $html;
+            };
+            $__border_color = in_array('border', $__row['hover'], true);
+            if($__border_color)
+            {
+                echo $__anim_color_row($__anim_name('anim_hover_color_'.$__row['part']), MyLang('layout.view_anim_border_color'), 'layout-anim-hover-border-row');
+            }
+            if(in_array('color', $__row['hover'], true) && ($__row['part'] === 'button' || $__row['part'] === 'tab'))
+            {
+                $__bg_name = $__anim_name('anim_hbg_'.$__row['part']);
+                echo '<div class="layout-anim-hover-fill-row am-hide">';
+                echo '<div class="am-form-group am-form-group-refreshing layout-background-color-group" data-style-key="style_'.$__bg_name.'_">';
+                echo '<div class="layout-sides-unified layout-sides-bg-color">';
+                echo '<label class="layout-sides-label">'.htmlspecialchars(MyLang('form_bg_color_title')).'</label>';
+                echo '<div class="layout-background-color-content">';
+                echo '<div class="layout-bg-direction-list">';
+                echo '<label class="am-radio-inline"><input type="radio" name="style_'.$__bg_name.'_background_direction" value="180deg" data-am-ucheck /> '.htmlspecialchars(MyLang('layout.view_background_direction_vertical')).'</label>';
+                echo '<label class="am-radio-inline"><input type="radio" name="style_'.$__bg_name.'_background_direction" value="90deg" data-am-ucheck checked /> '.htmlspecialchars(MyLang('layout.view_background_direction_horizontal')).'</label>';
+                echo '<label class="am-radio-inline"><input type="radio" name="style_'.$__bg_name.'_background_direction" value="45deg" data-am-ucheck /> '.htmlspecialchars(MyLang('layout.view_background_direction_left_oblique')).'</label>';
+                echo '<label class="am-radio-inline"><input type="radio" name="style_'.$__bg_name.'_background_direction" value="315deg" data-am-ucheck /> '.htmlspecialchars(MyLang('layout.view_background_direction_right_oblique')).'</label>';
+                echo '</div>';
+                echo '<div class="layout-bg-color-list"></div>';
+                echo '<button type="button" class="am-btn am-btn-default am-radius am-btn-xs layout-bg-color-add"><i class="iconfont icon-add"></i></button>';
+                echo '<input type="hidden" name="style_'.$__bg_name.'_background_color_list" value="" />';
+                echo '<input type="hidden" name="style_'.$__bg_name.'_background_color" value="" />';
+                echo '</div></div></div>';
+                echo $__anim_color_row($__anim_name('anim_hover_text_'.$__row['part']), MyLang('layout.view_anim_text_color'), 'layout-anim-hover-text-row');
+                echo '</div>';
+            }
+            elseif(in_array('color', $__row['hover'], true))
+            {
+                echo $__anim_color_row($__anim_name('anim_hover_color_'.$__row['part']), MyLang('layout.view_anim_text_color'), 'layout-anim-hover-text-row', !$__border_color);
+            }
+        }
+        if($__row['part'] === 'module' && !empty($__loop))
+        {
+            echo $__anim_choice($__anim_name('anim_loop'), 'loop', $__loop);
+        }
+        echo '</div>';
+    }
+    if(empty($__loop))
+    {
+        echo '<input type="hidden" name="'.htmlspecialchars($__anim_name('anim_loop')).'" value="" />';
+    }
+    if(!$__bare)
+    {
+        echo '</div></div>';
+    }
+    }
+{{/php}}

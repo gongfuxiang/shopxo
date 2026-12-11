@@ -1,0 +1,49 @@
+<!-- 标题关键字展示 -->
+<div class="am-modal am-modal-no-btn" tabindex="-1" id="modal-layout-title-keywords">
+    <div class="am-modal-dialog am-radius am-nbfc">
+        <div class="am-modal-hd">
+            <span>{{:MyLang('layout.view_module_title_keywords')}}</span>
+            <a href="javascript:;" class="am-close am-close-spin" data-am-modal-close>&times;</a>
+        </div>
+        <div class="am-modal-bd am-text-left">
+            <div class="layout-title-keywords-list"></div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+(function () {
+    if (window.LayoutTitleKeywordsOpenBound) {
+        return;
+    }
+    window.LayoutTitleKeywordsOpenBound = true;
+    document.addEventListener('click', function (e) {
+        var node = e.target;
+        var open = null;
+        while (node && node !== document) {
+            if (node.classList && node.classList.contains('layout-title-keywords-open')) {
+                open = node;
+                break;
+            }
+            node = node.parentNode;
+        }
+        if (!open) {
+            return;
+        }
+        e.preventDefault();
+        var drop = open.parentNode;
+        while (drop && drop !== document) {
+            if (drop.classList && drop.classList.contains('keywords-drop')) {
+                break;
+            }
+            drop = drop.parentNode;
+        }
+        var source = drop && drop.querySelector ? drop.querySelector('.layout-title-keywords-source') : null;
+        var modal = document.getElementById('modal-layout-title-keywords');
+        if (!modal || !window.jQuery || !jQuery.fn.modal) {
+            return;
+        }
+        jQuery(modal).find('.layout-title-keywords-list').html(source ? source.innerHTML : '');
+        jQuery(modal).modal('open');
+    });
+})();
+</script>

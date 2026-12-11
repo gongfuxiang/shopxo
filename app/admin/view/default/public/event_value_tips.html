@@ -10,9 +10,14 @@
                         {{/foreach}}
                         {{if !empty($v['tips']) and $v['type'] eq 'mini'}}
                             <p>
-                                <a href="javascript:;" class="submit-popup" data-url="{{:MyUrl('admin/appmini/pages', ['is_use'=>1])}}" data-title="{{$v.tips}}" data-offcanvas="right">{{$v.tips}} <i class="am-icon-link"></i></a>
+                                {{if method_exists('\app\service\AppService', 'PagesList')}}
+                                    <a href="javascript:;" class="submit-popup" data-url="{{:MyUrl('admin/appmini/pages', ['is_use'=>1])}}" data-title="{{$v.tips}}" data-offcanvas="right" data-z-index="1200">{{$v.tips}} <i class="am-icon-link"></i></a>
+                                {{elseif !empty($site_store_links) and !empty($site_store_links['app_mini_pages'])}}
+                                    <a href="{{$site_store_links.app_mini_pages}}" target="_blank" rel="noopener noreferrer">{{$v.tips}} <i class="am-icon-external-link"></i></a>
+                                {{/if}}
                             </p>
                         {{/if}}
+
                     </div>
                 {{/if}}
             </div>

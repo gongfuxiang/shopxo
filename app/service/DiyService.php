@@ -438,8 +438,8 @@ class DiyService
     public static function DiyList($params = [])
     {
         $where = empty($params['where']) ? [] : $params['where'];
-        $field = empty($params['field']) ? '*' : $params['field'];
-        $order_by = empty($params['order_by']) ? 'id desc' : $params['order_by'];
+        $field = empty($params['field']) ? '*' : ResourcesService::DbFieldSafeHandle($params['field'], 'Diy');
+        $order_by = empty($params['order_by']) ? 'id desc' : ResourcesService::DbOrderBySafeHandle($params['order_by'], 'Diy');
         $m = isset($params['m']) ? intval($params['m']) : 0;
         $n = isset($params['n']) ? intval($params['n']) : 10;
 
@@ -616,7 +616,13 @@ class DiyService
         }
 
         // 数据更新
-        if(Db::name('Diy')->where(['id'=>intval($params['id'])])->update([$params['field']=>intval($params['state']), 'upd_time'=>time()]))
+        // 操作字段白名单
+        $safe_field = ResourcesService::DbUpdateFieldSafeHandle($params['field'], 'Diy');
+        if($safe_field === false)
+        {
+            return DataReturn(MyLang('operate_field_error_tips'), -1);
+        }
+        if(Db::name('Diy')->where(['id'=>intval($params['id'])])->update([$safe_field=>intval($params['state']), 'upd_time'=>time()]))
         {
            return DataReturn(MyLang('operate_success'), 0);
         }
@@ -653,14 +659,29 @@ class DiyService
         {
             $params['ids'] = explode(',', $params['ids']);
         }
+        $ids = array_values(array_unique(array_filter(array_map('intval', $params['ids']))));
+        if(empty($ids))
+        {
+            return DataReturn(MyLang('data_id_error_tips'), -1);
+        }
+
+        // 删除前先取封面，便于按地址清理
+        $logo_map = Db::name('Diy')->where([['id', 'in', $ids]])->column('logo', 'id');
 
         // 删除操作
-        if(Db::name('Diy')->where(['id'=>$params['ids']])->delete())
+        if(Db::name('Diy')->where(['id'=>$ids])->delete())
         {
-            // 删除数据库附件
-            foreach($params['ids'] as $v)
+            foreach($ids as $v)
             {
+                // 删除附件库（按 path_type）
                 AttachmentService::AttachmentPathTypeDelete(self::AttachmentPathTypeValue($v));
+                // 封面按地址再删一次（兼容跨端导入路径未入库）
+                if(!empty($logo_map[$v]))
+                {
+                    AttachmentService::AttachmentUrlDelete($logo_map[$v]);
+                }
+                // 物理目录
+                self::DiyUploadDirDelete($v);
             }
             return DataReturn(MyLang('delete_success'), 0);
         }
@@ -700,6 +721,63 @@ class DiyService
     }
 
     /**
+     * 导入附件路径改写为平台 DIY 目录
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-17
+     * @desc    多商户包 plugins_shop/user_diy、错误 shop_diy → diy/{id}
+     * @param   [string]         $content  [路径或配置内容]
+     * @param   [int]            $data_id  [新DIY id]
+     */
+    public static function DiyImportPathHandle($content, $data_id)
+    {
+        if($content === null || $content === '')
+        {
+            return $content;
+        }
+        $data_id = intval($data_id);
+        // 统一斜杠，便于跨端包路径匹配
+        $content = str_replace('\\', '/', $content);
+        $target = '/diy/'.$data_id.'/';
+        // 多商户 plugins_shop/user_diy/{shop_id}/{id} → 平台 diy/{id}
+        $content = preg_replace('#/plugins_shop/user_diy/\d+/'.$data_id.'/#', $target, $content);
+        // 错误目录 shop_diy/{id} → diy/{id}
+        $content = str_replace('/shop_diy/'.$data_id.'/', $target, $content);
+        return $content;
+    }
+
+    /**
+     * 删除平台 DIY 附件物理目录
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-17
+     * @param   [int]          $data_id [DIY id]
+     */
+    public static function DiyUploadDirDelete($data_id)
+    {
+        $data_id = intval($data_id);
+        if($data_id <= 0)
+        {
+            return;
+        }
+        $base = ROOT.'public'.DS.'static'.DS.'upload'.DS;
+        foreach(['images', 'video', 'file'] as $type)
+        {
+            $dir = $base.$type.DS.'diy'.DS.$data_id;
+            if(is_dir($dir))
+            {
+                \base\FileUtil::UnlinkDir($dir);
+            }
+            // 历史从多商户包导入误落到 shop_diy/{diy_id}
+            $dir = $base.$type.DS.'shop_diy'.DS.$data_id;
+            if(is_dir($dir))
+            {
+                \base\FileUtil::UnlinkDir($dir);
+            }
+        }
+    }
+
+    /**
      * 下载
      * @author  Devil
      * @blog    http://gong.gg/
@@ -710,15 +788,94 @@ class DiyService
      */
     public static function DiyDownload($params = [])
     {
-        // 生成下载包
-        $package = self::DiyDownloadHandle($params);
-        if($package['code'] != 0)
+        // 兼容单个 id / 批量 ids
+        $ids = empty($params['ids']) ? (empty($params['id']) ? '' : $params['id']) : $params['ids'];
+        if(empty($ids))
         {
-            return $package;
+            return DataReturn(MyLang('data_id_error_tips'), -1);
+        }
+        if(!is_array($ids))
+        {
+            $ids = explode(',', $ids);
+        }
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if(empty($ids))
+        {
+            return DataReturn(MyLang('data_id_error_tips'), -1);
         }
 
-        // 开始下载
-        if(\base\FileUtil::DownloadFile($package['data']['file'], $package['data']['data']['name'].'_v'.date('YmdHis').'.zip', true))
+        // 单个：保持原逻辑
+        if(count($ids) == 1)
+        {
+            $params['id'] = $ids[0];
+            $package = self::DiyDownloadHandle($params);
+            if($package['code'] != 0)
+            {
+                return $package;
+            }
+            if(\base\FileUtil::DownloadFile($package['data']['file'], $package['data']['data']['name'].'_v'.date('YmdHis').'.zip', true))
+            {
+                return DataReturn(MyLang('download_success'), 0);
+            }
+            return DataReturn(MyLang('download_fail'), -100);
+        }
+
+        // 多个：每个 DIY 单独打成设计包，再打进一个外层 zip
+        $batch_dir = ROOT.'runtime'.DS.'data'.DS.'diy'.DS.'batch_'.GetNumberCode(6).time();
+        \base\FileUtil::CreateDir($batch_dir);
+        $created = [];
+        foreach($ids as $id)
+        {
+            $package = self::DiyDownloadHandle(['id'=>$id]);
+            if($package['code'] != 0)
+            {
+                foreach($created as $f)
+                {
+                    @unlink($f);
+                }
+                \base\FileUtil::UnlinkDir($batch_dir);
+                return $package;
+            }
+            $src = $package['data']['file'];
+            $raw_name = empty($package['data']['data']['name']) ? ('diy_'.$id) : $package['data']['data']['name'];
+            $safe = preg_replace('/[\\\\\\/:*?"<>|\\s]+/u', '_', $raw_name);
+            $safe = trim($safe, '._');
+            if($safe === '')
+            {
+                $safe = 'diy_'.$id;
+            }
+            $dest = $batch_dir.DS.$safe.'_'.$id.'.zip';
+            if(!@rename($src, $dest))
+            {
+                if(!@copy($src, $dest))
+                {
+                    foreach($created as $f)
+                    {
+                        @unlink($f);
+                    }
+                    @unlink($src);
+                    \base\FileUtil::UnlinkDir($batch_dir);
+                    return DataReturn(MyLang('form_generate_zip_message'), -1);
+                }
+                @unlink($src);
+            }
+            $created[] = $dest;
+        }
+
+        $batch_zip = $batch_dir.'.zip';
+        $zip = new \base\ZipFolder();
+        if(!$zip->zip($batch_zip, $batch_dir))
+        {
+            foreach($created as $f)
+            {
+                @unlink($f);
+            }
+            \base\FileUtil::UnlinkDir($batch_dir);
+            return DataReturn(MyLang('form_generate_zip_message'), -2);
+        }
+        \base\FileUtil::UnlinkDir($batch_dir);
+
+        if(\base\FileUtil::DownloadFile($batch_zip, 'diy_'.count($ids).'_v'.date('YmdHis').'.zip', true))
         {
             return DataReturn(MyLang('download_success'), 0);
         }
@@ -1054,6 +1211,13 @@ class DiyService
             return DataReturn(MyLang('form_open_zip_message').'['.$resource.']', -11);
         }
 
+        // 批量包：外层 zip 内含多个独立设计包（无 config.json）
+        $batch_ret = self::DiyUploadBatchHandle($zip, $package_file, $params);
+        if($batch_ret !== null)
+        {
+            return $batch_ret;
+        }
+
         // 配置信息
         $config = [];
         $data_id = empty($params['data_id']) ? 0 : intval($params['data_id']);
@@ -1111,15 +1275,17 @@ class DiyService
                 }
                 $name = $config['name'];
 
-                // 更新配置信息
+                // 更新配置信息（id 替换后再改写到平台 diy 目录，兼容多商户包）
+                $config_json = empty($config['config']) ? '' : str_replace($config['data_id'], $data_id, json_encode($config['config'], JSON_UNESCAPED_UNICODE));
                 $upd_data = [
                     'md5_key'   => $config['md5_key'],
-                    'config'    => empty($config['config']) ? '' : str_replace($config['data_id'], $data_id, json_encode($config['config'], JSON_UNESCAPED_UNICODE)),
+                    'config'    => self::DiyImportPathHandle($config_json, $data_id),
                     'upd_time'  => time(),
                 ];
                 if(!empty($config['logo']))
                 {
-                    $upd_data['logo'] = empty($config['logo']) ? '' : str_replace($config['data_id'], $data_id, $config['logo']);
+                    $logo = str_replace($config['data_id'], $data_id, $config['logo']);
+                    $upd_data['logo'] = self::DiyImportPathHandle($logo, $data_id);
                 }
                 if(Db::name('Diy')->where(['id'=>$data_id])->update($upd_data) === false)
                 {
@@ -1175,9 +1341,15 @@ class DiyService
                     continue;
                 }
 
-                // 截取文件路径
-                $new_file = ROOT.'public'.DS.str_replace($config['data_id'], $data_id, $temp_file);
-                $file_path = substr($new_file, 0, strrpos($new_file, '/'));
+                // 先替换临时 data_id，再改写到平台 diy 目录（兼容多商户包）
+                $mapped = str_replace($config['data_id'], $data_id, $temp_file);
+                $mapped = self::DiyImportPathHandle($mapped, $data_id);
+                if(ZipArchiveEntryRelativePathUnsafe($mapped))
+                {
+                    continue;
+                }
+                $new_file = ROOT.'public'.DS.str_replace('/', DS, $mapped);
+                $file_path = substr($new_file, 0, strrpos($new_file, DS));
 
                 // 路径不存在则创建
                 \base\FileUtil::CreateDir($file_path);
@@ -1213,6 +1385,116 @@ class DiyService
             return DataReturn(MyLang('common_service.diy.upload_invalid_packet_tips'), -1);
         }
         return DataReturn(MyLang('import_success'), 0, $data_id);
+    }
+
+    /**
+     * 批量导入处理（外层 zip 内多个设计包）
+     * @author  Devil
+     * @version 1.0.0
+     * @date    2026-11-17
+     * @desc    有 config.json 则返回 null 走单包逻辑；无配置且含嵌套 zip 则批量导入
+     * @param   [\ZipArchive]    $zip           [已打开的压缩包]
+     * @param   [string]         $package_file  [原包路径]
+     * @param   [array]          $params        [输入参数]
+     * @return  [array|null]                    [批量结果或 null]
+     */
+    public static function DiyUploadBatchHandle($zip, $package_file, $params = [])
+    {
+        $has_config = false;
+        $nested_zips = [];
+        for($i=0; $i<$zip->numFiles; $i++)
+        {
+            $file = $zip->getNameIndex($i);
+            if($file === false || substr($file, -1) === '/')
+            {
+                continue;
+            }
+            if(stripos($file, 'config.json') !== false)
+            {
+                $has_config = true;
+                break;
+            }
+            if(preg_match('/\.zip$/i', $file) && !ZipArchiveEntryRelativePathUnsafe($file))
+            {
+                $nested_zips[] = $file;
+            }
+        }
+        // 单包或无可导入子包
+        if($has_config || empty($nested_zips))
+        {
+            return null;
+        }
+
+        // 防止递归批量过深
+        $depth = empty($params['batch_depth']) ? 0 : intval($params['batch_depth']);
+        if($depth >= 2)
+        {
+            $zip->close();
+            return DataReturn(MyLang('common_service.diy.upload_config_file_handle_fail_tips'), -1);
+        }
+
+        $temp_dir = ROOT.'runtime'.DS.'data'.DS.'diy'.DS.'import_batch_'.GetNumberCode(6).time();
+        \base\FileUtil::CreateDir($temp_dir);
+        $success = 0;
+        $fail = 0;
+        $ids = [];
+        foreach($nested_zips as $entry)
+        {
+            $stream = $zip->getStream($entry);
+            if($stream === false)
+            {
+                $fail++;
+                continue;
+            }
+            $content = stream_get_contents($stream);
+            fclose($stream);
+            if($content === false || $content === '')
+            {
+                $fail++;
+                continue;
+            }
+            $temp_file = $temp_dir.DS.basename(str_replace(['\\', '/'], DS, $entry));
+            if(@file_put_contents($temp_file, $content) === false)
+            {
+                $fail++;
+                continue;
+            }
+            if(!ZipPackageFileIsReadablePkMagic($temp_file))
+            {
+                @unlink($temp_file);
+                $fail++;
+                continue;
+            }
+            // 批量导入始终新增，不沿用外层 data_id
+            $sub_params = $params;
+            unset($sub_params['data_id']);
+            $sub_params['batch_depth'] = $depth + 1;
+            $ret = self::DiyUploadHandle($temp_file, $sub_params);
+            @unlink($temp_file);
+            if($ret['code'] == 0)
+            {
+                $success++;
+                if(!empty($ret['data']))
+                {
+                    $ids[] = $ret['data'];
+                }
+            } else {
+                $fail++;
+            }
+        }
+        $zip->close();
+        \base\FileUtil::UnlinkDir($temp_dir);
+
+        if($success <= 0)
+        {
+            return DataReturn(MyLang('common_service.diy.upload_config_file_handle_fail_tips'), -1);
+        }
+        $msg = MyLang('import_success');
+        if($fail > 0)
+        {
+            $msg .= '（'.MyLang('success_title').$success.'、'.MyLang('fail_title').$fail.'）';
+        }
+        return DataReturn($msg, 0, ['success'=>$success, 'fail'=>$fail, 'ids'=>$ids]);
     }
 
     /**
@@ -1269,6 +1551,12 @@ class DiyService
         if(empty($data))
         {
             return DataReturn(MyLang('no_data'), -1);
+        }
+
+        // 商品详情 DIY 依赖具体商品页，不支持独立预览/二维码
+        if(self::IsGoodsDetailDesign($data))
+        {
+            return DataReturn(MyLang('common_service.diy.goods_detail_preview_not_support_tips'), -1);
         }
 
         // h5地址

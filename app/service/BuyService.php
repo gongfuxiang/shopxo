@@ -79,14 +79,15 @@ class BuyService
      */
     public static function BuyGoodsHandle($goods_ids, $params = [])
     {
-        // 获取商品
+        // 是否订单提交（提交时失效商品保持硬拦截；确认页渲染则标记置灰展示）
+        $is_order_submit = (!empty($params['is_order_submit'])) ? 1 : 0;
+
+        // 获取商品（不过滤下架/删除，失效商品在确认页置灰展示）
         $goods_params = array_merge($params, [
             'where' => [
                 ['id', 'in', $goods_ids],
-                ['is_delete_time', '=', 0],
-                ['is_shelves', '=', 1],
             ],
-            'field'           => 'id,id AS goods_id,title,images,brand_id,simple_desc,spec_desc,approval_number,approval_number_expire,batch_number,batch_number_expire,coding,model,produce_company,produce_region,inventory_unit,is_shelves,buy_min_number,buy_max_number,site_type,content_web,use_guide',
+            'field'           => 'id,title,images,brand_id,simple_desc,spec_desc,approval_number,approval_number_expire,batch_number,batch_number_expire,coding,model,produce_company,produce_region,inventory_unit,is_shelves,is_delete_time,buy_min_number,buy_max_number,site_type,content_web,use_guide',
             'm'     => 0,
             'n'     => 0,
         ]);
@@ -103,8 +104,27 @@ class BuyService
         {
             if(array_key_exists($v['goods_id'], $temp_goods))
             {
-                // 商品
+                // 商品（字段白名单不支持 AS 别名，结果里没有 goods_id，下单前补上真实商品id）
                 $goods = $temp_goods[$v['goods_id']];
+                $goods['goods_id'] = $goods['id'];
+
+                // 失效商品标记（确认页置灰展示、提交时硬拦截）
+                $goods['is_invalid'] = 0;
+                $goods['invalid_reason'] = '';
+                if(!empty($goods['is_delete_time']))
+                {
+                    $goods['is_invalid'] = 1;
+                    $goods['invalid_reason'] = MyLang('common_service.buy.goods_invalid_deleted_tips');
+                } elseif(isset($goods['is_shelves']) && $goods['is_shelves'] != 1) {
+                    $goods['is_invalid'] = 1;
+                    $goods['invalid_reason'] = MyLang('common_service.buy.goods_already_shelves_tips');
+                }
+
+                // 订单提交时失效商品硬拦截
+                if($is_order_submit == 1 && !empty($goods['is_invalid']))
+                {
+                    return DataReturn($goods['invalid_reason'].'['.$goods['title'].']', -1);
+                }
 
                 // 规格（单规格商品或解析失败为空字符串、统一转数组避免后续列操作报错）
                 $goods['spec'] = self::GoodsSpecificationsHandle($v);
@@ -170,7 +190,16 @@ class BuyService
                     $goods['price_container']['price'] = $goods['price'];
                     $goods['price_container']['original_price'] = $goods['original_price'];
                 } else {
-                    return $goods_base;
+                    // 规格失效：订单提交保持硬拦截，确认页渲染标记置灰继续展示
+                    if($is_order_submit == 1)
+                    {
+                        return $goods_base;
+                    }
+                    $goods['is_invalid'] = 1;
+                    $goods['invalid_reason'] = MyLang('common_service.buy.goods_invalid_spec_tips');
+                    $goods['inventory'] = 0;
+                    $goods['price'] = 0;
+                    $goods['original_price'] = 0;
                 }
 
                 // 获取商品规格图片
@@ -545,6 +574,29 @@ class BuyService
             'goods'                 => $order_split['data'],
             'base'                  => $base,
         ];
+
+        // 是否存在失效商品（确认页置灰展示、禁用提交；提交时走硬拦截）
+        $exist_invalid_goods = 0;
+        foreach($result['goods'] as $gvi)
+        {
+            if(!empty($gvi['goods_items']))
+            {
+                foreach($gvi['goods_items'] as $gvs)
+                {
+                    if(!empty($gvs['is_invalid']))
+                    {
+                        $exist_invalid_goods = 1;
+                        break 2;
+                    }
+                }
+            }
+        }
+        $base['exist_invalid_goods'] = $exist_invalid_goods;
+        if(!empty($exist_invalid_goods))
+        {
+            // 提交拦截提示文案由后端下发（前端不维护语言）
+            $base['invalid_goods_submit_tips'] = MyLang('common_service.buy.goods_invalid_submit_tips');
+        }
 
         // 生成订单数据处理钩子
         $hook_name = 'plugins_service_buy_handle';
@@ -1171,7 +1223,7 @@ class BuyService
             Db::commit();
         } catch(\Exception $e) {
             Db::rollback();
-            return DataReturn($e->getMessage(), -1);
+            return ErrorExceptionDataReturn($e);
         }
 
         // 订单添加成功钩子, 不校验返回值

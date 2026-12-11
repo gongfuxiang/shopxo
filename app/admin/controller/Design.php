@@ -17,6 +17,8 @@ use app\service\BrandService;
 use app\service\StoreService;
 use app\service\GoodsService;
 use app\service\GoodsCategoryService;
+use app\service\ArticleCategoryService;
+use app\service\ResourcesService;
 use app\module\LayoutModule;
 
 /**
@@ -58,6 +60,20 @@ class Design extends Base
     }
 
     /**
+     * 预览
+     * @author  Devil
+     * @blog    http://gong.gg/
+     * @version 1.0.0
+     * @date    2026-11-20
+     * @desc    description
+     */
+    public function Preview()
+    {
+        MyViewAssign('data', DesignService::DesignPreviewData($this->data_detail));
+        return MyView();
+    }
+
+    /**
      * 编辑页面
      * @author  Devil
      * @blog    http://gong.gg/
@@ -87,6 +103,9 @@ class Design extends Base
 
         // 商品分类
         $goods_category = GoodsCategoryService::GoodsCategoryAll();
+        // 文章分类
+        $article_category = ArticleCategoryService::ArticleCategoryList();
+        $layout_article_category = empty($article_category['data']) ? [] : $article_category['data'];
 
         // 模板数据
         MyViewAssign([
@@ -105,17 +124,23 @@ class Design extends Base
             // 静态数据
             'border_style_type_list'                    => LayoutModule::ConstData('border_style_type_list'),
             'goods_view_list_show_style'                => LayoutModule::ConstData('goods_view_list_show_style'),
+            'article_view_list_show_style'              => LayoutModule::ConstData('article_view_list_show_style'),
             'many_images_view_list_show_style'          => LayoutModule::ConstData('many_images_view_list_show_style'),
             'images_text_view_list_show_style'          => LayoutModule::ConstData('images_text_view_list_show_style'),
             'images_magic_cube_view_list_show_style'    => LayoutModule::ConstData('images_magic_cube_view_list_show_style'),
+            // 文章分类
+            'layout_article_category'                   => $layout_article_category,
             // 首页商品排序规则
             'common_goods_order_by_type_list'           => MyConst('common_goods_order_by_type_list'),
+            'common_article_order_by_type_list'         => MyConst('common_article_order_by_type_list'),
             'common_data_order_by_rule_list'           => MyConst('common_data_order_by_rule_list'),
             // 加载布局样式+管理
             'is_load_layout'                            => 1,
             'is_load_layout_admin'                      => 1,
             // 编辑器文件存放地址定义
             'editor_path_type'                          => DesignService::AttachmentPathTypeValue($data['id']),
+            // 图标选择（后端读取 iconfont.json）
+            'layout_iconfont_data'                      => ResourcesService::IconfontData(),
         ]);
         return MyView();
     }

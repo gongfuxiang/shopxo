@@ -404,7 +404,6 @@ class EPayLinksWeixin
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $reponse = curl_exec($ch);
-        curl_close($ch);
         $reponse = json_decode($reponse, true);
         if(empty($reponse))
         {
