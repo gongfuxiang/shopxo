@@ -27,7 +27,7 @@
 {{/if}}
 {{if AdminIsPower('diy', 'saveinfo')}}
     {{if isset($module_data['page_type']) and $module_data['page_type'] eq 'goods-detail'}}
-        <a class="am-btn am-btn-secondary am-btn-xs am-radius am-btn-block" href="{{:MyUrl('admin/diy/saveinfo', array_merge($form_back_params, ['id'=>$module_data['id'], 'page'=>'goods-detail']))}}#/goods-detail" target="_blank" rel="noopener noreferrer">
+        <a class="am-btn am-btn-secondary am-btn-xs am-radius am-btn-block" href="{{:MyUrl('admin/diy/saveinfo', array_merge($form_back_params, ['id'=>$module_data['id']]))}}#/goods-detail" target="_blank" rel="noopener noreferrer">
             <i class="am-icon-edit"></i>
             <span>{{:MyLang('edit_title')}}</span>
         </a>

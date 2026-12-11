@@ -146,6 +146,9 @@ class FormInputApiService
             'forminput_install_url'   => MyUrl('admin/forminputapi/forminputinstall'),
             // forminput装修 - 模板市场
             'forminput_market_url'    => MyUrl('admin/forminputapi/forminputmarket'),
+            // 登录失效跳转（前端统一读这里；插件可通过 plugins_service_forminputapi_init_data 覆盖）
+            'login_url'               => MyUrl('admin/admin/logininfo'),
+            'logout_url'              => MyUrl('admin/admin/logout'),
         ];
     }
 

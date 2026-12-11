@@ -977,7 +977,9 @@ function MyRedirect($url, $is_exit = false)
     }
     if($is_exit)
     {
-        exit(header('location:'.$url));
+        // header() 返回 bool/void，不能传给 exit()（PHP8.1+ 传 null 会报弃用警告）
+        header('location:'.$url);
+        exit;
     } else {
         return redirect($url);
     }

@@ -179,6 +179,9 @@ class DiyApiService
             'app_tabbar_save_url'         => MyUrl('admin/diyapi/apptabbarsave'),
             // 底部菜单数据
             'app_tabbar_data_url'         => MyUrl('admin/diyapi/apptabbardata'),
+            // 登录失效跳转（前端统一读这里；多商户等可通过 plugins_service_diyapi_init_data 覆盖）
+            'login_url'                   => MyUrl('admin/admin/logininfo'),
+            'logout_url'                  => MyUrl('admin/admin/logout'),
         ];
     }
 

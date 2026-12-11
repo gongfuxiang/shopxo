@@ -81,11 +81,7 @@ class Diy extends Base
     {
         $page = isset($this->data_request['page']) ? $this->data_request['page'] : '';
         $data = $this->data_detail;
-        // 列表里点编辑时地址不带页面类型，商品详情记录仍要进商品详情设计（hash 与底部菜单 #/tabbar 一致）
-        if(!empty($data) && $page !== 'goods-detail' && DiyService::IsGoodsDetailDesign($data))
-        {
-            return MyRedirect(MyUrl('admin/diy/saveinfo', ['id'=>$data['id'], 'page'=>'goods-detail']).'#/goods-detail');
-        }
+        // 编辑已有商品详情：靠链接锚点 #/goods-detail（或前端按 footer 识别跳转），不再把 page 拼进路径参数
         if(empty($data))
         {
             $is_auto_create = isset($this->data_request['is_auto_create']) ? intval($this->data_request['is_auto_create']) : 1;
@@ -107,13 +103,8 @@ class Diy extends Base
                 if($ret['code'] == 0)
                 {
                     $redirect = ['id'=>$ret['data']];
-                    $hash = '';
-                    if($page === 'goods-detail')
-                    {
-                        $redirect['page'] = 'goods-detail';
-                        $hash = '#/goods-detail';
-                    }
-                    // 部分环境 Location 会丢 hash，前端路由守卫仍会根据 page=goods-detail 跳转
+                    // 新建商品详情仅用锚点进入设计页，不把 page 写入 saveinfo 路径
+                    $hash = ($page === 'goods-detail') ? '#/goods-detail' : '';
                     return MyRedirect(MyUrl('admin/diy/saveinfo', $redirect).$hash);
                 }
                 return MyView('public/tips_error', ['msg'=>$ret['msg']]);
