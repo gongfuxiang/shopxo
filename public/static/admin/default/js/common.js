@@ -335,7 +335,7 @@ function AdminTopNavIframeAddHandle (url, name, key, type = 'nav', is_reload = f
                 }
                 html += `</li>`;
                 $('.header-menu-open-pages-list ul').append(html);
-                $('.tabs-tool').removeClass('am-hide')
+                $('.tabs-pages, .tabs-tool').removeClass('am-hide');
             }
             // 模拟点击当前元素
             $('.header-menu-open-pages-list ul li.nav-item-key-' + key).trigger('click');
@@ -424,7 +424,7 @@ function AdminMenuNavTabsMemoryView () {
             if (item.is_active) {
             }
         });
-        $('.tabs-tool').removeClass('am-hide');
+        $('.tabs-pages, .tabs-tool').removeClass('am-hide');
 
         // 如果当前是指定url则不处理记忆选中
         if(parseInt($('#ifcontent').data('is-appoint-to-url') || 0) == 0) {
