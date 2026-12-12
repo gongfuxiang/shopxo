@@ -2909,16 +2909,37 @@ function StrToAscii($str)
 function AsciiToStr($ascii)
 {
     $str = '';
-    if(!empty($ascii))
+    if($ascii === null || $ascii === '')
     {
-        // 开始转换
-        $asc_arr = str_split(strtolower(trim($ascii)), 2);
-        for($i=0; $i<count($asc_arr); $i++)
-        {
-            $str .= chr(hexdec($asc_arr[$i][1].$asc_arr[$i][0]));
-        }
+        return $str;
+    }
+    $raw = trim(strval($ascii));
+    if($raw === '')
+    {
+        return $str;
+    }
 
-        // 编码处理
+    // URL 中标准关键词为偶数字节 hex；明文或奇数长度原样返回，避免 Uninitialized string offset
+    $hex = strtolower($raw);
+    if(!preg_match('/^[a-f0-9]+$/', $hex) || (strlen($hex) % 2) != 0)
+    {
+        return $raw;
+    }
+
+    // 开始转换
+    $asc_arr = str_split($hex, 2);
+    foreach($asc_arr as $item)
+    {
+        if(!isset($item[0]) || !isset($item[1]))
+        {
+            continue;
+        }
+        $str .= chr(hexdec($item[1].$item[0]));
+    }
+
+    // 编码处理
+    if($str !== '')
+    {
         $encode = mb_detect_encoding($str);
         if($encode !== false && $encode != 'UTF-8')
         {
